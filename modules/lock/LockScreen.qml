@@ -271,13 +271,25 @@ WlSessionLock {
             }
         }
 
-        Loader {
+        Column {
             x: surface.middle ? (surface.width - width) / 2 : column.x + (column.width - width) / 2
             y: surface.height - height - Theme.px(44) + Theme.px(14) * (1 - column.opacity)
             width: Theme.px(460)
             opacity: column.opacity
-            active: Config.lock.music && (Players.active?.trackTitle ?? "") !== ""
-            source: "LockMusic.qml"
+            spacing: Theme.px(10)
+
+            LockNotes {
+                width: parent.width
+                room: surface.height - Theme.px(44 + 20) - column.y - column.height - (music.active ? music.height : 0)
+            }
+            Loader {
+                id: music
+
+                width: parent.width
+                active: Config.lock.music && (Players.active?.trackTitle ?? "") !== ""
+                visible: active
+                source: "LockMusic.qml"
+            }
         }
     }
 }

@@ -85,6 +85,7 @@ Singleton {
             property string style: "pills" // pills, full
             // What it shows, and how.
             property bool launcher: true
+            property string launcherAs: "logo" // logo, grid
             property bool workspaces: true
             property bool visualizer: true
             property string visualizerAs: "bars" // bars, thin, dots
@@ -141,6 +142,7 @@ Singleton {
             property string place: "center" // center, left
             property bool date: true
             property bool blur: false
+            property string notes: "count" // what came in: count, text, off
             property bool music: true // what plays, with its buttons
             property bool lyrics: true // there too, if they are on for the player
         }

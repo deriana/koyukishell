@@ -11,6 +11,7 @@ Singleton {
     id: root
 
     property bool locked: false
+    property real since: 0 // when it was
     property bool leaving: false // let in; the screen is fading out
     property bool secure: false // the compositor has covered every screen
     property bool checking: password.active
@@ -30,6 +31,7 @@ Singleton {
         fingerMisses = 0;
         finger = false;
         Panels.close();
+        since = Date.now();
         locked = true;
         Quickshell.execDetached(["touch", mark]);
         reader.start();

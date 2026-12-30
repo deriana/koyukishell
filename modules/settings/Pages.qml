@@ -172,7 +172,7 @@ Singleton {
         {
             name: "Widgets", icon: "widgets", rows: [
                 head("Start"),
-                wid("App launcher", "launcher"),
+                wid("App launcher", "launcher", "launcherAs", [["logo", "Logo"], ["grid", "Grid"]]),
                 Object.assign(wid("Workspaces", "workspaces"), { look: own("workspaces", "marks"), options: marks }),
                 head("Middle"),
                 wid("Visualizer", "visualizer", "visualizerAs", [["bars", "Bars"], ["thin", "Thin"], ["dots", "Dots"]]),
@@ -211,6 +211,7 @@ Singleton {
                 pick("Clock size", own("lock", "size"), [["small", "Small"], ["medium", "Medium"], ["large", "Large"]]),
                 flip("Date", own("lock", "date")),
                 flip("Blur the wallpaper", own("lock", "blur")),
+                pick("Notifications", own("lock", "notes"), [["count", "How many"], ["text", "Show text"], ["off", "Off"]], { words: "messages privacy notifikasi" }),
                 flip("Music", own("lock", "music"), { words: "song player media lagu" }),
                 flip("Lyrics", own("lock", "lyrics"), { words: "lirik", needs: () => Config.lock.music && Config.sound.lyrics }),
                 { kind: "note", label: "Turn the lyrics on in Sound first.", when: () => Config.lock.music && !Config.sound.lyrics },
