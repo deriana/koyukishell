@@ -103,7 +103,7 @@ hl.config({
         key_press_enables_dpms = true,
         background_color = "rgb(263746)",
     },
-    debug = { error_position = 1 },
+    debug = { error_position = 1, disable_scale_checks = true },
 })
 
 dofile(here .. "windows.lua")

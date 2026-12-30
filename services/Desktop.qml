@@ -62,7 +62,8 @@ Singleton {
     }
 
     function monitor(name: string, mode: string, scale: real): string {
-        return `hl.monitor({ output = ${lua(name)}, mode = ${lua(mode)}, position = "auto", scale = ${scale} })`;
+        // Hyprland counts in steps of 1/120, and else only takes those that leave whole pixels.
+        return `hl.config({ debug = { disable_scale_checks = true } }) hl.monitor({ output = ${lua(name)}, mode = ${lua(mode)}, position = "auto", scale = ${Math.round(scale * 120) / 120} })`;
     }
 
     // "anew" once Hyprland has read its config, which brought back the everyday keys.

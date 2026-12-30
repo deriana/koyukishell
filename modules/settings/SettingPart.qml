@@ -129,7 +129,7 @@ Loader {
                     id: screen
 
                     required property var modelData
-                    // Hyprland takes only scales that leave whole pixels.
+                    // Those that leave whole pixels, which are the sharpest.
                     readonly property list<var> scales: {
                         const fits = [60, 80, 90, 100, 120, 150, 160, 180, 200, 240, 300, 360].filter(k => modelData.width * 120 % k === 0 && modelData.height * 120 % k === 0).map(k => k / 120);
                         return fits.map(s => [s.toFixed(2), `${Math.round(s * 100)}%`]);
@@ -153,7 +153,8 @@ Loader {
                                 label: "Screen scale",
                                 get: () => screen.modelData.scale.toFixed(2),
                                 set: v => Desktop.tryScreen(screen.modelData.name, screen.modelData.mode, Number(v)),
-                                options: () => screen.scales
+                                options: () => screen.scales,
+                                own: { min: 50, max: 300, get: () => Math.round(screen.modelData.scale * 100), set: v => Desktop.tryScreen(screen.modelData.name, screen.modelData.mode, v / 100) }
                             })
                     }
                     SettingRow {

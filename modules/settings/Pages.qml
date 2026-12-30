@@ -105,7 +105,7 @@ Singleton {
         {
             name: "Display", icon: "display", rows: [
                 { kind: "part", part: "screens", label: "Screen scale", words: "resolution refresh rate hz monitor", changed: () => Object.keys(Config.display.screens).length > 0, reset: () => Desktop.resetScreens() },
-                pick("Size of bar and panels", own("theme", "scale"), [[0.9, "90%"], [1, "100%"], [1.1, "110%"], [1.25, "125%"]]),
+                Object.assign(pick("Size of bar and panels", own("theme", "scale"), [[0.9, "90%"], [1, "100%"], [1.1, "110%"], [1.25, "125%"]]), { kind: "drop", own: { min: 70, max: 160, get: () => Math.round(Config.theme.scale * 100), set: v => own("theme", "scale").set(v / 100) } }),
                 head("Light"),
                 range("Brightness", { get: () => Brightness.percent, set: v => Brightness.set(v) }, 10, 100, "%", 1, { needs: () => Brightness.available }),
                 flip("Night light", { get: () => NightLight.on, set: () => NightLight.toggle() }, { needs: () => NightLight.installed }),

@@ -155,6 +155,48 @@ ColumnLayout {
                     }
                 }
             }
+
+            // One that is not in the list, in percent.
+            RowLayout {
+                visible: !!root.row.own
+                width: list.width
+                height: Theme.px(50)
+                spacing: Theme.px(10)
+
+                Label {
+                    Layout.fillWidth: true
+                    Layout.leftMargin: Theme.px(14)
+                    text: figure.off ? `From ${root.row.own.min} to ${root.row.own.max}` : "Your own, in percent"
+                    color: figure.off ? Theme.alert : Theme.text
+                }
+                InputField {
+                    id: figure
+
+                    property bool off: false
+
+                    function use(): void {
+                        const wanted = Number(text.trim().replace("%", "").replace(",", "."));
+                        off = !(wanted >= root.row.own.min && wanted <= root.row.own.max);
+                        if (off)
+                            return;
+                        root.row.own.set(wanted);
+                        root.open = false;
+                    }
+
+                    implicitWidth: Theme.px(120)
+                    color: Theme.tint(0.09)
+                    placeholder: String(root.row.own?.get() ?? "")
+                    onEdited: off = false
+                    onAccepted: use()
+                }
+                TextButton {
+                    Layout.rightMargin: Theme.px(6)
+                    text: "Use"
+                    enabled: figure.text !== ""
+                    primary: true
+                    onClicked: figure.use()
+                }
+            }
         }
     }
 
@@ -308,7 +350,7 @@ ColumnLayout {
                 anchors.fill: parent
                 anchors.leftMargin: Theme.px(14)
                 anchors.rightMargin: Theme.px(36)
-                text: root.choices.find(c => c.value === root.value)?.name ?? root.row.none ?? "None"
+                text: root.choices.find(c => c.value === root.value)?.name ?? (root.row.own ? `${root.row.own.get()}%` : root.row.none ?? "None")
                 elide: Text.ElideRight
             }
             Icon {
