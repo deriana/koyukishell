@@ -38,6 +38,8 @@ screen and settings, in colours taken from the wallpaper.
 - **Weather** in the calendar, the bar, the home and the lock screen, from [Open-Meteo](https://open-meteo.com), for where your connection
   is ([GeoJS](https://www.geojs.io)) or a city you set under Settings, Widgets
 - **Devices**: a word when a charger, headphones, Bluetooth or a USB device comes or goes
+- **More than one screen**: a map to arrange them, a main one, mirroring, and [workspaces that go to
+  either](#more-than-one-screen)
 - **Settings** in a window, so there is no need to edit files
 
 ## Install
@@ -126,19 +128,40 @@ it. From a script: `qs -c koyuki ipc call settings open Bar`.
 
 ### More than one screen
 
-With a second screen connected, Settings, Display also has Extend, Mirror and Only one of them, and a
-small map: drag the screens to where they stand on your desk, then press Apply. Each has its own
-scale, resolution, refresh rate and turn. All of this goes back by itself after 12 seconds unless it
-is kept, and is remembered for that screen, whichever socket it is in. Mirror shows the picture of
-the screen with the most pixels, or of the one you choose.
+![Two screens in the settings](docs/settings.webp)
 
-Each screen has a bar and shows a workspace of its own. `SUPER+1..0` brings a workspace to the screen
-in use; if the other screen shows it, the two swap, unless it is empty. Four fingers sideways go through all
-but that one. The bar
-marks what another screen shows with the number of that screen. `SUPER+SHIFT+arrows` moves a window over the edge
-to the next screen. With a main screen chosen, new windows open there, and dialogs stay with their
-app. Closing the laptop while another screen is on turns only the laptop's screen
-off. If the last screen that is on is unplugged, the laptop's comes back.
+With a second screen connected, Settings, Display has:
+
+| | |
+| --- | --- |
+| Extend, Mirror, Only one | how the screens are used. Mirror shows the picture of the one with the most pixels, or of the one you choose |
+| The map | drag the screens to where they stand on your desk, then press Apply |
+| Main screen | new windows open there, dialogs stay with their app. Without one, they open on the screen in use |
+| For each screen | scale, resolution, refresh rate and turn |
+
+Changes to the screens go back by themselves after 12 seconds unless they are kept. They are remembered
+for that screen, whichever socket it is in.
+
+**Workspaces** are not tied to a screen. There is one row of them, and each screen shows one. What you
+do counts for the screen in use, which is the one with the pointer.
+
+| You ask for a workspace that | What happens |
+| --- | --- |
+| no screen shows | it comes to the screen in use, and the other one stays as it is |
+| the other screen shows, with windows | the two screens swap. The number that was here before swaps them back |
+| the other screen shows, empty | it comes here, and the other screen gets another empty one |
+
+In the bar, a workspace with an outline, a small screen and a number is the one that screen shows. The
+numbers are those of the map.
+
+| Keys | |
+| --- | --- |
+| `SUPER+1..0` | bring a workspace to the screen in use |
+| four fingers sideways, `SUPER+Page Up` and `Page Down` | the next one, past what the other screen shows |
+| `SUPER+SHIFT+arrows` | move a window, also over the edge to the next screen |
+
+Closing the laptop while another screen is on turns only the laptop's screen off. If the last screen
+that is on is unplugged, the laptop's comes back, and the windows with it.
 
 ### Tiling or floating
 
