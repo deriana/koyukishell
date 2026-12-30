@@ -43,19 +43,16 @@ function koyuki_ink
     end
 end
 
-# Your picture, round and with a ring in the colour of the shell. Made once for each colour.
+# Your picture as a square. Made once for each picture.
 function koyuki_face
     test "$TERM" = xterm-kitty -o "$TERM_PROGRAM" = ghostty; and test -r ~/.face; and type -q magick; or return 1
     set -l cache $HOME/.cache/koyuki
     set -q XDG_CACHE_HOME; and set cache $XDG_CACHE_HOME/koyuki
-    set -l ring (string replace -a / '' $koyuki_colours[1])
-    set -l made $cache/face-$ring-(path mtime ~/.face).png
+    set -l made $cache/face-(path mtime ~/.face).png
     if not test -s $made
         set -l old $cache/face-*.png
         mkdir -p $cache; and rm -f $old
-        magick ~/.face'[0]' -auto-orient -resize 440x440^ -gravity center -extent 440x440 \
-            \( -size 440x440 xc:black -fill white -draw 'circle 220,220 220,12' \) -alpha off -compose CopyOpacity -composite \
-            -compose Over -fill none -stroke "#$ring" -strokewidth 9 -draw 'circle 220,220 220,6' $made 2>/dev/null; or return 1
+        magick ~/.face'[0]' -auto-orient -resize 440x440^ -gravity center -extent 440x440 $made 2>/dev/null; or return 1
     end
     echo $made
 end
