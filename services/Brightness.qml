@@ -73,8 +73,8 @@ Singleton {
     }
     Process {
         running: true
-        stdinEnabled: true // closes with the shell, and ends it
-        command: ["sh", "-c", "udevadm monitor --kernel --subsystem-match=backlight & cat > /dev/null; kill $!"]
+        // Not through a shell script: only the program named here is ended with the shell.
+        command: ["udevadm", "monitor", "--kernel", "--subsystem-match=backlight"]
         stdout: SplitParser {
             onRead: line => {
                 if (line.includes("backlight") && !write.running && !own.running)

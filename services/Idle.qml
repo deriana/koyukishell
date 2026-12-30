@@ -63,8 +63,7 @@ Singleton {
     }
     Process {
         running: root.on
-        command: ["sh", "-c", "gdbus monitor --system --dest org.freedesktop.login1 & cat > /dev/null; kill $!"]
-        stdinEnabled: true
+        command: ["gdbus", "monitor", "--system", "--dest", "org.freedesktop.login1"]
         stdout: SplitParser {
             onRead: line => {
                 if (line.includes("Manager.PrepareForSleep (true")) {
