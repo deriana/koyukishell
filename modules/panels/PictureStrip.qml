@@ -58,34 +58,42 @@ Item {
         easing.type: Easing.OutCubic
     }
 
+    property list<var> recent: [] // steps of the last moment: { at, by }
+
+    function pull(delta: point, sideways: bool): void {
+        // A slanted swipe reaches both handlers; the one it is mostly along takes it.
+        if (Math.abs(delta.x) > Math.abs(delta.y) !== sideways)
+            return;
+        const angle = sideways ? delta.x : delta.y;
+        if (Touch.lifted(delta) || angle === 0 || pictures.length === 0)
+            return;
+        if (angle % 120 === 0) {
+            step(-angle / 120); // a notch of a wheel is one picture
+            return;
+        }
+        const by = -angle / 110, now = Date.now();
+        settle.stop();
+        place = Math.max(-0.3, Math.min(pictures.length - 0.7, place + by));
+        recent = [...recent.filter(s => now - s.at < 80), { at: now, by: by }];
+        const near = Math.max(0, Math.min(pictures.length - 1, middle));
+        if (near !== current) {
+            current = near;
+            moved();
+        }
+        lift.restart();
+    }
+
+    // One handler only hears one direction.
     WheelHandler {
-        id: wheel
-
-        property list<var> recent: [] // steps of the last moment: { at, by }
-        property real turned: 0
-
         target: null
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-        onWheel: event => {
-            const across = Math.abs(event.angleDelta.x) > Math.abs(event.angleDelta.y);
-            const angle = across ? event.angleDelta.x : event.angleDelta.y;
-            if (Touch.lifted(event.angleDelta) || angle === 0 || root.pictures.length === 0)
-                return;
-            if (angle % 120 === 0) {
-                root.step(-angle / 120); // a notch of a wheel is one picture
-                return;
-            }
-            const by = -angle / 110, now = Date.now();
-            settle.stop();
-            root.place = Math.max(-0.3, Math.min(root.pictures.length - 0.7, root.place + by));
-            recent = [...recent.filter(s => now - s.at < 80), { at: now, by: by }];
-            const near = Math.max(0, Math.min(root.pictures.length - 1, root.middle));
-            if (near !== root.current) {
-                root.current = near;
-                root.moved();
-            }
-            lift.restart();
-        }
+        onWheel: event => root.pull(event.angleDelta, false)
+    }
+    WheelHandler {
+        target: null
+        orientation: Qt.Horizontal
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+        onWheel: event => root.pull(event.angleDelta, true)
     }
     // Nothing says when the fingers leave, but the steps stop coming.
     Timer {
@@ -93,10 +101,10 @@ Item {
 
         interval: 60
         onTriggered: {
-            const steps = wheel.recent;
+            const steps = root.recent;
             const time = steps.length > 2 ? steps[steps.length - 1].at - steps[0].at : 0;
             const speed = time > 0 ? steps.slice(1).reduce((sum, s) => sum + s.by, 0) / time * 1000 : 0;
-            wheel.recent = [];
+            root.recent = [];
             root.select(Math.round(root.place + speed * 0.16));
         }
     }
