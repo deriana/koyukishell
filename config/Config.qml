@@ -67,6 +67,7 @@ Singleton {
                 property bool quiet: false // nothing pops up, except what is urgent
                 property bool bodies: true // show what a message says
                 property bool chime: true
+                property bool devices: true // say when something is plugged in or out
                 property list<string> muted: [] // apps that only go to the list, by name
                 property string position: "top-right" // top-right, top, bottom-right
                 property int stay: 5 // seconds

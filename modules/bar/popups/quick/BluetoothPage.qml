@@ -23,10 +23,6 @@ ColumnLayout {
         return device.name !== "" && !/^([0-9A-F]{2}[-:]){5}[0-9A-F]{2}$/i.test(device.name);
     }
 
-    function iconFor(kind: string): string {
-        return /head|audio/.test(kind) ? "headphones" : /keyboard/.test(kind) ? "keyboard" : /mouse|tablet/.test(kind) ? "mouse" : /gaming/.test(kind) ? "gamepad" : /phone/.test(kind) ? "phone" : "bluetooth";
-    }
-
     onShownChanged: {
         opened = "";
         search.text = "";
@@ -77,7 +73,7 @@ ColumnLayout {
             required property var modelData
             property bool joining: false // asked to pair here, so connect once paired
 
-            icon: root.iconFor(modelData.icon)
+            icon: Devices.iconFor(modelData.icon)
             title: modelData.name
             note: modelData.pairing ? "Pairing…" : modelData.state === BluetoothDeviceState.Connecting ? "Connecting…" : modelData.state === BluetoothDeviceState.Disconnecting ? "Disconnecting…" : modelData.connected ? (modelData.batteryAvailable ? `Connected, ${Math.round(modelData.battery * 100)}%` : "Connected") : modelData.paired ? "Saved" : ""
             current: modelData.connected

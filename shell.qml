@@ -51,6 +51,7 @@ ShellRoot {
         Battery.begin();
         Recorder.begin();
         Glass.begin();
+        Devices.begin();
     }
     ScreenshotPanel {}
     EmojiPanel {}

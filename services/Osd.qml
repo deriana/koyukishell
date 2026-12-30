@@ -10,6 +10,7 @@ Singleton {
 
     property string kind: "volume" // volume, mic, brightness, text
     property string text: ""
+    property string icon: "" // likewise
     property string swatch: "" // a colour to show beside the text
     property bool shown: false
     property bool quiet: false // a popup with these sliders is open
@@ -23,9 +24,10 @@ Singleton {
         fade.restart();
     }
 
-    function say(what: string, colour = ""): void {
+    function say(what: string, colour = "", picture = ""): void {
         text = what;
-        swatch = colour ?? "";
+        swatch = colour;
+        icon = picture;
         kind = "text";
         shown = true;
         fade.restart();

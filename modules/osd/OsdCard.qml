@@ -91,10 +91,20 @@ PanelWindow {
                     border.width: 1
                     border.color: Theme.tint(0.3)
                 }
+                Icon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: Osd.icon !== ""
+                    name: Osd.icon || "usb"
+                    size: 21
+                    weight: 2
+                    color: Theme.accent
+                }
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
+                    width: Math.min(implicitWidth, Theme.px(300))
                     text: Osd.text
-                    size: 17
+                    size: Osd.icon ? 15 : 17
+                    elide: Text.ElideMiddle
                 }
             }
             RowLayout {
