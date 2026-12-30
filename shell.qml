@@ -316,6 +316,21 @@ ShellRoot {
         }
     }
 
+    // What the login screen should look like; "koyuki login" asks for it.
+    IpcHandler {
+        target: "login"
+
+        function theme(): string {
+            const look = { rounding: Config.theme.rounding, font: Theme.font, clock: Config.bar.clock === "12h" ? "h:mm" : "HH:mm" };
+            for (const name of ["solid", "field", "accent", "ink", "text", "sub", "alert", "base"])
+                look[name] = Theme.palette[name];
+            return "[General]\n" + Object.entries(look).map(([k, v]) => `${k}="${v}"`).join("\n");
+        }
+        function picture(): string {
+            return decodeURIComponent(Wallpapers.source.replace(/^file:\/\//, ""));
+        }
+    }
+
     // Opens a panel: qs -c koyuki ipc call panels toggle launcher
     IpcHandler {
         target: "panels"

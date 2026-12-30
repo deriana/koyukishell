@@ -4,8 +4,73 @@
 #   koyuki off      back to Caelestia
 #   koyuki restart  start Koyuki Shell again
 #   koyuki status
+#   koyuki login preview   the login screen in a window
+#   koyuki login on        use it, with the wallpaper and colours of now (asks for sudo)
+#   koyuki login off       back to the login screen from before
 # Open windows stay. ~/.config/hypr is never changed.
 here=$(dirname "$(dirname "$(readlink -f "$0")")")
+
+# Everything SDDM needs in one folder, since it cannot look into a home folder.
+login_build() {
+    cp "$here"/sddm/* "$1/"
+    for part in Cut Icon; do sed '/^import qs\./d' "$here/components/$part.qml" > "$1/$part.qml"; done
+    look=$(qs ipc -c koyuki --any-display call login theme 2>/dev/null)
+    picture=$(qs ipc -c koyuki --any-display call login picture 2>/dev/null)
+    case $look in
+    "[General]"*) ;;
+    *) echo "koyuki: the shell is not running, so the login screen gets the default look" >&2; look="[General]" ;;
+    esac
+    [ -f "$picture" ] || picture=$here/assets/wallpapers/stairs.png
+    cp "$picture" "$1/picture.${picture##*.}"
+    {
+        echo "$look"
+        echo "picture=\"picture.${picture##*.}\""
+        [ "$picture" != "$here/assets/wallpapers/stairs.png" ] || echo "pictureTop=1"
+        if [ -f "$HOME/.face" ]; then
+            cp -L "$HOME/.face" "$1/face"
+            echo "avatar=face"
+            echo "avatarOf=\"$(id -un)\""
+        fi
+        [ -z "$2" ] || echo "preview=1"
+    } > "$1/theme.conf"
+}
+
+login() {
+    themes=/usr/share/sddm/themes
+    rules=/etc/sddm.conf.d/zz-koyuki.conf # read after the others, so nothing else is changed
+    command -v sddm-greeter-qt6 > /dev/null || { echo "koyuki: SDDM is not installed" >&2; exit 1; }
+    tmp=$(mktemp -d) || exit 1
+    trap 'rm -rf "$tmp"' EXIT
+    case $1 in
+    preview)
+        login_build "$tmp" preview
+        echo "Close the window to stop."
+        QT_IM_MODULE= sddm-greeter-qt6 --test-mode --theme "$tmp" > /dev/null 2>&1 ;;
+    on)
+        login_build "$tmp"
+        # Not a theme that cannot be drawn.
+        said=$(QT_FORCE_STDERR_LOGGING=1 QT_QPA_PLATFORM=offscreen timeout 4 sddm-greeter-qt6 --test-mode --theme "$tmp" 2>&1)
+        case $said in
+        *"Fallback to embedded"* | *"$tmp"*.qml:*) echo "koyuki: the login screen has a fault, so nothing was changed" >&2; echo "$said" | grep "$tmp" >&2; exit 1 ;;
+        *"Adding view"*) ;;
+        *) echo "koyuki: could not try the login screen, so nothing was changed" >&2; exit 1 ;;
+        esac
+        printf '[Theme]\nCurrent=koyuki\n\n[General]\n# No on-screen keyboard, which some themes ask for.\nInputMethod=\nGreeterEnvironment=QT_VIRTUALKEYBOARD_DESKTOP_DISABLE=1\n' > "$tmp/rules"
+        sudo sh -ec '
+            rm -rf "$2/koyuki"
+            install -d -m 755 "$2/koyuki" "$(dirname "$3")"
+            install -m 644 "$1"/* "$2/koyuki/"
+            rm "$2/koyuki/rules"
+            install -m 644 "$1/rules" "$3"' sh "$tmp" "$themes" "$rules" || exit 1
+        echo "The next login looks like Koyuki Shell. Back: koyuki login off" ;;
+    off)
+        sudo rm -rf "$rules" "$themes/koyuki" || exit 1
+        echo "The login screen from before is back" ;;
+    *) sed -n '7,9s/^# *//p' "$0"; exit 2 ;;
+    esac
+}
+if [ "$1" = login ]; then login "$2"; exit; fi
+
 [ -n "$HYPRLAND_INSTANCE_SIGNATURE" ] || { echo "koyuki: only works inside Hyprland" >&2; exit 1; }
 [ -z "$KOYUKI_NESTED" ] || { echo "koyuki: this is the test window; use ALT+R there" >&2; exit 1; }
 
@@ -53,5 +118,5 @@ on)
 off) everyday; echo "Caelestia is on" ;;
 restart) stop; hyprctl reload config-only > /dev/null; overlay; start ;;
 status) running && echo "Koyuki Shell" || echo "Not Koyuki Shell" ;;
-*) sed -n '3,6s/^# *//p' "$0"; exit 2 ;;
+*) sed -n '3,9s/^# *//p' "$0"; exit 2 ;;
 esac

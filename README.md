@@ -64,6 +64,18 @@ Keyboard, touchpad and window options show what the Hyprland config says. Only w
 here goes over it, and Reset gives it back. A new screen scale goes back by itself after 12
 seconds unless it is kept. From a script: `qs -c koyuki ipc call settings open Bar`.
 
+## Login screen
+
+A theme for SDDM, with the wallpaper, colours and `~/.face` of the moment it is installed. Run
+`on` again after changing them.
+
+    koyuki login preview
+    koyuki login on
+    koyuki login off
+
+It is copied to `/usr/share/sddm/themes/koyuki` and chosen in `/etc/sddm.conf.d/zz-koyuki.conf`.
+No other SDDM file is changed, so `off` brings the earlier theme back.
+
 ## Bar popups
 
 Click the visualizer for music, the clock for the calendar, and the right pill
