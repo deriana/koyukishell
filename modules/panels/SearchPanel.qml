@@ -93,6 +93,7 @@ CenterPanel {
             // The view moves only when told to, by the wheel below or by select().
             // Its own scrolling and following could pull it back mid-scroll.
             interactive: false
+            pixelAligned: true
             highlightFollowsCurrentItem: false
             keyNavigationEnabled: false
             model: ScriptModel {
@@ -109,9 +110,9 @@ CenterPanel {
                 target: null
                 acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
                 onWheel: event => {
-                    // Whole notches come from a mouse wheel: two rows each.
-                    const notches = event.angleDelta.y / 120;
-                    const by = notches !== 0 && Number.isInteger(notches) || event.pixelDelta.y === 0 ? notches * Theme.px(116) : event.pixelDelta.y * 2;
+                    // Pixel deltas arrive in uneven lumps in a nested session; the angle is
+                    // always in proportion. One notch of a wheel, 120, is about one row.
+                    const by = event.angleDelta.y / 2 * Config.theme.scale;
                     const last = Math.max(0, list.contentHeight + list.bottomMargin - list.height);
                     list.contentY = Math.max(list.originY, Math.min(list.originY + last, list.contentY - by));
                 }
