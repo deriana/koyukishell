@@ -1,7 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell.Bluetooth
-import Quickshell.Networking
 import Quickshell.Services.UPower
 import Quickshell.Wayland
 import qs.config
@@ -11,8 +9,6 @@ import qs.services
 Pill {
     id: root
 
-    readonly property bool online: Networking.devices.values.some(d => d.connected)
-    readonly property bool bluetoothOn: Bluetooth.defaultAdapter?.enabled ?? false
     readonly property bool chatOpen: ToplevelManager.toplevels.values.some(t => /discord|vesktop|telegram|slack|whatsapp/i.test(t.appId))
     readonly property UPowerDevice battery: UPower.displayDevice
 
@@ -101,14 +97,14 @@ Pill {
             Layout.alignment: Qt.AlignCenter
             name: "wifi"
             size: 18
-            slashed: !root.online
-            color: root.online ? Theme.text : Theme.dim
+            slashed: !Network.online
+            color: Network.online ? Theme.text : Theme.dim
         }
         Icon {
             Layout.alignment: Qt.AlignCenter
             name: "bluetooth"
-            slashed: !root.bluetoothOn
-            color: root.bluetoothOn ? Theme.text : Theme.dim
+            slashed: !Network.bluetoothOn
+            color: Network.bluetoothOn ? Theme.text : Theme.dim
         }
         BarItem {
             visible: root.battery?.isLaptopBattery ?? false

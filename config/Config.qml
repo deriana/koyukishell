@@ -8,6 +8,8 @@ Singleton {
     readonly property alias theme: adapter.theme
     readonly property alias bar: adapter.bar
     readonly property alias workspaces: adapter.workspaces
+    readonly property alias notifications: adapter.notifications
+    readonly property alias display: adapter.display
 
     function save(): void {
         file.writeAdapter();
@@ -48,6 +50,12 @@ Singleton {
                 property int count: 5
                 property string marks: "numbers" // numbers, kanji, dots
                 property bool showEmpty: true
+            }
+            property JsonObject notifications: JsonObject {
+                property bool quiet: false
+            }
+            property JsonObject display: JsonObject {
+                property int nightTemperature: 4200 // kelvin, lower is warmer
             }
         }
     }
