@@ -68,6 +68,10 @@ bind({ "XF86AudioStop", "CTRL + SUPER + Backspace" }, shell("mediaStop"), locked
 bind({ "CTRL + SUPER + ALT + R", "SUPER + ALT + L" }, hl.dsp.exec_cmd(koyuki .. " restart"), locked)
 bind("CTRL + SUPER + SHIFT + R", hl.dsp.exec_cmd(koyuki .. " off"))
 
+-- For what to do when the lid closes, if that is not to sleep.
+hl.bind("switch:on:Lid Switch", shell("lidClosed"), locked)
+bind("SUPER + I", shell("settings"))
+
 ---- Touchpad
 
 -- Four fingers up shows all workspaces. Down leaves them again, and otherwise
@@ -76,21 +80,15 @@ hl.gesture({ fingers = 4, direction = "up", action = function() hl.dispatch(shel
 hl.gesture({ fingers = 4, direction = "down", action = "unset" }) -- the everyday one
 hl.gesture({ fingers = 4, direction = "down", action = function() hl.dispatch(shell("swipeDown")) end })
 
----- Looks. The shell sets the border colours, which follow its palette.
+---- Looks. The shell adds the border colours, the movements and what was changed
+---- in its settings.
 
 hl.config({
     general = { gaps_in = 5, gaps_out = 10, border_size = 2 },
     decoration = { rounding = 22, rounding_power = 2, shadow = { enabled = false } },
 })
-hl.curve("koyukiIn", { type = "bezier", points = { { 0.05, 0.7 }, { 0.1, 1 } } })
-hl.curve("koyukiOut", { type = "bezier", points = { { 0.3, 0 }, { 0.8, 0.15 } } })
-hl.curve("koyukiMove", { type = "bezier", points = { { 0.2, 0 }, { 0, 1 } } })
-hl.animation({ leaf = "windowsIn", enabled = true, speed = 2.6, bezier = "koyukiIn", style = "popin 94%" })
-hl.animation({ leaf = "windowsOut", enabled = true, speed = 1.6, bezier = "koyukiOut", style = "popin 96%" })
-hl.animation({ leaf = "windowsMove", enabled = true, speed = 3.6, bezier = "koyukiMove" })
-hl.animation({ leaf = "workspaces", enabled = true, speed = 3.6, bezier = "koyukiMove", style = "slide" })
-hl.animation({ leaf = "fade", enabled = true, speed = 2.4, bezier = "koyukiMove" })
-hl.animation({ leaf = "border", enabled = true, speed = 2.6, bezier = "koyukiMove" })
+-- Its settings are a window like any other, so it floats.
+hl.window_rule({ match = { class = "org.quickshell", title = "Settings" }, float = true, center = true, size = "880 720" })
 -- The shell turns blur on for its panels. Windows go without, unless the everyday
 -- config had it on.
 if not hl.get_config("decoration.blur.enabled") then

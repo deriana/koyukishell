@@ -23,6 +23,18 @@ Singleton {
     function begin(): void {
     }
 
+    // Told by a key bind for the lid switch. The computer itself would sleep, so
+    // for anything else it is asked to leave the lid alone.
+    function lidClosed(): void {
+        if (on && Config.idle.lid === "lock")
+            Lock.lock();
+    }
+    Process {
+        running: root.on && Desktop.whole && Config.idle.lid !== "sleep"
+        command: ["systemd-inhibit", "--what=handle-lid-switch", "--mode=block", "--who=Koyuki Shell", "--why=The lid does something else", "cat"]
+        stdinEnabled: true // closes with the shell, and ends it
+    }
+
     function screens(lit: bool): void {
         Hyprland.dispatch(`hl.dsp.dpms({ action = "${lit ? "enable" : "disable"}" })`);
     }

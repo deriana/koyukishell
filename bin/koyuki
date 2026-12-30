@@ -34,7 +34,7 @@ overlay() {
 
 everyday() {
     stop
-    hyprctl reload config-only > /dev/null
+    hyprctl reload > /dev/null # screens too
     caelestia shell -d > /dev/null 2>&1
 }
 

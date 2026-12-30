@@ -12,6 +12,19 @@ Singleton {
     property bool installed: false
     property bool on: false
 
+    // By the clock, but a change by hand holds until the next turn.
+    readonly property bool late: clock.hours >= 18 || clock.hours < 6
+    readonly property bool due: installed && Config.display.nightAuto && late
+
+    onDueChanged: if (installed && (due || Config.display.nightAuto))
+        on = due
+
+    SystemClock {
+        id: clock
+
+        precision: SystemClock.Minutes
+    }
+
     function toggle(): void {
         if (installed)
             on = !on;
@@ -31,9 +44,27 @@ Singleton {
         onExited: code => root.installed = code === 0
     }
 
+    // A new warmth is told to the one that runs already.
+    Connections {
+        target: Config.display
+        function onNightTemperatureChanged(): void {
+            if (light.running)
+                warm.restart();
+        }
+    }
+    Timer {
+        id: warm
+
+        interval: 80
+        onTriggered: Quickshell.execDetached(["hyprctl", "hyprsunset", "temperature", Config.display.nightTemperature.toString()])
+    }
     Process {
+        id: light
+
         running: root.on
-        command: ["hyprsunset", "-t", Config.display.nightTemperature.toString()]
-        onExited: root.on = false
+        onRunningChanged: if (!running)
+            root.on = false
+        Component.onCompleted: command = ["hyprsunset", "-t", Config.display.nightTemperature.toString()]
+        onStarted: warm.restart()
     }
 }
