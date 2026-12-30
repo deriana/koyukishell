@@ -1,0 +1,43 @@
+-- Hyprland config for the nested test session only (see dev/nested.sh).
+-- The real session config in ~/.config/hypr is never read or changed.
+-- Mod key is ALT here, because the outer session already takes SUPER.
+local mod    = "ALT"
+local accent = "#b3bee2"
+local edge   = "#596880"
+
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
+
+hl.config({
+    input = { kb_layout = "us", kb_variant = "dvorak" },
+    general = {
+        gaps_in = 5,
+        gaps_out = 10,
+        border_size = 2,
+        layout = "dwindle",
+        col = { active_border = accent, inactive_border = edge },
+    },
+    decoration = {
+        rounding = 22,
+        shadow = { enabled = false },
+        blur = { enabled = false },
+    },
+    misc = {
+        disable_hyprland_logo = true,
+        force_default_wallpaper = 0,
+        disable_watchdog_warning = true,
+    },
+})
+
+hl.curve("pop", { type = "bezier", points = { { 0, 0 }, { 0.58, 1 } } })
+hl.animation({ leaf = "windowsIn", enabled = true, speed = 1.8, bezier = "pop", style = "popin 97%" })
+
+hl.on("hyprland.start", function()
+    hl.exec_cmd("qs -c green-hour")
+end)
+
+hl.bind(mod .. " + T", hl.dsp.exec_cmd("foot"))
+hl.bind(mod .. " + Q", hl.dsp.window.close())
+hl.bind(mod .. " + F", hl.dsp.window.fullscreen({ action = "toggle" }))
+for i = 1, 7 do
+    hl.bind(mod .. " + " .. i, hl.dsp.focus({ workspace = i }))
+end
