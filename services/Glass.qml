@@ -27,8 +27,17 @@ Singleton {
         parts.push(`if koyuki_plain then koyuki_plain:set_enabled(${!Config.hyprland.blur}) end`);
         const sheer = Math.max(0.6, Math.min(1, Config.hyprland.opacity)).toFixed(2);
         // Updates the rule of that name in hypr/windows.lua, in its place.
-        parts.push(`if koyuki_own then hl.window_rule({ name = "koyuki-sheer", match = { class = ".*" }, opacity = "${sheer} override ${sheer} override 1 override" }) end`);
+        parts.push(`if koyuki_own then hl.window_rule({ name = "koyuki-sheer", match = { class = "negative:" .. koyuki_terminals }, opacity = "${sheer} override ${sheer} override 1 override" }) end`);
         Quickshell.execDetached(["hyprctl", "eval", parts.join("; ")]);
+        whole.restart();
+    }
+
+    // Hyprland draws only what changes, and a window would get its blur in patches.
+    Timer {
+        id: whole
+
+        interval: 150
+        onTriggered: Quickshell.execDetached(["sh", "-c", 'hyprctl eval "hl.config({ debug = { damage_tracking = 0 } })"; sleep 0.2; hyprctl eval "hl.config({ debug = { damage_tracking = 2 } })"'])
     }
 
     onStrengthChanged: soon.restart()

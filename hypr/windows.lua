@@ -10,16 +10,28 @@ local function means(name, rule)
     rule.match = { tag = name }
     hl.window_rule(rule)
 end
+-- What an app keeps while its title changes must not hang on a tag: those are taken off and
+-- put back each time, and the window would blink.
+local function always(classes, rule)
+    for _, class in ipairs(classes) do
+        local one = { match = { class = class } }
+        for key, value in pairs(rule) do
+            one[key] = value
+        end
+        hl.window_rule(one)
+    end
+end
 local function share(w, h)
     return { float = true, center = true, size = ("(monitor_w*%s) (monitor_h*%s)"):format(w, h) }
 end
 
 -- The shell puts its own number here, from its settings. The last is for full screen.
-hl.window_rule({ name = "koyuki-sheer", match = { class = ".*" }, opacity = "0.95 override 0.95 override 1 override" })
+-- Terminals are see-through by themselves, and their text is not.
+koyuki_terminals = "foot|kitty|Alacritty|com.mitchellh.ghostty|org.wezfurlong.wezterm|btop"
+hl.window_rule({ name = "koyuki-sheer", match = { class = "negative:" .. koyuki_terminals }, opacity = "0.95 override 0.95 override 1 override" })
 hl.window_rule({ match = { float = true, xwayland = false }, center = true })
 
-tag("solid", "class", { "org.quickshell", "feh|imv|swappy|mpv", "krita|gimp|inkscape|darktable", "resolve|kdenlive|shotcut", "blender|godot", "equibop" })
-tag("terminal", "class", { "foot|kitty|Alacritty|com.mitchellh.ghostty|org.wezfurlong.wezterm|btop" })
+always({ "org.quickshell", "feh|imv|swappy|mpv", "krita|gimp|inkscape|darktable", "resolve|kdenlive|shotcut", "blender|godot", "equibop" }, { opaque = true })
 tag("loose", "class", { "yad|zenity|wev", "org.gnome.FileRoller|file-roller", "blueman-manager", "feh|imv|swappy", "org.quickshell", "guifetch" })
 tag("loose", "title", { "File (Operation|Upload)( Progress)?", ".* Properties", 'Rename ".*"', "ATLauncher Console", "Minecraft Game Output" })
 hl.window_rule({ match = { class = "steam", title = "Friends List" }, tag = "+loose" })
@@ -29,19 +41,16 @@ hl.window_rule({ match = { class = "gimp", title = "(Save|Export) Image" }, tag 
 hl.window_rule({ match = { class = "blender", title = "Blender File View" }, tag = "+dialog" })
 tag("large", "class", { "org.gnome.Settings" })
 tag("small", "class", { "nwg-look|system-config-printer" })
-tag("play", "class", { "steam_app_[0-9]+|steam_app_default", "gamescope" })
+always({ "steam_app_[0-9]+|steam_app_default", "gamescope" }, { opaque = true, immediate = true, idle_inhibit = "always" })
 -- Menus and tooltips of X11 apps are windows too.
 hl.window_rule({ match = { xwayland = true, title = "win[0-9]+" }, tag = "+menu" })
 hl.window_rule({ match = { xwayland = true, title = "", class = "", initial_title = "", initial_class = "" }, tag = "+menu" })
 hl.window_rule({ match = { class = "steam", title = "" }, tag = "+menu" })
 
-means("solid", { opaque = true })
-means("terminal", { opacity = "1 override" }) -- they are see-through by themselves, and their text is not
 means("loose", { float = true })
 means("dialog", share(0.6, 0.7))
 means("large", share(0.7, 0.8))
 means("small", share(0.5, 0.6))
-means("play", { opaque = true, immediate = true, idle_inhibit = "always" })
 means("menu", { no_dim = true, no_shadow = true, no_blur = true, opaque = true, rounding = 10 })
 hl.window_rule({ match = { class = "ueberzugpp_.*" }, float = true, no_initial_focus = true })
 
