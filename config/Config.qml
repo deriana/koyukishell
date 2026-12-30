@@ -62,6 +62,9 @@ Singleton {
             property JsonObject pictures: JsonObject {
                 property string sort: "favorites" // favorites, relevance, toplist, date_added
                 property string kind: "all" // all, anime, general
+                property string shape: "landscape" // landscape, 16x9, 16x10, 21x9, any
+                property string least: "1920x1080" // smallest size, or any
+                property string colour: "" // one of Wallhaven's own, like 0066cc
             }
             property JsonObject apps: JsonObject {
                 property string terminal: "foot"

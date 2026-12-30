@@ -23,10 +23,17 @@ Singleton {
     // By relevance alone, little-liked pictures come first, so that is not the default.
     readonly property list<var> sorts: [{ id: "favorites", name: "Popular" }, { id: "toplist", name: "Top this year" }, { id: "date_added", name: "New" }, { id: "relevance", name: "Relevant" }]
     readonly property list<var> kinds: [{ id: "all", name: "All" }, { id: "anime", name: "Anime" }, { id: "general", name: "General" }]
+    readonly property list<var> shapes: [{ id: "landscape", name: "Landscape" }, { id: "16x9", name: "16:9" }, { id: "16x10", name: "16:10" }, { id: "21x9", name: "21:9" }, { id: "any", name: "Any" }]
+    readonly property list<var> sizes: [{ id: "1920x1080", name: "1080p" }, { id: "2560x1440", name: "1440p" }, { id: "3840x2160", name: "4K" }, { id: "any", name: "Any" }]
+    // The only colours it can search by.
+    readonly property list<string> colours: ["660000", "990000", "cc0000", "cc3333", "ea4c88", "993399", "663399", "333399", "0066cc", "0099cc", "66cccc", "77cc33", "669900", "336600", "666600", "999900", "cccc33", "ffff00", "ffcc33", "ff9900", "ff6600", "cc6633", "996633", "663300", "000000", "999999", "cccccc", "ffffff", "424153"]
+    readonly property bool narrowed: Config.pictures.shape !== "landscape" || Config.pictures.least !== "1920x1080" || Config.pictures.colour !== ""
     readonly property string filters: {
         const kind = ({ anime: "010", general: "100" })[Config.pictures.kind] ?? "110";
         const sort = sorts.some(s => s.id === Config.pictures.sort) ? Config.pictures.sort : "favorites";
-        return `categories=${kind}&purity=100&sorting=${sort}&topRange=1y&atleast=1920x1080&ratios=landscape`;
+        const known = (list, id) => list.some(o => o.id === id) ? id : list[0].id;
+        const shape = known(shapes, Config.pictures.shape), least = known(sizes, Config.pictures.least), colour = Config.pictures.colour;
+        return `categories=${kind}&purity=100&sorting=${sort}&topRange=1y` + (least === "any" ? "" : `&atleast=${least}`) + (shape === "any" ? "" : `&ratios=${shape}`) + (colours.includes(colour) ? `&colors=${colour}` : "");
     }
 
     function search(text: string): void {
@@ -51,6 +58,15 @@ Singleton {
         if (Config.pictures[key] === value)
             return;
         Config.pictures[key] = value;
+        again();
+    }
+
+    function reset(): void {
+        Object.assign(Config.pictures, { shape: "landscape", least: "1920x1080", colour: "" });
+        again();
+    }
+
+    function again(): void {
         Config.save();
         if (query.length > 1) {
             page = pages = 0;

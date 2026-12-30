@@ -9,6 +9,7 @@ import qs.services
 CenterPanel {
     id: root
 
+    property bool filtering: false // the row with shape, size and colour is open
     readonly property bool searching: search.text.trim() !== ""
     // One already saved keeps its file as its id, so it is not fetched twice.
     readonly property list<var> online: Wallhaven.pictures.map(p => Object.assign({ id: Wallpapers.found.find(w => w.id.includes("wallhaven-" + p.key))?.id ?? "online:" + p.key }, p))
@@ -127,6 +128,20 @@ CenterPanel {
                     mine.positionViewAtBeginning();
                 }
             }
+            IconButton {
+                icon: "sliders"
+                side: 40
+                round: 14
+                color: root.filtering ? Theme.tint(0.16) : Theme.field
+                iconColor: Wallhaven.narrowed ? Theme.accent : Theme.text
+                onClicked: root.filtering = !root.filtering
+            }
+        }
+        PictureFilters {
+            visible: root.searching && root.filtering
+            Layout.fillWidth: true
+            Layout.bottomMargin: Theme.px(6)
+            onChanged: mine.positionViewAtBeginning()
         }
         Label {
             visible: root.searching && text !== ""
@@ -158,9 +173,15 @@ CenterPanel {
                 spacing: Theme.px(12)
 
                 Label {
-                    text: "No pictures match. Try one of these."
+                    text: Wallhaven.narrowed ? "No pictures match these filters." : "No pictures match. Try one of these."
+                }
+                TextButton {
+                    visible: Wallhaven.narrowed
+                    text: "Reset filters"
+                    onClicked: Wallhaven.reset()
                 }
                 RowLayout {
+                    visible: !Wallhaven.narrowed
                     spacing: Theme.px(8)
 
                     Repeater {
