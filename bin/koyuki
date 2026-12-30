@@ -5,51 +5,52 @@
 #   koyuki restart  start Koyuki Shell again
 #   koyuki status
 #   koyuki login preview   the login screen in a window
-#   koyuki login on        use it, with the wallpaper and colours of now (asks for sudo)
+#   koyuki login on        use it; it follows the lock screen (asks for sudo once)
 #   koyuki login off       back to the login screen from before
 # Open windows stay. ~/.config/hypr is never changed.
 here=$(dirname "$(dirname "$(readlink -f "$0")")")
 
-# Everything SDDM needs in one folder, since it cannot look into a home folder.
+# The theme itself. What it shows comes from $2, which the shell keeps up to date.
 login_build() {
-    cp "$here"/sddm/* "$1/"
-    for part in Cut Icon; do sed '/^import qs\./d' "$here/components/$part.qml" > "$1/$part.qml"; done
-    look=$(qs ipc -c koyuki --any-display call login theme 2>/dev/null)
-    picture=$(qs ipc -c koyuki --any-display call login picture 2>/dev/null)
+    cp "$here"/sddm/*.qml "$here"/sddm/qmldir "$here"/sddm/metadata.desktop "$1/"
+    for part in Cut Icon MovingPicture MovingGif MovingVideo; do
+        sed '/^import qs\./d' "$here/components/$part.qml" > "$1/$part.qml"
+    done
+    ln -s "$2/look.conf" "$1/theme.conf"
+}
+
+login_look() {
+    ask() { qs ipc -c koyuki --any-display call login "$1" 2> /dev/null; }
+    look=$(ask theme)
     case $look in
     "[General]"*) ;;
-    *) echo "koyuki: the shell is not running, so the login screen gets the default look" >&2; look="[General]" ;;
+    *) echo "koyuki: the shell is not running, so the login screen gets the default look until it is" >&2; look="[General]" ;;
     esac
+    picture=$(ask picture)
     [ -f "$picture" ] || picture=$here/assets/wallpapers/stairs.png
-    cp "$picture" "$1/picture.${picture##*.}"
-    {
-        echo "$look"
-        echo "picture=\"picture.${picture##*.}\""
-        [ "$picture" != "$here/assets/wallpapers/stairs.png" ] || echo "pictureTop=1"
-        if [ -f "$HOME/.face" ]; then
-            cp -L "$HOME/.face" "$1/face"
-            echo "avatar=face"
-            echo "avatarOf=\"$(id -un)\""
-        fi
-        [ -z "$2" ] || echo "preview=1"
-    } > "$1/theme.conf"
+    sh "$here/sddm/sync.sh" "$1" "$look" "$picture" "$(ask video)"
 }
 
 login() {
     themes=/usr/share/sddm/themes
     rules=/etc/sddm.conf.d/zz-koyuki.conf # read after the others, so nothing else is changed
+    data=/var/lib/koyuki # yours to write, SDDM's to read
     command -v sddm-greeter-qt6 > /dev/null || { echo "koyuki: SDDM is not installed" >&2; exit 1; }
     tmp=$(mktemp -d) || exit 1
     trap 'rm -rf "$tmp"' EXIT
+    mkdir "$tmp/theme" "$tmp/look"
     case $1 in
     preview)
-        login_build "$tmp" preview
+        login_build "$tmp/theme" "$tmp/look"
+        login_look "$tmp/look"
+        echo "preview=1" >> "$tmp/look/look.conf"
         echo "Close the window to stop."
-        QT_IM_MODULE= sddm-greeter-qt6 --test-mode --theme "$tmp" > /dev/null 2>&1 ;;
+        QT_IM_MODULE= sddm-greeter-qt6 --test-mode --theme "$tmp/theme" > /dev/null 2>&1 ;;
     on)
-        login_build "$tmp"
+        login_build "$tmp/theme" "$tmp/look"
+        login_look "$tmp/look"
         # Not a theme that cannot be drawn.
-        said=$(QT_FORCE_STDERR_LOGGING=1 QT_QPA_PLATFORM=offscreen timeout 4 sddm-greeter-qt6 --test-mode --theme "$tmp" 2>&1)
+        said=$(QT_FORCE_STDERR_LOGGING=1 QT_QPA_PLATFORM=offscreen timeout 4 sddm-greeter-qt6 --test-mode --theme "$tmp/theme" 2>&1)
         case $said in
         *"Fallback to embedded"* | *"$tmp"*.qml:*) echo "koyuki: the login screen has a fault, so nothing was changed" >&2; echo "$said" | grep "$tmp" >&2; exit 1 ;;
         *"Adding view"*) ;;
@@ -59,12 +60,15 @@ login() {
         sudo sh -ec '
             rm -rf "$2/koyuki"
             install -d -m 755 "$2/koyuki" "$(dirname "$3")"
-            install -m 644 "$1"/* "$2/koyuki/"
-            rm "$2/koyuki/rules"
-            install -m 644 "$1/rules" "$3"' sh "$tmp" "$themes" "$rules" || exit 1
-        echo "The next login looks like Koyuki Shell. Back: koyuki login off" ;;
+            rm "$1/theme/theme.conf"
+            install -m 644 "$1"/theme/* "$2/koyuki/"
+            ln -s "$4/look.conf" "$2/koyuki/theme.conf"
+            install -d -m 755 -o "$5" "$4"
+            install -m 644 "$1/rules" "$3"' sh "$tmp" "$themes" "$rules" "$data" "$(id -un)" || exit 1
+        login_look "$data" || { echo "koyuki: $data cannot be written, so the login screen has no picture" >&2; exit 1; }
+        echo "The next login looks like the lock screen, and follows it from now on. Back: koyuki login off" ;;
     off)
-        sudo rm -rf "$rules" "$themes/koyuki" || exit 1
+        sudo rm -rf "$rules" "$themes/koyuki" "$data" || exit 1
         echo "The login screen from before is back" ;;
     *) sed -n '7,9s/^# *//p' "$0"; exit 2 ;;
     esac

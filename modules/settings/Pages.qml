@@ -121,6 +121,9 @@ Singleton {
                 { kind: "part", part: "picture", label: "Wallpaper" },
                 flip("Dark mode", own("theme", "dark")),
                 { kind: "part", part: "colours", label: "Colours", words: "palette accent theme", changed: () => Config.theme.palette !== Config.defaults.theme.palette, reset: () => Config.theme.palette = Config.defaults.theme.palette },
+                head("Moving wallpapers"),
+                flip("Let them move", own("theme", "motion"), { words: "video gif live gerak animated" }),
+                flip("On battery too", own("theme", "motionOnBattery"), { when: () => UPower.displayDevice?.isLaptopBattery ?? false, needs: () => Config.theme.motion }),
                 head("Shape"),
                 range("Roundness", percentOf("theme", "rounding"), 0, 100, "%", 5),
                 flip("Window shadows", hypr("decoration.shadow.enabled")),
@@ -200,7 +203,11 @@ Singleton {
                 head("Locking"),
                 pick("Lock after", own("idle", "lockAfter"), [[5, "5 min"], [10, "10 min"], [30, "30 min"], [0, "Never"]]),
                 pick("Then turn the screen off", own("idle", "screenOff"), [[30, "30 s"], [60, "1 min"], [300, "5 min"], [0, "Never"]]),
-                flip("Lock when going to sleep", own("idle", "lockOnSleep"))
+                flip("Lock when going to sleep", own("idle", "lockOnSleep")),
+                head("Login screen"),
+                { kind: "note", label: "The one before the desktop can look like this too. In a terminal: koyuki login on", when: () => !Login.installed },
+                { kind: "note", label: "It follows the lock screen.", when: () => Login.installed },
+                flip("Play a moving wallpaper there", own("theme", "motionAtLogin"), { when: () => Login.installed, words: "sddm video" })
             ]
         },
         {

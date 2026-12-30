@@ -65,17 +65,25 @@ here goes over it, and Reset gives it back. Screens are the exception: on the re
 start at a scale of 100%. A new screen scale goes back by itself after 12
 seconds unless it is kept. From a script: `qs -c koyuki ipc call settings open Bar`.
 
+## Moving wallpapers
+
+Put an mp4, webm, mkv, mov or gif in the wallpaper folder. Clicking a wallpaper asks whether it is
+for the desktop, the lock screen or both. A video has no sound, and rests behind a full screen
+window, on that screen only, while locked, and while nobody is there. Needs `qt6-multimedia`, and
+`ffmpeg` for the still that is shown when it cannot play.
+
 ## Login screen
 
-A theme for SDDM, with the wallpaper, colours and `~/.face` of the moment it is installed. Run
-`on` again after changing them.
+A theme for SDDM that looks like the lock screen and follows it.
 
     koyuki login preview
     koyuki login on
     koyuki login off
 
-It is copied to `/usr/share/sddm/themes/koyuki` and chosen in `/etc/sddm.conf.d/zz-koyuki.conf`.
-No other SDDM file is changed, so `off` brings the earlier theme back.
+`on` asks for sudo once. The theme goes to `/usr/share/sddm/themes/koyuki` and is chosen in
+`/etc/sddm.conf.d/zz-koyuki.conf`; no other SDDM file is changed, so `off` brings the earlier
+theme back. What it shows is in `/var/lib/koyuki`, which belongs to you and which the shell
+keeps up to date. It is a still, unless moving is turned on under Settings, Lock screen.
 
 ## Terminal
 

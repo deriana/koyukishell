@@ -117,6 +117,11 @@ Rectangle {
             }
         }
     }
+    MovingPicture {
+        anchors.fill: parent
+        source: config.video ? Qt.resolvedUrl(config.video) : ""
+        playing: !root.leaving
+    }
     MouseArea {
         anchors.fill: parent
         onClicked: {

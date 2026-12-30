@@ -26,6 +26,7 @@ Loader {
         property string about: ""
         property string action: ""
         property bool blurred: false
+        property string shows: Wallpapers.source
         property real wide: 224
         default property alias over: frame.data
 
@@ -46,7 +47,7 @@ Loader {
                 id: small
 
                 anchors.fill: parent
-                source: Wallpapers.source
+                source: hero.shows
                 sourceSize.width: 600
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
@@ -254,6 +255,7 @@ Loader {
             about: Session.nested ? "Only this window locks" : ""
             action: "Lock now"
             blurred: Config.lock.blur
+            shows: Wallpapers.lockSource
             onActed: Lock.lock()
 
             Rectangle {
