@@ -106,16 +106,8 @@ CenterPanel {
                     currentIndex = 0;
             }
 
-            WheelHandler {
-                target: null
-                acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-                onWheel: event => {
-                    // Pixel deltas arrive in uneven lumps in a nested session; the angle is
-                    // always in proportion. One notch of a wheel, 120, is about one row.
-                    const by = event.angleDelta.y / 2 * Config.theme.scale;
-                    const last = Math.max(0, list.contentHeight + list.bottomMargin - list.height);
-                    list.contentY = Math.max(list.originY, Math.min(list.originY + last, list.contentY - by));
-                }
+            WheelScroll {
+                view: list
             }
 
             Label {
