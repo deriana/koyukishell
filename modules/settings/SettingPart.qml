@@ -16,7 +16,7 @@ Loader {
     property string part: ""
     property bool shown: false
 
-    sourceComponent: ({ screens: screens, picture: picture, colours: colours, tiles: tiles, lock: lock, noteApps: noteApps, sound: sound, wifi: wifi, vpn: vpn, hotspot: hotspot, bluetooth: bluetooth, loginApps: loginApps, weather: weather, me: me })[part] ?? null
+    sourceComponent: ({ screens: screens, picture: picture, colours: colours, tiles: tiles, lock: lock, noteApps: noteApps, sound: sound, wifi: wifi, vpn: vpn, hotspot: hotspot, bluetooth: bluetooth, loginApps: loginApps, weather: weather, me: me, profile: profile })[part] ?? null
 
     // A small picture of the wallpaper with words beside it.
     component Hero: RowLayout {
@@ -322,6 +322,11 @@ Loader {
         id: weather
 
         WeatherPlace {}
+    }
+    Component {
+        id: profile
+
+        ProfilePart {}
     }
     Component {
         id: loginApps

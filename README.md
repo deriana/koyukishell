@@ -207,6 +207,14 @@ After `koyuki install`, other programs follow the wallpaper too. Settings, Appea
 | Zed | choose the theme `Koyuki` |
 | Spotify | `spicetify config current_theme koyuki color_scheme koyuki && spicetify apply` |
 
+## Profile
+
+Quick settings start with a card: your picture, your name, how long the computer has been on, and a
+banner. A click on it opens Settings, Profile, where all of them can be changed. The banner is the
+wallpaper, a picture or GIF of your own, or none. The picture is `~/.face`, which the login screen
+and new terminals show too; the one before is kept, so it can be brought back. Choosing a file needs
+`zenity`, and `imagemagick` cuts the picture to a square.
+
 ## Wallpapers
 
 `SUPER+SHIFT+W` opens the wallpapers. The compass beside the search shows Wallhaven without a

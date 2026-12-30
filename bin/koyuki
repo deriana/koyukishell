@@ -114,6 +114,7 @@ powerprofilesctl:power-profiles-daemon:power modes
 fastfetch:fastfetch:koyuki_fetch
 kitty:kitty:a terminal that can show your picture
 notify-send:libnotify:notices from scripts
+zenity:zenity:choosing a picture or a VPN file
 LIST
     [ -n "$(fc-list 'JetBrainsMono Nerd Font' 2> /dev/null)" ] || { lacking=1; echo "  ttf-jetbrains-mono-nerd: the font"; }
     [ $lacking = 1 ] || echo "Everything is installed"

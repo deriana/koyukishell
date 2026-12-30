@@ -9,6 +9,7 @@ Singleton {
     id: root
 
     readonly property alias theme: adapter.theme
+    readonly property alias profile: adapter.profile
     readonly property alias bar: adapter.bar
     readonly property alias workspaces: adapter.workspaces
     readonly property alias notifications: adapter.notifications
@@ -87,6 +88,11 @@ Singleton {
             property bool blur: true // what shows through them
             property int blurBy: 16 // pixels, 4 to 32
             property string font: "JetBrainsMono Nerd Font"
+        }
+        property JsonObject profile: JsonObject {
+            property string name: "" // empty for the one you log in with; the picture is ~/.face
+            property string banner: "wallpaper" // wallpaper, none, or the path of a picture
+            property bool card: true // on top of quick settings
         }
         property JsonObject bar: JsonObject {
             property string position: "top" // top, bottom, left, right

@@ -48,6 +48,7 @@ BarPopup {
     }
     onShownChanged: if (shown) {
         Brightness.refresh();
+        Profile.refresh();
         NightLight.check();
     }
     // Not before it has faded out, or the first page would flash by.
@@ -207,6 +208,25 @@ BarPopup {
                 width: parent.width
                 spacing: 0
 
+                ProfileCard {
+                    visible: Config.profile.card
+                    Layout.fillWidth: true
+                    Layout.bottomMargin: Theme.px(8)
+                    shown: root.shown
+                    pointed: over.containsMouse
+
+                    MouseArea {
+                        id: over
+
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            root.done();
+                            Settings.show("Profile");
+                        }
+                    }
+                }
                 GridLayout {
                     Layout.fillWidth: true
                     columns: 2
