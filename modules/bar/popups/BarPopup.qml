@@ -21,13 +21,17 @@ PopupWindow {
     // resizing it on every frame would stutter; only the card takes the pointer.
     property real reserve: 0
     property real reveal: shown ? 1 : 0
-    // A second card beside this one. Its room is kept free all the time, on both sides
-    // if need be, so that the first card stays where it is.
+    // More cards, after and before this one. Their room is kept free all the time, so
+    // that the first card stays where it is. On an upright bar both go away from it.
     property real sideWidth: 0
     property bool sideShown: false
+    property bool beforeShown: false
     property real sideReveal: sideShown ? 1 : 0
-    property alias side: aside.data
-    property alias sideBackdrop: asideBehind.data
+    property real beforeReveal: beforeShown ? 1 : 0
+    property alias side: aside.content
+    property alias sideBackdrop: aside.backdrop
+    property alias before: ahead.content
+    property alias beforeBackdrop: ahead.backdrop
     readonly property int sideRoom: sideWidth > 0 ? Theme.px(sideWidth) + space : 0
     default property alias content: holder.data
     property alias backdrop: behind.data // fills the card, under the content
@@ -56,9 +60,16 @@ PopupWindow {
         }
     }
 
+    Behavior on beforeReveal {
+        NumberAnimation {
+            duration: Theme.quick
+            easing.type: Easing.OutCubic
+        }
+    }
+
     visible: shown || reveal > 0
     color: "transparent"
-    implicitWidth: card.width + (vertical ? space + sideRoom : sideRoom * 2)
+    implicitWidth: card.width + sideRoom * 2 + (vertical ? space : 0)
     implicitHeight: Math.max(card.height, Math.min(Theme.px(reserve), (screen?.height ?? 1080) - Theme.px(80))) + (vertical ? 0 : space)
     mask: Region {
         item: live
@@ -83,9 +94,11 @@ PopupWindow {
     Item {
         id: live
 
-        readonly property real end: root.position === "right" ? root.width : card.x + card.width + (root.sideShown ? root.sideRoom : 0)
+        readonly property int after: root.sideShown ? root.sideRoom : 0
+        readonly property int before: root.beforeShown ? root.sideRoom : 0
+        readonly property real end: root.position === "right" ? root.width : card.x + card.width + after + (root.position === "left" ? before : 0)
 
-        x: root.position === "left" || root.position === "right" && root.sideShown ? 0 : card.x
+        x: root.position === "left" ? 0 : card.x - before - (root.position === "right" ? after : 0)
         y: root.position === "top" ? 0 : card.y
         width: end - x
         height: card.height + (root.vertical ? 0 : root.space)
@@ -99,7 +112,7 @@ PopupWindow {
     Rectangle {
         id: card
 
-        x: root.position === "left" ? root.space : root.sideRoom
+        x: root.position === "left" ? root.space : root.position === "right" ? root.sideRoom * 2 : root.sideRoom
         y: {
             const spare = root.height - height;
             if (root.vertical)
@@ -138,39 +151,38 @@ PopupWindow {
         }
     }
 
-    Rectangle {
+    SideCard {
+        id: aside
+
         readonly property int away: Theme.px(12) * (1 - root.sideReveal)
 
-        visible: root.sideWidth > 0 && root.sideReveal > 0
-        x: root.position === "right" ? away : card.x + card.width + root.space - away
+        x: root.position === "right" ? card.x - root.sideRoom + away : card.x + card.width + root.space - away
         y: card.y
         width: Theme.px(root.sideWidth)
         height: card.height
-        opacity: root.reveal * root.sideReveal
-        color: Theme.panel
-        border.width: card.border.width
-        border.color: card.border.color
-        radius: Theme.radius(root.round)
-        topLeftRadius: root.position === "top" ? Theme.radius(root.tight) : radius
-        topRightRadius: topLeftRadius
-        bottomLeftRadius: root.position === "bottom" ? Theme.radius(root.tight) : radius
-        bottomRightRadius: bottomLeftRadius
+        position: root.position
+        reveal: root.sideReveal
+        opacity: root.reveal * reveal
+        round: root.round
+        tight: root.tight
+        padding: root.padding
+    }
 
-        ClippingRectangle {
-            id: asideBehind
+    SideCard {
+        id: ahead
 
-            anchors.fill: parent
-            color: "transparent"
-            topLeftRadius: parent.topLeftRadius
-            topRightRadius: parent.topRightRadius
-            bottomLeftRadius: parent.bottomLeftRadius
-            bottomRightRadius: parent.bottomRightRadius
-        }
-        Item {
-            id: aside
+        readonly property int away: Theme.px(12) * (1 - root.beforeReveal)
+        readonly property int past: root.sideRoom * root.sideReveal // the other card
 
-            anchors.fill: parent
-            anchors.margins: Theme.px(root.padding)
-        }
+        x: root.position === "left" ? card.x + card.width + root.space + past - away : card.x - root.sideRoom - (root.position === "right" ? past : 0) + away
+        y: card.y
+        width: Theme.px(root.sideWidth)
+        height: card.height
+        position: root.position
+        reveal: root.beforeReveal
+        opacity: root.reveal * reveal
+        round: root.round
+        tight: root.tight
+        padding: root.padding
     }
 }

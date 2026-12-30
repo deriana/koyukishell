@@ -157,6 +157,7 @@ Singleton {
         }
         property JsonObject sound: JsonObject {
             property int step: 5 // percent for one press of a volume key
+            property bool record: false // the cover as a turning record, beside the music
             property bool lyrics: false // beside the music; asks lrclib.net for them
         }
         property JsonObject apps: JsonObject {

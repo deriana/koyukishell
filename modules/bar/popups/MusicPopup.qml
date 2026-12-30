@@ -62,6 +62,13 @@ BarPopup {
         active: root.visible && root.sideReveal > 0
         source: "LyricsView.qml"
     }
+    beforeShown: Config.sound.record && player !== null
+    beforeBackdrop: Wash {}
+    before: Loader {
+        anchors.fill: parent
+        active: root.visible && root.beforeReveal > 0
+        source: "VinylView.qml"
+    }
 
     // Players only report the position when asked.
     Timer {
@@ -98,9 +105,11 @@ BarPopup {
 
             RowLayout {
                 Layout.fillWidth: true
+                Layout.minimumHeight: Theme.px(84)
                 spacing: Theme.px(14)
 
                 ClippingRectangle {
+                    visible: !root.beforeShown // the record shows it already
                     implicitWidth: Theme.px(84)
                     implicitHeight: Theme.px(84)
                     radius: Theme.radius(20)
@@ -226,6 +235,21 @@ BarPopup {
             }
         }
 
+        IconButton {
+            anchors.left: controls.left
+            anchors.bottom: controls.bottom
+            icon: "vinyl"
+            iconSize: 20
+            iconWeight: 2
+            iconColor: lit ? Theme.accent : Theme.sub
+            lit: Config.sound.record
+            side: 44
+            round: 15
+            onClicked: {
+                Config.sound.record = !Config.sound.record;
+                Config.saveSoon();
+            }
+        }
         IconButton {
             anchors.right: controls.right
             anchors.bottom: controls.bottom

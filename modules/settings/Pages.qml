@@ -233,6 +233,7 @@ Singleton {
                 head("Keys and scrolling"),
                 pick("One step", own("sound", "step"), [[2, "2%"], [5, "5%"], [10, "10%"]]),
                 head("Music"),
+                flip("Record beside the player", own("sound", "record"), { words: "vinyl cover visualizer piringan" }),
                 flip("Lyrics beside the player", own("sound", "lyrics"), { words: "lirik lrclib song words" })
             ]
         },

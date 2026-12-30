@@ -33,6 +33,22 @@ Singleton {
         return words.slice(shared).join(" ");
     }
 
+    // The sounds of a media player. An app can have more than one.
+    function streamsOf(player: var): var {
+        const names = [player?.identity, player?.desktopEntry].map(n => (n ?? "").toLowerCase()).filter(n => n.length > 2);
+        return apps.filter(node => {
+            const own = [node.properties["application.name"], node.properties["application.process.binary"], node.name].map(n => (n ?? "").toLowerCase()).filter(n => n.length > 2);
+            return own.some(o => names.some(n => o.includes(n) || n.includes(o)));
+        });
+    }
+
+    function setStreams(nodes: var, value: real): void {
+        for (const node of nodes.filter(n => n.audio)) {
+            node.audio.muted = false;
+            node.audio.volume = Math.max(0, Math.min(1, value));
+        }
+    }
+
     function use(node: PwNode): void {
         Pipewire.preferredDefaultAudioSink = node;
     }
