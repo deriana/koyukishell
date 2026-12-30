@@ -12,7 +12,7 @@ Singleton {
     readonly property int volume: Math.round((sink?.audio?.volume ?? 0) * 100)
     readonly property bool muted: sink?.audio?.muted ?? true
     readonly property bool micMuted: source?.audio?.muted ?? true
-    readonly property bool headphones: /head(phone|set)|bluez/i.test((sink?.name ?? "") + " " + (sink?.description ?? "") + " " + (sink?.properties["device.icon-name"] ?? ""))
+    readonly property bool headphones: /head(phone|set)|bluez/i.test((sink?.name ?? "") + " " + (sink?.description ?? "") + " " + (sink?.properties["device.icon-name"] ?? sink?.properties["device.icon_name"] ?? ""))
 
     function nudge(step: int): void {
         if (!sink?.audio)
