@@ -20,7 +20,7 @@ Pill {
 
     // One that another screen shows is wider, for the number of that screen.
     function lengthOf(id: int): real {
-        return Theme.px(id === here ? 48 : Workspaces.screenOf(id) > 0 ? 50 : 24);
+        return Theme.px(id === here ? 48 : Workspaces.screenOf(id) > 0 ? 56 : 24);
     }
 
     gap: 2
@@ -125,9 +125,9 @@ Pill {
                 visible: mark.elsewhere > 0
                 radius: parent.radius
                 bottomLeftRadius: parent.bottomLeftRadius
-                color: "transparent"
-                border.width: 1
-                border.color: Theme.tint(0.35)
+                color: Qt.alpha(Theme.second, area.containsMouse ? 0.4 : 0.26)
+                border.width: 1.5
+                border.color: Theme.second
             }
             Grid {
                 anchors.centerIn: parent
@@ -139,7 +139,7 @@ Pill {
 
                 Label {
                     text: Config.workspaces.marks === "dots" ? "•" : Config.workspaces.marks === "kanji" ? root.kanji[mark.modelData - 1] ?? mark.modelData : mark.modelData
-                    color: mark.covered ? root.inUse ? Theme.ink : Theme.text : area.containsMouse ? Theme.text : mark.used ? Theme.accent : Theme.dim
+                    color: mark.covered ? root.inUse ? Theme.ink : Theme.text : area.containsMouse ? Theme.text : mark.elsewhere > 0 ? Theme.text : mark.used ? Theme.accent : Theme.dim
                 }
                 Row {
                     visible: mark.elsewhere > 0
@@ -148,14 +148,14 @@ Pill {
                     Icon {
                         anchors.verticalCenter: parent.verticalCenter
                         name: "display"
-                        size: 13
-                        color: Theme.sub
+                        size: root.vertical ? 12 : 16
+                        color: Theme.second
                     }
                     Label {
                         anchors.verticalCenter: parent.verticalCenter
                         text: mark.elsewhere
-                        size: 12
-                        color: Theme.sub
+                        size: root.vertical ? 12 : 14
+                        color: Theme.second
                     }
                 }
             }
