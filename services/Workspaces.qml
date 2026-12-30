@@ -1,5 +1,6 @@
 pragma Singleton
 
+import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import qs.config
@@ -14,6 +15,21 @@ Singleton {
         const seen = Hyprland.monitors.values.map(m => m.activeWorkspace?.id ?? 0); // on the other screens
         const last = Math.max(Config.workspaces.count, active, ...seen, ...used);
         return Array.from({ length: last }, (_, i) => i + 1).filter(id => id === active || seen.includes(id) || Config.workspaces.showEmpty && id <= Config.workspaces.count || windowsOn(id).length > 0);
+    }
+
+    // The number of the screen that shows it, as in the settings; 0 for none, or with one screen only.
+    function screenOf(id: int): int {
+        const at = Hyprland.monitors.values.length > 1 ? Hyprland.monitors.values.find(m => m.activeWorkspace?.id === id) : null;
+        return at ? Desktop.screens.find(s => s.name === at.name)?.number ?? 0 : 0;
+    }
+
+    // When two screens swap, Hyprland only says so in this way.
+    Connections {
+        target: Hyprland
+        function onRawEvent(event: HyprlandEvent): void {
+            if (event.name === "moveworkspacev2")
+                Hyprland.refreshMonitors();
+        }
     }
 
     function windowsOn(id: int): list<var> {

@@ -18,6 +18,11 @@ Pill {
     readonly property int here: monitor?.activeWorkspace?.id ?? Workspaces.active
     readonly property bool inUse: !monitor || Hyprland.focusedMonitor === null || monitor === Hyprland.focusedMonitor
 
+    // One that another screen shows is wider, for the number of that screen.
+    function lengthOf(id: int): real {
+        return Theme.px(id === here ? 48 : Workspaces.screenOf(id) > 0 ? 50 : 24);
+    }
+
     gap: 2
     inset: 10
 
@@ -35,7 +40,7 @@ Pill {
 
         readonly property int at: Workspaces.shown.indexOf(root.here)
         readonly property Item first: marks.count > 0 ? marks.itemAt(0) : null
-        property real along: Math.max(0, at) * (Theme.px(24) + Theme.px(2))
+        property real along: Workspaces.shown.slice(0, Math.max(0, at)).reduce((sum, id) => sum + root.lengthOf(id) + Theme.px(2), 0)
         readonly property real start: (root.vertical ? first?.y : first?.x) + along
         readonly property real end: start + Theme.px(48)
 
@@ -90,11 +95,12 @@ Pill {
 
             required property int modelData
             readonly property bool current: modelData === root.here
+            readonly property int elsewhere: current ? 0 : Workspaces.screenOf(modelData)
             readonly property bool used: Workspaces.windowsOn(modelData).length > 0
             property bool grown: false
             readonly property real centre: root.vertical ? y + height / 2 : x + width / 2
             readonly property bool covered: centre > slide.start && centre < slide.end
-            readonly property real along: grown ? Theme.px(current ? 48 : 24) : 0
+            readonly property real along: grown ? root.lengthOf(modelData) : 0
 
             Component.onCompleted: grown = true
             Component.onDestruction: if (root.hovered === modelData)
@@ -114,11 +120,44 @@ Pill {
                 Glide {}
             }
 
-            Label {
+            Rectangle {
+                anchors.fill: parent
+                visible: mark.elsewhere > 0
+                radius: parent.radius
+                bottomLeftRadius: parent.bottomLeftRadius
+                color: "transparent"
+                border.width: 1
+                border.color: Theme.tint(0.35)
+            }
+            Grid {
                 anchors.centerIn: parent
                 opacity: mark.grown ? 1 : 0
-                text: Config.workspaces.marks === "dots" ? "•" : Config.workspaces.marks === "kanji" ? root.kanji[mark.modelData - 1] ?? mark.modelData : mark.modelData
-                color: mark.covered ? root.inUse ? Theme.ink : Theme.text : area.containsMouse ? Theme.text : mark.used ? Theme.accent : Theme.dim
+                columns: root.vertical || mark.elsewhere === 0 ? 1 : 2
+                columnSpacing: Theme.px(6)
+                horizontalItemAlignment: Grid.AlignHCenter
+                verticalItemAlignment: Grid.AlignVCenter
+
+                Label {
+                    text: Config.workspaces.marks === "dots" ? "•" : Config.workspaces.marks === "kanji" ? root.kanji[mark.modelData - 1] ?? mark.modelData : mark.modelData
+                    color: mark.covered ? root.inUse ? Theme.ink : Theme.text : area.containsMouse ? Theme.text : mark.used ? Theme.accent : Theme.dim
+                }
+                Row {
+                    visible: mark.elsewhere > 0
+                    spacing: Theme.px(1)
+
+                    Icon {
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: "display"
+                        size: 13
+                        color: Theme.sub
+                    }
+                    Label {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: mark.elsewhere
+                        size: 12
+                        color: Theme.sub
+                    }
+                }
             }
 
             MouseArea {

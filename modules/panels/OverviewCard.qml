@@ -91,7 +91,7 @@ Item {
         anchors.top: preview.bottom
         anchors.topMargin: Theme.px(14)
         x: Theme.px(4)
-        text: root.workspace
+        text: root.workspace + (Workspaces.screenOf(root.workspace) > 0 ? `, on screen ${Workspaces.screenOf(root.workspace)}` : "")
         size: 18
         color: "#ffffff"
     }
