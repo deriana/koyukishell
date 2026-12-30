@@ -9,8 +9,6 @@ Item {
 
     property alias source: wash.source
 
-    anchors.fill: parent
-
     Image {
         id: wash
 

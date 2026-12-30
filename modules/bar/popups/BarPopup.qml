@@ -33,6 +33,13 @@ PopupWindow {
     property alias before: ahead.content
     property alias beforeBackdrop: ahead.backdrop
     readonly property int sideRoom: sideWidth > 0 ? Theme.px(sideWidth) + space : 0
+    // Where the cards are, and all of them together, for a picture that goes through.
+    readonly property alias cardX: card.x
+    readonly property alias cardHeight: card.height
+    readonly property alias sideX: aside.x
+    readonly property alias beforeX: ahead.x
+    readonly property real spanX: card.x - (position === "left" ? 0 : sideRoom * (beforeReveal + (position === "right" ? sideReveal : 0)))
+    readonly property real spanWidth: card.width + sideRoom * (sideReveal + beforeReveal)
     default property alias content: holder.data
     property alias backdrop: behind.data // fills the card, under the content
 

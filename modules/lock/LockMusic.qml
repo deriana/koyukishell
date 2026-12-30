@@ -47,6 +47,7 @@ ClippingRectangle {
     }
 
     CoverWash {
+        anchors.fill: parent
         source: art.source
     }
 

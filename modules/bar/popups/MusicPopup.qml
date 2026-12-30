@@ -15,14 +15,24 @@ BarPopup {
 
     onShownChanged: choosing = false
 
-    backdrop: CoverWash {
+    // One picture behind all the cards; each shows its own piece.
+    component Wash: CoverWash {
+        property real from: 0 // where that card begins
+
+        x: root.spanX - from
+        width: root.spanWidth
+        height: parent?.height ?? 0
         source: art.source
+    }
+
+    backdrop: Wash {
+        from: root.cardX
     }
 
     sideWidth: 280
     sideShown: Config.sound.lyrics && player !== null
-    sideBackdrop: CoverWash {
-        source: art.source
+    sideBackdrop: Wash {
+        from: root.sideX
     }
     side: Loader {
         anchors.fill: parent
@@ -30,8 +40,8 @@ BarPopup {
         source: "LyricsView.qml"
     }
     beforeShown: Config.sound.record && player !== null
-    beforeBackdrop: CoverWash {
-        source: art.source
+    beforeBackdrop: Wash {
+        from: root.beforeX
     }
     before: Loader {
         anchors.fill: parent
@@ -243,24 +253,38 @@ BarPopup {
         }
 
         // Which app this controls. The others unfold below it.
-        Rectangle {
+        ClippingRectangle {
+            id: picker
+
             width: parent.width
             height: Theme.px(40) + (root.choosing ? others.implicitHeight + Theme.px(3) : 0)
             radius: Theme.radius(16)
-            color: Theme.field
-            border.width: Theme.px(2)
-            border.color: root.choosing ? Theme.edge : Theme.field
-            clip: true
+            color: "transparent"
+
+            // Unfolded it lies over the song, so then it is solid, with the same picture.
+            Rectangle {
+                anchors.fill: parent
+                color: Qt.alpha(Theme.panel, 1)
+                opacity: picker.height > Theme.px(41) ? 1 : 0
+
+                Wash {
+                    from: root.cardX + Theme.px(root.padding)
+                    y: -Theme.px(root.padding)
+                    height: root.cardHeight
+                }
+            }
+            Rectangle {
+                anchors.fill: parent
+                radius: parent.radius
+                color: Theme.tint(0.12)
+                border.width: root.choosing ? Theme.px(2) : 0
+                border.color: Theme.edge
+            }
 
             Behavior on height {
                 NumberAnimation {
                     duration: Theme.quick
                     easing.type: Easing.OutCubic
-                }
-            }
-            Behavior on border.color {
-                ColorAnimation {
-                    duration: Theme.quick
                 }
             }
 
