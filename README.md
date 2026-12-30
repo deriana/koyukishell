@@ -7,7 +7,7 @@ Try it without touching the running desktop:
     ~/.config/quickshell/green-hour/dev/nested.sh
 
 Inside the test window the mod key is `ALT`: `ALT+T` terminal, `ALT+Q` close,
-`ALT+1..0` workspaces, `ALT+SPACE` launcher, `ALT+V` clipboard, `ALT+W` wallpaper,
+`ALT+1..0` workspaces, `ALT` alone or `ALT+SPACE` launcher, `ALT+V` clipboard, `ALT+W` wallpaper,
 `ALT+S` screenshot, `SUPER+TAB` or `ALT+O` all workspaces, `ALT+N` switch windows (`SHIFT` goes back), `ALT+R` restart the shell. Saved changes load by themselves,
 but a new file or type sometimes needs that restart.
 

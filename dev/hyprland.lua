@@ -58,6 +58,12 @@ bind("T", hl.dsp.exec_cmd("foot"))
 bind("R", hl.dsp.exec_cmd("while qs kill -c green-hour; do sleep 0.4; done; qs -c green-hour"))
 hl.bind("CTRL + SPACE", hl.dsp.global("quickshell:launcher"))
 bind("SPACE", hl.dsp.global("quickshell:launcher"))
+-- ALT alone opens it too, like SUPER in the outer session. A key pressed with it cancels that.
+hl.bind("ALT_L", hl.dsp.global("quickshell:launcherPress"), { non_consuming = true, ignore_mods = true })
+hl.bind(mod .. " + ALT_L", hl.dsp.global("quickshell:launcherTap"), { release = true, non_consuming = true, ignore_mods = true })
+for _, button in ipairs({ "mouse:272", "mouse:273", "mouse:274" }) do
+    hl.bind(mod .. " + " .. button, hl.dsp.global("quickshell:launcherInterrupt"), { non_consuming = true })
+end
 bind("V", hl.dsp.global("quickshell:clipboard"))
 bind("W", hl.dsp.global("quickshell:wallpaper"))
 bind("S", hl.dsp.global("quickshell:screenshot"))

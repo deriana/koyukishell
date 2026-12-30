@@ -45,6 +45,33 @@ ShellRoot {
         description: "Open the app launcher"
         onPressed: Panels.toggle("launcher")
     }
+    // A tap of the modifier alone. Bind "press" to it going down, "tap" to it
+    // coming up, and "interrupt" to a click with it held.
+    GlobalShortcut {
+        name: "launcherPress"
+        description: "Get ready to open the app launcher"
+        onPressed: tap.restart()
+    }
+    GlobalShortcut {
+        name: "launcherInterrupt"
+        description: "Do not open the app launcher this time"
+        onPressed: tap.stop()
+    }
+    GlobalShortcut {
+        name: "launcherTap"
+        description: "Open the app launcher, after a short press"
+        // A bind to a key coming up arrives as a release.
+        onReleased: {
+            if (tap.running)
+                Panels.toggle("launcher");
+            tap.stop();
+        }
+    }
+    Timer {
+        id: tap
+
+        interval: 350
+    }
     GlobalShortcut {
         name: "clipboard"
         description: "Open the clipboard history"
