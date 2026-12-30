@@ -3,8 +3,8 @@ import qs.config
 import qs.components
 import qs.services
 
-// The words of the song. The line that is sung stays in the middle; a click on
-// another one goes there.
+// The words of the song. The line that is sung stays in the middle, except near
+// the start and the end; a click on another one goes there.
 Item {
     id: root
 
@@ -79,9 +79,6 @@ Item {
             id: column
 
             width: view.width
-            // Room for the first and the last line to be in the middle too.
-            topPadding: Lyrics.timed ? view.height / 2 - Theme.px(14) : 0
-            bottomPadding: topPadding
             spacing: Theme.px(9)
             // Only now do the lines have their places.
             onPositioningComplete: Qt.callLater(root.follow, true)
@@ -97,8 +94,10 @@ Item {
                     required property var modelData
                     required property int index
                     readonly property bool sung: index === root.current
-                    // Lines fade out towards the top and the bottom.
-                    readonly property real edge: Math.min(y + height - view.contentY, view.contentY + view.height - y)
+                    // Lines fade out towards the top and the bottom, where more follow.
+                    readonly property real above: y + height - view.contentY + Math.max(0, Theme.px(48) - view.contentY)
+                    readonly property real below: view.contentY + view.height - y + Math.max(0, Theme.px(48) - (view.contentHeight - view.height - view.contentY))
+                    readonly property real edge: Math.min(above, below)
 
                     width: column.width
                     text: modelData.text || (Lyrics.timed ? "♪" : " ")
