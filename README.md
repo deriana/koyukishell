@@ -37,10 +37,10 @@ closes them. From a script or key bind:
     qs -c green-hour ipc call bar toggle quick
 
 Names: `music`, `calendar`, `volume`, `quick`, `battery`, `notifications`, `power`, and the
-quick settings pages `wifi`, `bluetooth` and `sound`.
+quick settings pages `wifi`, `bluetooth`, `vpn`, `hotspot` and `sound`.
 
 In the test window Lock covers only that window, and Sleep, Restart and Shut down do nothing. Wi-Fi,
-Bluetooth, volume and brightness are real.
+Bluetooth, VPN, hotspot, volume and brightness are real.
 
 Night light needs `hyprsunset`.
 

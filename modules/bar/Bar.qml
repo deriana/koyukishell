@@ -18,9 +18,9 @@ PanelWindow {
     property string open: "" // the popup that is showing
     onOpenChanged: Osd.quiet = open === "volume" || open === "quick"
 
-    // Takes a popup name, or a quick settings page: wifi, bluetooth, sound.
+    // Takes a popup name, or a quick settings page: wifi, bluetooth, vpn, hotspot, sound.
     function toggle(name: string): void {
-        const page = ["wifi", "bluetooth", "sound"].includes(name) ? name : "";
+        const page = ["wifi", "bluetooth", "vpn", "hotspot", "sound"].includes(name) ? name : "";
         const popup = page ? "quick" : name;
         const same = open === popup && (popup !== "quick" || quick.page === page);
         open = same ? "" : popup;
@@ -168,6 +168,7 @@ PanelWindow {
         position: root.position
         target: end
         shown: root.open === "quick"
+        onDone: root.open = ""
     }
 
     NotificationsPopup {

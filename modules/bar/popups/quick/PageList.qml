@@ -7,6 +7,7 @@ Rectangle {
     id: root
 
     property alias values: model.values
+    property alias objectProp: model.objectProp // tells plain objects apart
     property alias delegate: view.delegate
     property real limit: 330
 

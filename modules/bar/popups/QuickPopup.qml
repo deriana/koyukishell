@@ -8,10 +8,13 @@ import qs.modules.bar.popups.quick
 BarPopup {
     id: root
 
-    property string page: "" // "", wifi, bluetooth or sound
+    property string page: "" // "", wifi, bluetooth, vpn, hotspot or sound
     readonly property var tiles: [
         { name: "Wi-Fi", page: "wifi", icon: "wifi", on: Connectivity.wifiOn, state: Connectivity.wifiName || (Connectivity.wifiOn ? "Not connected" : "Off"), flip: () => Connectivity.setWifi(!Connectivity.wifiOn) },
         { name: "Bluetooth", page: "bluetooth", icon: "bluetooth", on: Connectivity.bluetoothOn, state: Connectivity.bluetoothName || (Connectivity.bluetoothOn ? "On" : "Off"), flip: () => Connectivity.setBluetooth(!Connectivity.bluetoothOn) },
+        { name: "VPN", page: "vpn", icon: "shield", on: Vpn.active !== null, state: Vpn.busy ? "One moment…" : Vpn.active?.name ?? (Vpn.all.length > 0 ? "Off" : "None yet"), flip: () => Vpn.all.length > 0 ? Vpn.toggle() : root.page = "vpn" },
+        // Starting one ends the Wi-Fi connection, so that is only done on its page.
+        { name: "Hotspot", page: "hotspot", icon: "hotspot", on: Hotspot.on, missing: !Hotspot.possible, state: Hotspot.on ? Hotspot.ssid : "Off", flip: () => root.page = "hotspot" },
         { name: "Quiet mode", icon: "bell", slashed: true, on: Config.notifications.quiet, state: Config.notifications.quiet ? "On" : "Off", flip: () => {
                 Config.notifications.quiet = !Config.notifications.quiet;
                 Config.save();
@@ -28,8 +31,20 @@ BarPopup {
     cardWidth: 364
     padding: 10
 
-    reserve: 640
+    reserve: 700
 
+    signal done
+
+    Binding {
+        target: Vpn
+        property: "watching"
+        value: root.shown
+    }
+    Binding {
+        target: Hotspot
+        property: "watching"
+        value: root.shown
+    }
     onShownChanged: if (shown) {
         Brightness.refresh();
         NightLight.check();
@@ -125,7 +140,7 @@ BarPopup {
 
         width: parent.width
         // Never shorter than the first page, so it does not dip while a list fills.
-        height: Math.max(main.implicitHeight, (({ wifi: wifi, bluetooth: bluetooth, sound: sound })[root.page] ?? main).implicitHeight)
+        height: Math.max(main.implicitHeight, (({ wifi: wifi, bluetooth: bluetooth, vpn: vpn, hotspot: hotspot, sound: sound })[root.page] ?? main).implicitHeight)
 
         Turn {
             name: "wifi"
@@ -143,6 +158,29 @@ BarPopup {
 
             BluetoothPage {
                 id: bluetooth
+
+                shown: parent.visible && root.visible
+                width: parent.width
+                onBack: root.page = ""
+            }
+        }
+        Turn {
+            name: "vpn"
+
+            VpnPage {
+                id: vpn
+
+                shown: parent.visible && root.visible
+                width: parent.width
+                onBack: root.page = ""
+                onLeave: root.done()
+            }
+        }
+        Turn {
+            name: "hotspot"
+
+            HotspotPage {
+                id: hotspot
 
                 shown: parent.visible && root.visible
                 width: parent.width
