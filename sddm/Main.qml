@@ -157,7 +157,7 @@ Rectangle {
                 spacing: Theme.px(14)
 
                 Words {
-                    text: Qt.formatTime(clock.now, config.clock || "HH:mm")
+                    text: config.clock === "h:mm" ? Qt.formatTime(clock.now, "h:mm AP").split(" ")[0] : Qt.formatTime(clock.now, config.clock || "HH:mm")
                     size: 18
                 }
                 Words {

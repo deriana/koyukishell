@@ -169,7 +169,7 @@ Item {
 
                     Label {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: Qt.formatTime(new Date(), Config.bar.clock === "12h" ? "h:mm" : "HH:mm")
+                        text: Config.clockText(new Date())
                         size: 30
                         color: "#ffffff"
                     }

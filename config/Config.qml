@@ -20,9 +20,15 @@ Singleton {
     readonly property alias lock: adapter.lock
     readonly property alias idle: adapter.idle
     readonly property alias weather: adapter.weather
+    readonly property alias home: adapter.home
     readonly property alias calendar: adapter.calendar
     readonly property alias hyprland: adapter.hyprland
     readonly property Options defaults: Options {} // never loaded, so as written below
+
+    // The time as a large clock shows it. Qt counts to 12 only with AM or PM beside.
+    function clockText(date: date): string {
+        return adapter.bar.clock === "12h" ? Qt.formatDateTime(date, "h:mm AP").split(" ")[0] : Qt.formatDateTime(date, adapter.bar.clock === "seconds" ? "HH:mm:ss" : "HH:mm");
+    }
 
     function save(): void {
         file.writeAdapter();
@@ -140,6 +146,14 @@ Singleton {
             property list<string> muted: [] // apps that only go to the list, by name
             property string position: "top-right" // top-right, top, bottom-right
             property int stay: 5 // seconds
+        }
+        property JsonObject home: JsonObject {
+            property bool clock: true // the time on the wallpaper, and below it:
+            property bool date: true
+            property bool weather: true
+            property bool holidays: true // the next day off, in its last week
+            property string size: "large" // small, medium, large
+            property string place: "bottom-left" // top-left, top-right, center, bottom-left, bottom-right
         }
         property JsonObject lock: JsonObject {
             property string size: "large" // the clock: small, medium, large

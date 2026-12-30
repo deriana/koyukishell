@@ -277,7 +277,7 @@ Loader {
 
                 Label {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: Qt.formatDateTime(clock.date, "HH:mm")
+                    text: Config.clockText(clock.date)
                     size: ({ small: 14, medium: 19 })[Config.lock.size] ?? 25
                     color: "#ffffff"
                 }

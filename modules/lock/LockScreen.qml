@@ -116,7 +116,7 @@ WlSessionLock {
 
             Label {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: Qt.formatDateTime(clock.date, ({ "12h": "h:mm", seconds: "HH:mm:ss" })[Config.bar.clock] ?? "HH:mm")
+                text: Config.clockText(clock.date)
                 size: ({ small: 72, medium: 94 })[Config.lock.size] ?? 116
                 font.letterSpacing: -Theme.px(4)
                 color: "#ffffff"
