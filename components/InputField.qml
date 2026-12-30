@@ -12,9 +12,11 @@ Rectangle {
     property real size: 16
     property bool secret: false
     property bool revealed: false
+    property bool horizontalKeys: true // left and right move in the text
 
     signal accepted
     signal acceptedShift // Shift and Enter
+    signal sideways(step: int) // left or right, when those are not for the text
     signal edited // typed, not set from code
 
     function focusField(): void {
@@ -64,6 +66,16 @@ Rectangle {
                 event.accepted = event.modifiers & Qt.ShiftModifier;
                 if (event.accepted)
                     root.acceptedShift();
+            }
+            Keys.onLeftPressed: event => {
+                event.accepted = !root.horizontalKeys;
+                if (event.accepted)
+                    root.sideways(-1);
+            }
+            Keys.onRightPressed: event => {
+                event.accepted = !root.horizontalKeys;
+                if (event.accepted)
+                    root.sideways(1);
             }
             onTextEdited: root.edited()
 

@@ -8,7 +8,9 @@ import Quickshell
 Singleton {
     id: root
 
-    property string kind: "volume" // volume, mic, brightness
+    property string kind: "volume" // volume, mic, brightness, text
+    property string text: ""
+    property string swatch: "" // a colour to show beside the text
     property bool shown: false
     property bool quiet: false // a popup with these sliders is open
     property bool held: false // the pointer is on the card
@@ -17,6 +19,14 @@ Singleton {
         if (quiet || Lock.locked)
             return;
         kind = what;
+        shown = true;
+        fade.restart();
+    }
+
+    function say(what: string, colour = ""): void {
+        text = what;
+        swatch = colour ?? "";
+        kind = "text";
         shown = true;
         fade.restart();
     }

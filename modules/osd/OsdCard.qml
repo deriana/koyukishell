@@ -71,6 +71,28 @@ PanelWindow {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: Osd.kind === "brightness"
             }
+            Row {
+                anchors.centerIn: parent
+                visible: Osd.kind === "text"
+                spacing: Theme.px(12)
+
+                Cut {
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: Osd.swatch !== ""
+                    width: Theme.px(30)
+                    height: width
+                    round: 10
+                    tight: 4
+                    color: Osd.swatch || "transparent"
+                    border.width: 1
+                    border.color: Theme.tint(0.3)
+                }
+                Label {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: Osd.text
+                    size: 17
+                }
+            }
             RowLayout {
                 anchors.left: parent.left
                 anchors.right: parent.right
