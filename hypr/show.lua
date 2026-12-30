@@ -22,7 +22,15 @@ function koyuki_show(wanted)
         if not now or not now.id or now.id < 1 then
             return focus(wanted)
         end
-        wanted = math.max(1, now.id + tonumber(wanted))
+        local step = tonumber(wanted)
+        wanted = math.max(1, now.id + step)
+        -- One after another, past what the other screen shows, as four fingers do.
+        while math.abs(step) == 1 and koyuki_elsewhere(wanted) do
+            wanted = wanted + step
+        end
+        if wanted < 1 then
+            return
+        end
     end
     local there = koyuki_elsewhere(wanted)
     if there and there.windows == 0 and now and now.windows > 0 then
@@ -40,3 +48,22 @@ function koyuki_show(wanted)
     end
     focus(wanted)
 end
+
+-- Four fingers sideways only find the workspaces that belong to the screen in use. So those that no
+-- screen shows come along to it, once the pointer has stayed there for a moment.
+local waiting = false
+hl.on("monitor.focused", function()
+    if waiting then
+        return
+    end
+    waiting = true
+    hl.timer(function()
+        waiting = false
+        local here = hl.get_active_monitor()
+        for _, space in ipairs(here and hl.get_workspaces() or {}) do
+            if space.id and space.id > 0 and not space.visible and space.monitor and space.monitor.id ~= here.id then
+                hl.dispatch(hl.dsp.workspace.move({ workspace = space.id, monitor = here.name }))
+            end
+        end
+    end, { timeout = 250, type = "oneshot" })
+end)
