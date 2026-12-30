@@ -230,7 +230,8 @@ The alarm clock in the bar, or `SUPER+A`. Write what and when in one line, in En
     gym every mon, fri 6pm      obat tiap hari jam 7 malam
     drink water every 1h 08:00-21:00
 
-Without a time it is only a to-do. A click on one opens its sound, and lets it be changed or removed.
+Without a time it is only a to-do. "New reminder" has the same as a form: title, day, time, weekdays, how
+often, and a sound of its own. A click on one there is opens it in that form.
 When one is due, the notification can mark it done or ask again in ten minutes. What came due while
 the computer was off is said at the next start.
 

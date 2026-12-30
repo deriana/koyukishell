@@ -148,18 +148,6 @@ function moment(when, now) {
 function rhythm(item) {
     if (item.kind === "every")
         return `Every ${span(item.every)}, ${clock(item.from)} to ${clock(item.to)}`;
-    const days = item.days.join("") === "12345" ? "On weekdays" : item.days.length ? "Every " + item.days.map(d => shortNames[d]).join(", ") : "Every day";
+    const days = item.days.join("") === "12345" ? "On weekdays" : item.days.length ? "Every " + item.days.slice().sort((a, b) => (a || 7) - (b || 7)).map(d => shortNames[d].slice(0, item.days.length > 3 ? 2 : 3)).join(", ") : "Every day";
     return `${days} at ${clock(item.time)}`;
-}
-// As it could be typed, to change it.
-function phrase(item, now) {
-    if (item.kind === "every")
-        return `${item.text} every ${item.every}m ${clock(item.from)}-${clock(item.to)}`;
-    if (item.kind === "daily")
-        return `${item.text} ${item.days.join("") === "12345" ? "every weekday" : item.days.length ? "every " + item.days.map(d => shortNames[d].toLowerCase()).join(", ") : "every day"} ${clock(item.time)}`;
-    if (!item.at || item.at <= now)
-        return item.text;
-    const days = Math.round((midnight(item.at) - midnight(now)) / DAY), d = new Date(item.at);
-    const when = days === 0 ? "today" : days === 1 ? "tomorrow" : days < 8 ? "on " + shortNames[d.getDay()].toLowerCase() : "";
-    return when ? `${item.text} ${when} ${two(d.getHours())}:${two(d.getMinutes())}` : item.text;
 }

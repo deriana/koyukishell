@@ -10,9 +10,7 @@ BarPopup {
     id: root
 
     required property var plugin
-    property string page: "list" // list, focus
-    property string opened: "" // the row that is unfolded
-    property string editing: "" // the one the field will change
+    property string page: "list" // list, form, focus
     readonly property list<var> rows: {
         const weight = i => i.done ? 3 : i.kind !== "todo" ? 2 : i.next > 0 ? 0 : 1;
         return [...plugin.items].sort((a, b) => weight(a) - weight(b) || (a.next || 0) - (b.next || 0));
@@ -25,7 +23,6 @@ BarPopup {
     onShownChanged: {
         if (!shown)
             return;
-        opened = editing = "";
         field.text = "";
         page = plugin.phase === "" ? "list" : "focus";
         if (page === "list")
@@ -33,25 +30,53 @@ BarPopup {
     }
 
     function enter(): void {
-        if (plugin.add(field.text, editing)) {
+        if (plugin.add(field.text))
             field.text = "";
-            editing = "";
-        }
+    }
+    // What has been typed goes along.
+    function compose(item = null): void {
+        page = "form";
+        form.fill(item ?? plugin.read(field.text), item?.id ?? "");
     }
 
     Column {
         width: parent.width
         spacing: Theme.px(12)
 
-        Segments {
-            id: tabs
+        RowLayout {
+            width: parent.width
 
-            options: [{ id: "list", name: "To do" }, { id: "focus", name: "Focus" }]
-            current: root.page
-            onPicked: id => {
-                root.page = id;
-                if (id === "list")
-                    field.focusField();
+            Segments {
+                options: [{ id: "list", name: "To do" }, { id: "focus", name: "Focus" }]
+                current: root.page === "focus" ? "focus" : "list"
+                onPicked: id => {
+                    root.page = id;
+                    if (id === "list")
+                        field.focusField();
+                }
+            }
+            Item {
+                Layout.fillWidth: true
+            }
+            IconButton {
+                icon: "sliders"
+                iconSize: 18
+                side: 36
+                round: 13
+                onClicked: Settings.show("Plugins")
+            }
+        }
+
+        Form {
+            id: form
+
+            visible: root.page === "form"
+            width: parent.width
+            plugin: root.plugin
+            onClosed: {
+                field.text = "";
+                root.page = "list";
+                field.focusField();
             }
         }
 
@@ -69,16 +94,16 @@ BarPopup {
                     id: field
 
                     Layout.fillWidth: true
-                    placeholder: "Call home 19:00"
+                    placeholder: "Quick: call home 19:00"
                     onAccepted: root.enter()
                 }
                 IconButton {
-                    icon: root.editing ? "check" : "plus"
+                    icon: "check"
                     side: 42
                     round: 15
                     color: Theme.accent
                     iconColor: Theme.ink
-                    enabled: field.text.trim() !== ""
+                    visible: field.text.trim() !== ""
                     onClicked: root.enter()
                 }
             }
@@ -89,10 +114,16 @@ BarPopup {
                 visible: said !== null
                 width: parent.width
                 leftPadding: Theme.px(4)
-                text: said ? root.plugin.describe(said) || "Without a time. Add one, such as tomorrow 9:00" : ""
+                text: said ? root.plugin.describe(said) || "No time in it. Add one, or press New reminder" : ""
                 size: 14
                 color: Theme.accent
                 elide: Text.ElideRight
+            }
+
+            TextButton {
+                width: parent.width
+                text: field.text.trim() ? "Set day, time and sound" : "New reminder"
+                onClicked: root.compose()
             }
 
             Column {
@@ -104,7 +135,7 @@ BarPopup {
                 Label {
                     width: parent.width
                     leftPadding: Theme.px(4)
-                    text: "Nothing yet. Write what and when, or start with one of these."
+                    text: "Nothing yet. Make one, or start with one of these."
                     size: 14
                     color: Theme.sub
                     wrapMode: Text.Wrap
@@ -149,14 +180,13 @@ BarPopup {
 
                             required property int index
                             readonly property var item: root.rows[index] ?? { id: "", text: "", kind: "todo", days: [] }
-                            readonly property bool wide: root.opened === item.id
                             readonly property string about: root.plugin.about(item)
 
                             width: list.width
                             height: inner.height
                             round: 16
                             tight: 6
-                            color: Theme.tint(wide ? 0.12 : over.hovered ? 0.09 : 0.05)
+                            color: Theme.tint(over.hovered ? 0.1 : 0.05)
                             clip: true
 
                             HoverHandler {
@@ -165,7 +195,7 @@ BarPopup {
                             MouseArea {
                                 anchors.fill: parent
                                 cursorShape: Qt.PointingHandCursor
-                                onClicked: root.opened = row.wide ? "" : row.item.id
+                                onClicked: root.compose(row.item)
                             }
 
                             Column {
@@ -234,57 +264,13 @@ BarPopup {
                                         onFlipped: root.plugin.flip(row.item)
                                     }
                                     IconButton {
-                                        visible: row.item.kind === "todo" && !row.item.done && (over.hovered || row.wide)
+                                        visible: row.item.kind === "todo" && !row.item.done && over.hovered
                                         icon: "timer"
                                         iconSize: 18
                                         side: 32
                                         onClicked: {
                                             root.plugin.start(row.item.id);
                                             root.page = "focus";
-                                        }
-                                    }
-                                }
-                                Column {
-                                    visible: row.wide
-                                    x: Theme.px(12)
-                                    width: parent.width - Theme.px(24)
-                                    spacing: Theme.px(10)
-                                    bottomPadding: Theme.px(12)
-
-                                    Label {
-                                        visible: row.item.kind === "every"
-                                        text: row.wide && visible ? root.plugin.describe(row.item) : ""
-                                        size: 13
-                                        color: Theme.sub
-                                    }
-                                    SoundPick {
-                                        width: parent.width
-                                        plugin: root.plugin
-                                        standard: true
-                                        current: row.item.sound ?? ""
-                                        onPicked: sound => root.plugin.change(row.item.id, { sound: sound })
-                                    }
-                                    Row {
-                                        spacing: Theme.px(8)
-
-                                        TextButton {
-                                            text: "Change"
-                                            onClicked: {
-                                                root.editing = row.item.id;
-                                                field.text = root.plugin.phrase(row.item);
-                                                field.focusField();
-                                                root.opened = "";
-                                            }
-                                        }
-                                        TextButton {
-                                            visible: row.item.kind !== "todo"
-                                            text: "Done once"
-                                            onClicked: root.plugin.tick(row.item)
-                                        }
-                                        TextButton {
-                                            danger: true
-                                            text: "Remove"
-                                            onClicked: root.plugin.remove(row.item.id)
                                         }
                                     }
                                 }

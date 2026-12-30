@@ -140,6 +140,13 @@ PanelWindow {
     }
 
     Connections {
+        target: Settings
+        function onOpenChanged(): void {
+            if (Settings.open)
+                root.open = "";
+        }
+    }
+    Connections {
         target: Plugins
         function onActiveChanged(): void {
             const kept = {};

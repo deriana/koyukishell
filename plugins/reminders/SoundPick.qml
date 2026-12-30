@@ -8,7 +8,7 @@ Flow {
 
     required property var plugin
     property string current: ""
-    property bool standard: false // offers "as set in general" as well
+    property bool standard: false // offers the general one as well
     readonly property bool own: current.startsWith("/")
 
     signal picked(sound: string)
@@ -16,7 +16,7 @@ Flow {
     spacing: Theme.px(6)
 
     Repeater {
-        model: [...(root.standard ? [["", "As set"]] : []), ...root.plugin.sounds, ["own", root.own ? root.current.split("/").pop().replace(/\.\w+$/, "").slice(0, 18) : "Your own"], ["off", "None"]]
+        model: [...(root.standard ? [["", "Default"]] : []), ...root.plugin.sounds, ["own", root.own ? root.current.split("/").pop().replace(/\.\w+$/, "").slice(0, 18) : "Own file"], ["off", "None"]]
 
         Cut {
             id: chip

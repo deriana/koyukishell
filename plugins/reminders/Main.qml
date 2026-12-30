@@ -47,19 +47,21 @@ Scope {
     function read(text: string): var {
         return Words.read(text, Date.now());
     }
-    function add(text: string, instead = ""): bool {
+    function add(text: string): bool {
         const item = read(text);
         if (item.text === "")
             return false;
+        put(item, "", item.kind === "every" && iconOf(item) === "drop" ? "drop" : "");
+        return true;
+    }
+    // A new one, or in place of the one with this id.
+    function put(item: var, instead: string, sound: string): void {
         const old = items.find(i => i.id === instead);
-        Object.assign(item, { id: old?.id ?? `${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`, on: true, done: false, sound: old?.sound ?? "", day: old?.day ?? "", count: old?.count ?? 0 });
-        if (!old && item.kind === "every" && /\b(water|minum|air|drink)\b/i.test(item.text))
-            item.sound = "drop";
+        Object.assign(item, { id: old?.id ?? `${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`, on: true, done: false, sound: sound, day: old?.day ?? "", count: old?.count ?? 0 });
         item.next = Words.next(item, Date.now());
         store.items = old ? items.map(i => i.id === old.id ? item : i) : [...items, item];
         save();
         plan();
-        return true;
     }
     function change(id: string, what: var): void {
         store.items = items.map(i => i.id === id ? Object.assign({}, i, what) : i);
@@ -97,9 +99,6 @@ Scope {
     }
     function describe(item: var): string {
         return item.kind === "todo" ? (item.at ? Words.moment(item.at, Date.now()) : "") : Words.rhythm(item);
-    }
-    function phrase(item: var): string {
-        return Words.phrase(item, Date.now());
     }
 
     function ring(item: var, late: bool): void {

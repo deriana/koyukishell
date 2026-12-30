@@ -230,6 +230,12 @@ Singleton {
             ]
         },
         {
+            name: "Plugins", icon: "plugin", rows: [
+                { kind: "part", part: "plugins", label: "Plugins", words: "reminders reminder pomodoro focus todo water sound pengingat suara extension" },
+                { kind: "note", label: "Your own go in ~/.config/koyuki/plugins. They can do whatever a program can, so only turn on those you trust." }
+            ]
+        },
+        {
             name: "Home screen", icon: "clock", rows: [
                 flip("Clock on the wallpaper", own("home", "clock"), { words: "widget jam desktop" }),
                 flip("Hide behind windows", own("home", "alone"), { needs: () => Config.home.clock, words: "empty kosong sembunyi" }),
@@ -396,12 +402,6 @@ Singleton {
                 head("Battery"),
                 Object.assign(flip("Stop charging early", { get: () => Battery.limited, set: v => Battery.setLimited(v) }), { when: () => Battery.limitable, detail: () => `At ${Battery.limit}%` }),
                 range("Low battery warning", own("battery", "low"), 5, 30, "%", 5)
-            ]
-        },
-        {
-            name: "Plugins", icon: "plugin", rows: [
-                { kind: "part", part: "plugins", label: "Plugins", words: "reminders reminder pomodoro focus todo water sound pengingat suara extension" },
-                { kind: "note", label: "Your own go in ~/.config/koyuki/plugins. They can do whatever a program can, so only turn on those you trust." }
             ]
         },
         {
