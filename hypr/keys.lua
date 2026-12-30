@@ -148,7 +148,6 @@ bind({ "SUPER + X", "SUPER + mouse:273" }, hl.dsp.window.resize(), { mouse = tru
 bind("SUPER + Q", hl.dsp.window.close())
 bind("SUPER + F", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 bind("SUPER + ALT + F", hl.dsp.window.fullscreen({ mode = "maximized" }))
-bind("SUPER + ALT + Space", hl.dsp.window.float())
 bind("SUPER + P", hl.dsp.window.pin())
 bind("CTRL + SUPER + Backslash", hl.dsp.window.center())
 
@@ -157,6 +156,18 @@ local function room(win)
     local screen = win and win.monitor or hl.get_active_monitor()
     return screen, screen.width / screen.scale, screen.height / screen.scale
 end
+-- One that filled the screen gets smaller when it floats, so that there are edges to pull at.
+bind("SUPER + ALT + Space", function()
+    hl.dispatch(hl.dsp.window.float())
+    local win = hl.get_active_window()
+    if win and win.floating then
+        local _, w, h = room(win)
+        if win.size.x > w * 0.8 or win.size.y > h * 0.8 then
+            hl.dispatch(hl.dsp.window.resize({ x = math.floor(math.min(win.size.x, w * 0.6)), y = math.floor(math.min(win.size.y, h * 0.65)) }))
+            hl.dispatch(hl.dsp.window.center())
+        end
+    end
+end)
 bind("CTRL + SUPER + ALT + Backslash", function()
     local _, w, h = room(hl.get_active_window())
     hl.dispatch(hl.dsp.window.resize({ x = math.floor(w * 0.55), y = math.floor(h * 0.7) }))

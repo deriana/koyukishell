@@ -61,7 +61,7 @@ if qtengine then
 end
 
 hl.config({
-    general = { layout = "dwindle", gaps_workspaces = 20, gaps_in = set.gaps_in, gaps_out = set.gaps_out, border_size = 2 },
+    general = { layout = "dwindle", gaps_workspaces = 20, gaps_in = set.gaps_in, gaps_out = set.gaps_out, border_size = 2, resize_on_border = true },
     dwindle = { preserve_split = true, smart_resizing = true },
     scrolling = {
         fullscreen_on_one_column = true,

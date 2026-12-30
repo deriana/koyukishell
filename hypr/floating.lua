@@ -7,11 +7,6 @@ koyuki_was_floating = on
 koyuki_float_rule = koyuki_float_rule or hl.window_rule({ name = "koyuki-floating", match = { class = ".*" }, float = true })
 koyuki_float_rule:set_enabled(on)
 
--- Without tiles, windows are sized with the pointer, so their edges can be held.
-if on or before then
-    hl.config({ general = { resize_on_border = on } })
-end
-
 -- What floated already is left alone, both ways.
 koyuki_loose = koyuki_loose or {}
 local function stays(win)

@@ -167,9 +167,9 @@ that is on is unplugged, the laptop's comes back, and the windows with it.
 ### Tiling or floating
 
 Windows open side by side. Settings, Windows has three ways to do that (Dwindle, Master and
-Scrolling), or lets them open floating instead, over each other. Then their edges can be dragged to
-size them. `SUPER` with the left button moves a window and with the right one sizes it, and
-`SUPER+ALT+Space` floats a single one.
+Scrolling), or lets them open floating instead, over each other. `SUPER+ALT+Space`
+floats a single one. Drag any edge or corner to size a window; `SUPER` with the left button moves
+it from anywhere, with the right one sizes it.
 
 ### See-through windows
 
