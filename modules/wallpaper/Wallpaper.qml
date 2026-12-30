@@ -1,7 +1,9 @@
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.config
+import qs.components
 import qs.services
 
 PanelWindow {
@@ -10,6 +12,8 @@ PanelWindow {
     // Two pictures take turns: the new one loads out of sight, then fades over.
     readonly property string wanted: Wallpapers.source
     property bool upperShown: false
+    // A full screen window hides this one, and only here.
+    readonly property bool covered: Hyprland.monitorFor(screen)?.activeWorkspace?.hasFullscreen ?? false
 
     function turn(): void {
         const next = upperShown ? lower : upper;
@@ -62,5 +66,11 @@ PanelWindow {
                 easing.type: Easing.InOutQuad
             }
         }
+    }
+
+    MovingPicture {
+        anchors.fill: parent
+        source: Wallpapers.video
+        playing: Wallpapers.awake && !root.covered && !Lock.locked
     }
 }

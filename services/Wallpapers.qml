@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Services.UPower
 import qs.config
 import "../config/palette.js" as Palette
 
@@ -19,11 +20,33 @@ Singleton {
     property list<var> found: []
     readonly property list<var> all: [...bundled, ...found]
     readonly property string current: Config.theme.wallpaper
-    readonly property string source: sourceOf(current)
+    readonly property string locked: Config.theme.lockWallpaper || current // the one on the lock screen
+    readonly property string source: stillOf(current)
+    readonly property string lockSource: stillOf(locked)
+    readonly property string video: Config.theme.motion && moves(current) ? sourceOf(current) : ""
+    readonly property string lockVideo: Config.theme.motion && moves(locked) ? sourceOf(locked) : ""
+    // Whether something may move at all now. What covers a screen is up to that screen.
+    readonly property bool awake: !Idle.away && (Config.theme.motionOnBattery || !UPower.onBattery)
+
+    // Stills of moving ones, by path: false while one is being made. The ones made
+    // before are not known at the start, so they are simply expected to be there.
+    property var stills: ({})
+    readonly property string stillFolder: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/koyuki/stills"
     property string folder: Config.theme.folder
 
     function sourceOf(id: string): string {
         return bundled.find(w => w.id === id)?.source ?? urlOf(id);
+    }
+
+    function moves(id: string): bool {
+        return /\.(mp4|webm|mkv|mov|gif)$/i.test(id);
+    }
+
+    // Everything that only needs a picture takes this one.
+    function stillOf(id: string): string {
+        if (!moves(id))
+            return sourceOf(id);
+        return stills[id] === false ? "" : urlOf(`${stillFolder}/${Qt.md5(id)}.jpg`);
     }
 
     function urlOf(path: string): string {
@@ -35,8 +58,12 @@ Singleton {
         return wanted ? all.filter(w => w.name.toLowerCase().includes(wanted)) : all;
     }
 
-    function apply(id: string): void {
-        Config.theme.wallpaper = id;
+    // where: home, lock or both.
+    function apply(id: string, where = "both"): void {
+        const lock = where === "home" ? locked : id;
+        if (where !== "lock")
+            Config.theme.wallpaper = id;
+        Config.theme.lockWallpaper = lock === Config.theme.wallpaper ? "" : lock;
         Config.save();
     }
 
@@ -50,13 +77,42 @@ Singleton {
     Process {
         id: lister
 
-        command: ["sh", "-c", 'd=${1:-$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Pictures")/Wallpapers}; echo "$d"; find -L "$d" -maxdepth 3 -type f \\( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" \\) -printf "%T@ %p\\n" 2>/dev/null | sort -rn | cut -d" " -f2-', "sh", Config.theme.folder]
+        command: ["sh", "-c", 'd=${1:-$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Pictures")/Wallpapers}; echo "$d"; find -L "$d" -maxdepth 3 -type f \\( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" -o -iname "*.mp4" -o -iname "*.webm" -o -iname "*.mkv" -o -iname "*.mov" -o -iname "*.gif" \\) -printf "%T@ %p\\n" 2>/dev/null | sort -rn | cut -d" " -f2-', "sh", Config.theme.folder]
         stdout: StdioCollector {
             onStreamFinished: {
                 const lines = text.split("\n").filter(l => l);
                 root.folder = lines.shift() ?? "";
-                root.found = lines.map(path => ({ id: path, name: path.split("/").pop().replace(/\.\w+$/, "").replace(/[-_]+/g, " "), source: root.urlOf(path) }));
+                root.found = lines.map(path => ({ id: path, name: path.split("/").pop().replace(/\.\w+$/, "").replace(/[-_]+/g, " "), source: root.urlOf(path), moving: root.moves(path) }));
+                stiller.look();
             }
+        }
+    }
+
+    // Takes a still out of every moving one that has none, or an old one. One second in,
+    // since many fade in from black; short ones give their first.
+    Process {
+        id: stiller
+
+        function look(): void {
+            const wanted = [...new Set([root.current, root.locked, ...root.found.map(w => w.id)])].filter(root.moves);
+            if (running || wanted.length === 0)
+                return;
+            command = ["sh", "-c", `mkdir -p "$1"; cd "$1" || exit; shift
+                while [ $# -gt 1 ]; do
+                    if [ -f "$1" ] && ! [ "$2" -nt "$1" ]; then :; else
+                        echo "- $2"
+                        for at in 1 0; do
+                            nice ffmpeg -nostdin -v error -y -ss $at -i "$2" -frames:v 1 -q:v 3 "part-$1" && [ -s "part-$1" ] && mv "part-$1" "$1" && break
+                        done
+                        [ -f "$1" ] && echo "+ $2"
+                    fi
+                    shift 2
+                done`, "sh", root.stillFolder, ...wanted.reduce((all, id) => [...all, Qt.md5(id) + ".jpg", id], [])];
+            running = true;
+        }
+
+        stdout: SplitParser {
+            onRead: line => root.stills = Object.assign({}, root.stills, { [line.slice(2)]: line[0] === "+" })
         }
     }
 

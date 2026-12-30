@@ -64,6 +64,10 @@ Singleton {
             property string palette: "Auto" // Auto, Sky, Moss, Plum, Amber, Custom
             property string custom: "#b3bee2" // the colour behind Custom
             property string wallpaper: "stairs" // a bundled one by name, or a full path
+            property string lockWallpaper: "" // the same for the lock screen; empty is the one above
+            property bool motion: true // play a video or GIF; otherwise a still of it
+            property bool motionOnBattery: true
+            property bool motionAtLogin: false // SDDM shows a still unless this is on
             property string tone: "" // the main colour of a picture from a path, found by itself
             property string folder: "" // more pictures; empty is Wallpapers in the pictures folder
             property bool dark: true

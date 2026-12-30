@@ -108,11 +108,12 @@ Singleton {
     }
 
     // Saves a picture beside the others, then puts it up.
-    function fetch(picture: var): void {
+    function fetch(picture: var, where = "both"): void {
         if (busy || !/^https:\/\/w\.wallhaven\.cc\/full\/[\w/-]+\.(jpg|jpeg|png|webp)$/.test(picture.path))
             return;
         busy = picture.id;
         problem = "";
+        getter.where = where;
         getter.target = `${Wallpapers.folder}/${picture.path.split("/").pop()}`;
         getter.command = ["sh", "-c", 'mkdir -p "$(dirname "$2")" && curl -fsS --max-time 120 -o "$2.part" "$1" && mv "$2.part" "$2" || { rm -f "$2.part"; exit 1; }', "sh", picture.path, getter.target];
         getter.running = true;
@@ -129,12 +130,13 @@ Singleton {
         id: getter
 
         property string target: ""
+        property string where: "both"
 
         onExited: code => {
             root.busy = "";
             if (code === 0) {
                 Wallpapers.refresh();
-                Wallpapers.apply(target);
+                Wallpapers.apply(target, where);
             } else {
                 root.problem = "Could not download that one";
             }

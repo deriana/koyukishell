@@ -43,19 +43,28 @@ WlSessionLock {
         id: surface
 
         // These pictures have quiet sky at the top; others get a veil, and the clock at the left.
-        readonly property bool open: ["stairs", "sea", "autumn"].includes(Wallpapers.current)
+        readonly property bool open: ["stairs", "sea-at-dusk", "autumn-field"].includes(Wallpapers.locked)
 
         color: Theme.base
 
-        Image {
+        Item {
             id: picture
 
             anchors.fill: parent
-            source: Wallpapers.source
-            fillMode: Image.PreserveAspectCrop
-            verticalAlignment: source.toString().endsWith("/stairs.png") ? Image.AlignTop : Image.AlignVCenter
-            sourceSize.width: surface.width * Screen.devicePixelRatio
             visible: !Config.lock.blur
+
+            Image {
+                anchors.fill: parent
+                source: Wallpapers.lockSource
+                fillMode: Image.PreserveAspectCrop
+                verticalAlignment: source.toString().endsWith("/stairs.png") ? Image.AlignTop : Image.AlignVCenter
+                sourceSize.width: surface.width * Screen.devicePixelRatio
+            }
+            MovingPicture {
+                anchors.fill: parent
+                source: Wallpapers.lockVideo
+                playing: Lock.locked && !Idle.dark && (Config.theme.motionOnBattery || Wallpapers.awake)
+            }
         }
         MultiEffect {
             anchors.fill: picture

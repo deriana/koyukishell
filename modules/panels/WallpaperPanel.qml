@@ -27,13 +27,13 @@ CenterPanel {
         return Wallhaven.total > 0 ? `${Wallhaven.total} on Wallhaven` : "";
     }
 
-    function use(picture: var): void {
+    function use(picture: var, where: string): void {
         if (!picture)
             return;
         if (picture.id.startsWith("online:"))
-            Wallhaven.fetch(picture);
+            Wallhaven.fetch(picture, where);
         else
-            Wallpapers.apply(picture.id);
+            Wallpapers.apply(picture.id, where);
     }
 
     name: "wallpaper"
@@ -45,6 +45,7 @@ CenterPanel {
         Wallpapers.refresh();
         search.text = "";
         mine.currentIndex = -1;
+        mine.asking = "";
         mine.positionViewAtIndex(Math.max(0, Wallpapers.all.findIndex(w => w.id === Wallpapers.current)), GridView.Contain);
         search.focusField();
     }
@@ -59,8 +60,11 @@ CenterPanel {
 
         // The first Escape leaves the search, the next one the panel.
         Keys.onEscapePressed: event => {
-            event.accepted = root.searching;
-            search.text = "";
+            event.accepted = root.searching || mine.asking !== "";
+            if (mine.asking !== "")
+                mine.asking = "";
+            else
+                search.text = "";
         }
         Keys.onPressed: event => {
             const steps = { [Qt.Key_Down]: 4, [Qt.Key_Up]: -4, [Qt.Key_Right]: 1, [Qt.Key_Left]: -1 };
@@ -89,10 +93,11 @@ CenterPanel {
                 placeholder: "Search online"
                 onTextChanged: {
                     Wallhaven.search(text);
+                    mine.asking = "";
                     mine.currentIndex = -1;
                     mine.positionViewAtBeginning();
                 }
-                onAccepted: root.use(root.pictures[mine.currentIndex])
+                onAccepted: mine.accept()
             }
             IconButton {
                 Layout.rightMargin: -Theme.px(8)
@@ -163,8 +168,9 @@ CenterPanel {
             onNearEnd: if (root.searching)
                 Wallhaven.more()
             current: Wallpapers.current
+            locked: Wallpapers.locked
             pictures: root.pictures
-            onPicked: picture => root.use(picture)
+            onPicked: (picture, where) => root.use(picture, where)
 
             ColumnLayout {
                 visible: root.searching && root.pictures.length === 0 && !Wallhaven.loading && !Wallhaven.failed

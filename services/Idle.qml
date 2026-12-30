@@ -19,6 +19,8 @@ Singleton {
     onAwakeChanged: if (awake)
         dim = false
     property bool dim: false // a dark veil shortly before the first step
+    property bool away: false // nobody is there, so nothing needs to move
+    property bool dark: false // the screens were turned off
     readonly property int lockAfter: Config.idle.lockAfter * 60
     readonly property int sleepAfter: Config.idle.sleepAfter * 60
     readonly property int first: Math.min(...[lockAfter, sleepAfter].filter(s => s > 0))
@@ -41,6 +43,7 @@ Singleton {
     }
 
     function screens(lit: bool): void {
+        dark = !lit;
         Hyprland.dispatch(`hl.dsp.dpms({ action = "${lit ? "enable" : "disable"}" })`);
     }
 
@@ -49,6 +52,11 @@ Singleton {
         enabled: root.on && !root.awake && Config.idle.dim && isFinite(root.first) && !Lock.locked
         timeout: Math.max(5, root.first - 15)
         onIsIdleChanged: root.dim = isIdle
+    }
+    IdleMonitor {
+        enabled: root.on && !root.awake
+        timeout: isFinite(root.first) ? Math.max(5, root.first - 15) : 600
+        onIsIdleChanged: root.away = isIdle
     }
     IdleMonitor {
         enabled: root.on && !root.awake && root.lockAfter > 0
