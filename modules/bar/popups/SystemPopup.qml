@@ -22,8 +22,8 @@ BarPopup {
         return program.memory >= 1e9 ? (program.memory / 1e9).toFixed(1) + " GB" : Math.round(program.memory / 1e6) + " MB";
     }
 
-    align: "end"
     cardWidth: 340
+    gap: 13 // from an item in the pill, not from its edge
     reserve: 460
 
     onShownChanged: {

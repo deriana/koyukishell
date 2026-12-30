@@ -13,6 +13,11 @@ Pill {
     property string open: ""
     property alias volumeItem: volume
     property alias trayItem: tray
+    // The middle one of the readings, for their popup to hang from.
+    readonly property Item systemItem: {
+        const shown = [cpuItem, heatItem, memoryItem, swapItem, diskItem, fanItem, graphicsItem, networkItem].filter(i => i.visible);
+        return shown[Math.floor(shown.length / 2)] ?? root;
+    }
     readonly property bool chatOpen: ToplevelManager.toplevels.values.some(t => /discord|vesktop|telegram|slack|whatsapp/i.test(t.appId))
     readonly property UPowerDevice battery: UPower.displayDevice
 
@@ -133,12 +138,16 @@ Pill {
         opens: "calendar"
     }
     Reading {
+        id: cpuItem
+
         visible: root.readings.includes("cpu")
         icon: "cpu"
         value: Config.bar.cpuAs === "speed" ? SystemUsage.speed.toFixed(1) + (root.vertical ? "" : " GHz") : root.percent(SystemUsage.cpu)
         level: Config.bar.cpuAs === "meter" ? SystemUsage.cpu : -1
     }
     Reading {
+        id: heatItem
+
         visible: root.readings.includes("temperature") && SystemUsage.hasHeat
         icon: "heat"
         value: Math.round(SystemUsage.heat) + "°"
@@ -146,6 +155,8 @@ Pill {
         alarm: SystemUsage.hot
     }
     Reading {
+        id: memoryItem
+
         visible: root.readings.includes("memory")
         icon: "memory"
         value: Config.bar.memoryAs === "gb" ? SystemUsage.usedGb.toFixed(1) + (root.vertical ? "" : " GB") : root.percent(SystemUsage.memory)
@@ -153,27 +164,37 @@ Pill {
         alarm: SystemUsage.memory >= 0.9
     }
     Reading {
+        id: swapItem
+
         visible: root.readings.includes("swap") && SystemUsage.swapTotalGb > 0
         icon: "swap"
         value: root.percent(SystemUsage.swap)
     }
     Reading {
+        id: diskItem
+
         visible: root.readings.includes("storage")
         icon: "disk"
         value: Config.bar.storageAs === "free" ? Math.round(SystemUsage.diskFreeGb) + (root.vertical ? "" : " GB") : root.percent(SystemUsage.disk)
         alarm: SystemUsage.disk >= 0.95
     }
     Reading {
+        id: fanItem
+
         visible: root.readings.includes("fan") && SystemUsage.hasFan
         icon: "fan"
         value: SystemUsage.fan
     }
     Reading {
+        id: graphicsItem
+
         visible: root.readings.includes("graphics") && SystemUsage.hasGraphics
         icon: "graphics"
         value: SystemUsage.graphics
     }
     Reading {
+        id: networkItem
+
         visible: root.readings.includes("network")
         icon: "traffic"
         value: root.vertical ? SystemUsage.rate(SystemUsage.down) : `${SystemUsage.rate(SystemUsage.down)} ${SystemUsage.rate(SystemUsage.up)}`

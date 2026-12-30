@@ -238,7 +238,7 @@ PanelWindow {
         id: system
 
         position: root.position
-        target: end
+        target: end.systemItem
         shown: root.open === "system"
     }
 
