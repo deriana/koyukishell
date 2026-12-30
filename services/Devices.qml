@@ -24,7 +24,7 @@ Singleton {
             Osd.say(text, "", icon);
     }
 
-    // A notification, so that it can be read later too.
+    // A notification, so that it can be read later too. Only for what arrives.
     function note(title: string, text: string): void {
         if (ready && Config.notifications.devices)
             Quickshell.execDetached(["notify-send", "-a", "Devices", "-i", "drive-removable-media-usb", "--", title, text]);
@@ -43,7 +43,7 @@ Singleton {
         if (event.ACTION === "add")
             note(name, "USB device connected");
         else if (event.ACTION === "remove")
-            note(name, "USB device removed");
+            tell("usb", `${name} removed`);
     }
 
     Timer {
