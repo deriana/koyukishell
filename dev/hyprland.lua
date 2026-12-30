@@ -35,13 +35,22 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("qs -c green-hour")
 end)
 
-hl.bind(mod .. " + T", hl.dsp.exec_cmd("foot"))
+-- Leaving this window can hide a key release from it, so it goes on believing
+-- that Super, Shift or Caps Lock is down. Those must not block the keys below.
+local function bind(key, action)
+    for _, held in ipairs({ "", "SHIFT + ", "CAPS + ", "SHIFT + CAPS + " }) do
+        hl.bind(held .. mod .. " + " .. key, action)
+        hl.bind("SUPER + " .. held .. mod .. " + " .. key, action)
+    end
+end
+
+bind("T", hl.dsp.exec_cmd("foot"))
 -- Start the shell again, for when a live reload did not take.
-hl.bind(mod .. " + R", hl.dsp.exec_cmd("qs kill -c green-hour; qs -c green-hour"))
+bind("R", hl.dsp.exec_cmd("qs kill -c green-hour; qs -c green-hour"))
 hl.bind("CTRL + SPACE", hl.dsp.global("quickshell:launcher"))
-hl.bind(mod .. " + SPACE", hl.dsp.global("quickshell:launcher"))
-hl.bind(mod .. " + Q", hl.dsp.window.close())
-hl.bind(mod .. " + F", hl.dsp.window.fullscreen({ action = "toggle" }))
+bind("SPACE", hl.dsp.global("quickshell:launcher"))
+bind("Q", hl.dsp.window.close())
+bind("F", hl.dsp.window.fullscreen({ action = "toggle" }))
 for i = 1, 7 do
-    hl.bind(mod .. " + " .. i, hl.dsp.focus({ workspace = i }))
+    bind(i, hl.dsp.focus({ workspace = i }))
 end
