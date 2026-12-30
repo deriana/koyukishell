@@ -157,6 +157,8 @@ WlSessionLock {
                 id: box
 
                 property real shake: 0
+                property bool plain: false // what is typed can be read
+                property bool caps: false // Caps Lock is on, as far as the last letter tells
 
                 x: (parent.width - width) / 2 + shake
                 width: Theme.px(300)
@@ -170,6 +172,7 @@ WlSessionLock {
                     target: Lock
                     function onMissesChanged(): void {
                         input.text = "";
+                        box.plain = false;
                         no.restart();
                     }
                 }
@@ -202,8 +205,8 @@ WlSessionLock {
 
                     anchors.left: parent.left
                     anchors.leftMargin: Theme.px(20)
-                    anchors.right: go.left
-                    anchors.rightMargin: Theme.px(8)
+                    anchors.right: eye.left
+                    anchors.rightMargin: Theme.px(4)
                     anchors.verticalCenter: parent.verticalCenter
                     clip: true
                     focus: true
@@ -214,11 +217,23 @@ WlSessionLock {
                     font.family: Theme.font
                     font.pixelSize: Theme.px(17)
                     font.weight: Font.Bold
-                    echoMode: TextInput.Password
+                    echoMode: box.plain ? TextInput.Normal : TextInput.Password
                     inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText
                     onTextEdited: Lock.wrong = false
-                    onAccepted: Lock.submit(text)
-                    Keys.onEscapePressed: text = ""
+                    onAccepted: {
+                        box.plain = false;
+                        Lock.submit(text);
+                    }
+                    Keys.onPressed: event => {
+                        if (event.key === Qt.Key_Escape) {
+                            text = "";
+                            event.accepted = true;
+                        } else if (event.key === Qt.Key_CapsLock) {
+                            box.caps = false; // the next letter tells
+                        } else if (event.text.length === 1 && event.text.toLowerCase() !== event.text.toUpperCase()) {
+                            box.caps = (event.text === event.text.toUpperCase()) !== Boolean(event.modifiers & Qt.ShiftModifier);
+                        }
+                    }
 
                     Label {
                         anchors.verticalCenter: parent.verticalCenter
@@ -226,6 +241,23 @@ WlSessionLock {
                         text: Lock.checking ? "Checking" : Lock.wrong ? "Wrong password" : "Password"
                         size: 17
                         color: Lock.wrong ? Theme.alert : Theme.dim
+                    }
+                }
+                IconButton {
+                    id: eye
+
+                    anchors.right: go.left
+                    anchors.rightMargin: Theme.px(4)
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: input.text !== "" && !Lock.checking && !Lock.leaving
+                    side: 34
+                    icon: "eye"
+                    iconSize: 18
+                    iconColor: Theme.sub
+                    slashed: !box.plain
+                    onClicked: {
+                        box.plain = !box.plain;
+                        input.forceActiveFocus();
                     }
                 }
                 Cut {
@@ -252,6 +284,7 @@ WlSessionLock {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
+                            box.plain = false;
                             Lock.submit(input.text);
                             input.forceActiveFocus();
                         }
@@ -263,7 +296,7 @@ WlSessionLock {
                 topPadding: Theme.px(12)
                 width: Math.min(implicitWidth, Theme.px(420))
                 visible: text !== ""
-                text: Lock.note || (Lock.finger ? "or touch the fingerprint reader" : "")
+                text: (box.caps ? "Caps Lock is on" : Lock.note) || (Lock.finger ? "or touch the fingerprint reader" : "")
                 size: 14
                 color: "#ffffff"
                 wrapMode: Text.Wrap
