@@ -19,6 +19,31 @@ Pill {
 
     property string open: ""
 
+    // On a narrow screen the visualizer goes first, then the date, never the time.
+    // Reckoned from the words, since what is hidden has no size of its own.
+    property real room: Infinity
+    readonly property bool vizFits: Config.bar.visualizer && length(true, true) <= room
+    readonly property bool dateFits: Config.bar.dateOn && (!Config.bar.clockOn || length(false, true) <= room)
+
+    function length(viz: bool, date: bool): real {
+        const lines = text => text.split("\n").length * face.height;
+        const time = vertical ? Theme.px(22) + lines(timeText) : Theme.px(24) + face.advanceWidth(timeText);
+        const day = vertical ? Theme.px(5) + lines(dateText) : Theme.px(14) + face.advanceWidth(dateText);
+        return Theme.px(vertical ? 28 : 36) + (viz && Config.bar.visualizer ? Theme.px(vertical ? 32 : 93) : 0) + (Config.bar.clockOn ? time : 0) + (date && Config.bar.dateOn ? day : 0);
+    }
+
+    readonly property string timeText: {
+        const time = Qt.formatDateTime(clock.date, root.timeFormat);
+        return root.vertical ? time.replace(" ", ":").split(":").join("\n") : time;
+    }
+    readonly property string dateText: Qt.formatDateTime(clock.date, root.vertical ? (Config.bar.date === "short" ? "dd\nMM" : "ddd\nd") : root.dateFormat)
+
+    FontMetrics {
+        id: face
+
+        font: dateLabel.font
+    }
+
     signal toggled(string name)
 
     inset: 18
@@ -31,7 +56,7 @@ Pill {
     }
 
     BarItem {
-        visible: Config.bar.visualizer
+        visible: root.vizFits
         vertical: root.vertical
         button: true
         pad: 5
@@ -71,7 +96,7 @@ Pill {
     }
 
     BarItem {
-        visible: Config.bar.clockOn || Config.bar.dateOn
+        visible: Config.bar.clockOn || root.dateFits
         vertical: root.vertical
         gap: root.vertical ? 5 : 7
         button: true
@@ -87,17 +112,16 @@ Pill {
         Label {
             Layout.alignment: Qt.AlignCenter
             visible: Config.bar.clockOn
-            text: {
-                const time = Qt.formatDateTime(clock.date, root.timeFormat);
-                return root.vertical ? time.replace(" ", ":").split(":").join("\n") : time;
-            }
+            text: root.timeText
             horizontalAlignment: Text.AlignHCenter
         }
         Label {
+            id: dateLabel
+
             Layout.alignment: Qt.AlignCenter
             Layout.leftMargin: root.vertical || !Config.bar.clockOn ? 0 : Theme.px(7)
-            visible: Config.bar.dateOn
-            text: Qt.formatDateTime(clock.date, root.vertical ? (Config.bar.date === "short" ? "dd\nMM" : "ddd\nd") : root.dateFormat)
+            visible: root.dateFits
+            text: root.dateText
             color: Theme.sub
             horizontalAlignment: Text.AlignHCenter
         }

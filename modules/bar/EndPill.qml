@@ -16,6 +16,18 @@ Pill {
 
     signal toggled(string name)
 
+    // A bar at the side can be too short for every reading; the first ones stay. The
+    // rest is reckoned, since the height itself would follow from the answer.
+    property real room: Infinity
+    readonly property list<string> readings: {
+        const wanted = ["cpu", "temperature", "memory", "swap", "storage", "fan", "graphics", "network"].filter(k => Config.bar[k]);
+        if (!vertical)
+            return wanted;
+        const sizes = { volume: 60, battery: 60, mic: 28, chat: 28, wifi: 28, bluetooth: 28, bell: 34, power: 34 };
+        const rest = Object.entries(sizes).reduce((sum, [k, v]) => sum + (Config.bar[k] ? v : 0), 20);
+        return wanted.slice(0, Math.max(0, Math.floor((room - Theme.px(rest)) / Theme.px(60))));
+    }
+
     function percent(v: real): string {
         return Math.round(v * 100) + "%";
     }
@@ -112,55 +124,55 @@ Pill {
     }
 
     Reading {
-        visible: Config.bar.cpu
+        visible: root.readings.includes("cpu")
         icon: "cpu"
         value: Config.bar.cpuAs === "speed" ? SystemUsage.speed.toFixed(1) + (root.vertical ? "" : " GHz") : root.percent(SystemUsage.cpu)
         level: Config.bar.cpuAs === "meter" ? SystemUsage.cpu : -1
     }
     Reading {
-        visible: Config.bar.temperature && SystemUsage.hasHeat
+        visible: root.readings.includes("temperature") && SystemUsage.hasHeat
         icon: "heat"
         value: Math.round(SystemUsage.heat) + "°"
         level: Config.bar.temperatureAs === "meter" ? (SystemUsage.heat - 30) / 70 : -1
         alarm: SystemUsage.hot
     }
     Reading {
-        visible: Config.bar.memory
+        visible: root.readings.includes("memory")
         icon: "memory"
         value: Config.bar.memoryAs === "gb" ? SystemUsage.usedGb.toFixed(1) + (root.vertical ? "" : " GB") : root.percent(SystemUsage.memory)
         level: Config.bar.memoryAs === "meter" ? SystemUsage.memory : -1
         alarm: SystemUsage.memory >= 0.9
     }
     Reading {
-        visible: Config.bar.swap && SystemUsage.swapTotalGb > 0
+        visible: root.readings.includes("swap") && SystemUsage.swapTotalGb > 0
         icon: "swap"
         value: root.percent(SystemUsage.swap)
     }
     Reading {
-        visible: Config.bar.storage
+        visible: root.readings.includes("storage")
         icon: "disk"
         value: Config.bar.storageAs === "free" ? Math.round(SystemUsage.diskFreeGb) + (root.vertical ? "" : " GB") : root.percent(SystemUsage.disk)
         alarm: SystemUsage.disk >= 0.95
     }
     Reading {
-        visible: Config.bar.fan && SystemUsage.hasFan
+        visible: root.readings.includes("fan") && SystemUsage.hasFan
         icon: "fan"
         value: SystemUsage.fan
     }
     Reading {
-        visible: Config.bar.graphics && SystemUsage.hasGraphics
+        visible: root.readings.includes("graphics") && SystemUsage.hasGraphics
         icon: "graphics"
         value: SystemUsage.graphics
     }
     Reading {
-        visible: Config.bar.network
+        visible: root.readings.includes("network")
         icon: "traffic"
         value: root.vertical ? SystemUsage.rate(SystemUsage.down) : `${SystemUsage.rate(SystemUsage.down)} ${SystemUsage.rate(SystemUsage.up)}`
         room: 84
     }
 
     Rectangle {
-        visible: ["cpu", "temperature", "memory", "swap", "storage", "fan", "graphics", "network"].some(k => Config.bar[k])
+        visible: root.readings.length > 0
         Layout.alignment: Qt.AlignCenter
         implicitWidth: root.vertical ? Theme.px(14) : 1
         implicitHeight: root.vertical ? 1 : Theme.px(14)
