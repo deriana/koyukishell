@@ -10,6 +10,8 @@ Singleton {
 
     property real cpu: 0
     property real memory: 0
+    property real totalGb: 0
+    readonly property real usedGb: memory * totalGb
     property real lastIdle: 0
     property real lastTotal: 0
 
@@ -49,6 +51,7 @@ Singleton {
             const free = Number(data.match(/MemAvailable:\s+(\d+)/)?.[1] ?? 0);
             if (total > 0)
                 root.memory = 1 - free / total;
+            root.totalGb = total / 1048576;
         }
     }
 }

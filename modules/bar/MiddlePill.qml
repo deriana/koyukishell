@@ -22,6 +22,7 @@ Pill {
     signal toggled(string name)
 
     inset: 18
+    visible: Config.bar.visualizer || Config.bar.clockOn || Config.bar.dateOn
 
     SystemClock {
         id: clock
@@ -55,10 +56,12 @@ Pill {
                     required property int index
                     readonly property real level: Visualizer.levels[index] ?? viz.rest[index] / 64
 
+                    readonly property bool dot: Config.bar.visualizerAs === "dots"
+
                     x: Theme.px(index * 4)
-                    y: viz.height - height
-                    width: 2.5 * Config.theme.scale
-                    height: Math.max(Theme.px(2), viz.height * Math.min(1, level))
+                    y: dot ? (viz.height - height) * (1 - Math.min(1, level)) : viz.height - height
+                    width: (Config.bar.visualizerAs === "thin" ? 1.2 : 2.5) * Config.theme.scale
+                    height: dot ? width : Math.max(Theme.px(2), viz.height * Math.min(1, level))
                     radius: width / 2
                     color: Theme.accent
                     antialiasing: true
@@ -68,6 +71,7 @@ Pill {
     }
 
     BarItem {
+        visible: Config.bar.clockOn || Config.bar.dateOn
         vertical: root.vertical
         gap: root.vertical ? 5 : 7
         button: true
@@ -76,11 +80,13 @@ Pill {
 
         Icon {
             Layout.alignment: Qt.AlignCenter
+            visible: Config.bar.clockOn
             name: "clock"
             color: Theme.accent
         }
         Label {
             Layout.alignment: Qt.AlignCenter
+            visible: Config.bar.clockOn
             text: {
                 const time = Qt.formatDateTime(clock.date, root.timeFormat);
                 return root.vertical ? time.replace(" ", ":").split(":").join("\n") : time;
@@ -89,7 +95,8 @@ Pill {
         }
         Label {
             Layout.alignment: Qt.AlignCenter
-            Layout.leftMargin: root.vertical ? 0 : Theme.px(7)
+            Layout.leftMargin: root.vertical || !Config.bar.clockOn ? 0 : Theme.px(7)
+            visible: Config.bar.dateOn
             text: Qt.formatDateTime(clock.date, root.vertical ? (Config.bar.date === "short" ? "dd\nMM" : "ddd\nd") : root.dateFormat)
             color: Theme.sub
             horizontalAlignment: Text.AlignHCenter

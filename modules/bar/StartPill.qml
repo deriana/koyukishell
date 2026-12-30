@@ -15,7 +15,10 @@ Pill {
     gap: 2
     inset: 10
 
+    visible: Config.bar.launcher || Config.bar.workspaces
+
     BarItem {
+        visible: Config.bar.launcher
         vertical: root.vertical
         Layout.rightMargin: root.vertical ? 0 : Theme.px(2)
         implicitWidth: Theme.px(28)
@@ -34,7 +37,7 @@ Pill {
     Repeater {
         // Keeps the marks that stay, so a new one can grow in beside them.
         model: ScriptModel {
-            values: Workspaces.shown
+            values: Config.bar.workspaces ? Workspaces.shown : []
         }
 
         Rectangle {
@@ -84,7 +87,7 @@ Pill {
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: mark.current ? Panels.show("overview") : Workspaces.go(mark.modelData)
-                onEntered: {
+                onEntered: if (Config.workspaces.peek) {
                     root.hoveredItem = mark;
                     root.hovered = mark.modelData;
                 }

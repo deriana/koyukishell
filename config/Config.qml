@@ -1,10 +1,13 @@
 pragma Singleton
 
+import QtQuick
 import Quickshell
 import Quickshell.Io
 
 // User settings, stored in config.json. Saving the file applies it at once.
 Singleton {
+    id: root
+
     readonly property alias theme: adapter.theme
     readonly property alias bar: adapter.bar
     readonly property alias workspaces: adapter.workspaces
@@ -16,9 +19,23 @@ Singleton {
     readonly property alias pictures: adapter.pictures
     readonly property alias lock: adapter.lock
     readonly property alias idle: adapter.idle
+    readonly property alias hyprland: adapter.hyprland
+    readonly property Options defaults: Options {} // never loaded, so as written below
 
     function save(): void {
         file.writeAdapter();
+    }
+
+    // For sliders, which change many times a second.
+    function saveSoon(): void {
+        later.restart();
+    }
+
+    Timer {
+        id: later
+
+        interval: 400
+        onTriggered: root.save()
     }
 
     FileView {
@@ -33,77 +50,110 @@ Singleton {
                 writeAdapter();
         }
 
-        JsonAdapter {
+        Options {
             id: adapter
+        }
+    }
 
-            property JsonObject theme: JsonObject {
-                property string palette: "Auto" // Auto, Sky, Moss, Plum, Amber, Custom
-                property string custom: "#b3bee2" // the colour behind Custom
-                property string wallpaper: "stairs" // a bundled one by name, or a full path
-                property string tone: "" // the main colour of a picture from a path, found by itself
-                property string folder: "" // more pictures; empty is Wallpapers in the pictures folder
-                property bool dark: true
-                property real scale: 1 // grows text, icons and the bar together
-                property real rounding: 1 // 0 is square
-                property real opacity: 0.9 // of the bar and panels, 0.8 to 1
-                property bool blur: true // what shows through them
-                property int blurBy: 16 // pixels, 4 to 32
-                property string font: "JetBrainsMono Nerd Font"
-            }
-            property JsonObject bar: JsonObject {
-                property string position: "top" // top, bottom, left, right
-                property bool visualizer: true
-                property string clock: "24h" // 24h, 12h, seconds
-                property string date: "day" // day, short, long
-                property bool cpu: true
-                property bool memory: true
-            }
-            property JsonObject workspaces: JsonObject {
-                property int count: 5 // always visible; the rest appear when used
-                property string marks: "numbers" // numbers, kanji, dots
-                property bool showEmpty: true
-            }
-            property JsonObject notifications: JsonObject {
-                property bool quiet: false // nothing pops up, except what is urgent
-                property bool bodies: true // show what a message says
-                property bool chime: true
-                property bool devices: true // say when something is plugged in or out
-                property list<string> muted: [] // apps that only go to the list, by name
-                property string position: "top-right" // top-right, top, bottom-right
-                property int stay: 5 // seconds
-            }
-            property JsonObject lock: JsonObject {
-                property string size: "large" // the clock: small, medium, large
-                property bool date: true
-                property bool blur: false
-            }
-            property JsonObject idle: JsonObject {
-                property bool dim: true // darken for 15 seconds first
-                property int lockAfter: 10 // minutes, 0 for never
-                property int screenOff: 60 // seconds once locked, 0 for never
-                property int sleepAfter: 30 // minutes, 0 for never; music also stops it
-                property bool lockOnSleep: true
-            }
-            property JsonObject pictures: JsonObject {
-                property string sort: "favorites" // favorites, relevance, toplist, date_added
-                property string kind: "all" // all, anime, general
-                property string shape: "landscape" // landscape, 16x9, 16x10, 21x9, any
-                property string least: "1920x1080" // smallest size, or any
-                property string colour: "" // one of Wallhaven's own, like 0066cc
-            }
-            property JsonObject battery: JsonObject {
-                property int low: 20 // percent; warns again at 10 and 5
-            }
-            property JsonObject sound: JsonObject {
-                property int step: 5 // percent for one press of a volume key
-            }
-            property JsonObject apps: JsonObject {
-                property string terminal: "foot"
-            }
-            property JsonObject display: JsonObject {
-                property int step: 5 // percent for one press of a brightness key
-                property int nightTemperature: 4200 // kelvin, lower is warmer
-            }
+    component Options: JsonAdapter {
+        property JsonObject theme: JsonObject {
+            property string palette: "Auto" // Auto, Sky, Moss, Plum, Amber, Custom
+            property string custom: "#b3bee2" // the colour behind Custom
+            property string wallpaper: "stairs" // a bundled one by name, or a full path
+            property string tone: "" // the main colour of a picture from a path, found by itself
+            property string folder: "" // more pictures; empty is Wallpapers in the pictures folder
+            property bool dark: true
+            property real scale: 1 // grows text, icons and the bar together
+            property real rounding: 1 // 0 is square
+            property real opacity: 0.9 // of the bar and panels, 0.8 to 1
+            property bool blur: true // what shows through them
+            property int blurBy: 16 // pixels, 4 to 32
+            property string font: "JetBrainsMono Nerd Font"
+        }
+        property JsonObject bar: JsonObject {
+            property string position: "top" // top, bottom, left, right
+            property string style: "pills" // pills, full
+            // What it shows, and how.
+            property bool launcher: true
+            property bool workspaces: true
+            property bool visualizer: true
+            property string visualizerAs: "bars" // bars, thin, dots
+            property bool clockOn: true
+            property string clock: "24h" // 24h, 12h, seconds
+            property string date: "day" // day, short, long
+            property bool dateOn: true
+            property bool cpu: true
+            property string cpuAs: "percent" // percent, meter
+            property bool memory: true
+            property string memoryAs: "percent" // percent, meter, gb
+            property bool volume: true
+            property string volumeAs: "both" // both, icon, number
+            property bool mic: true
+            property bool chat: true
+            property bool wifi: true
+            property string wifiAs: "icon" // icon, name
+            property bool bluetooth: true
+            property string bluetoothAs: "icon" // icon, name
+            property bool battery: true
+            property string batteryAs: "percent" // percent, icon, time
+            property bool bell: true
+            property string bellAs: "dot" // dot, count
+            property bool power: true
+        }
+        property JsonObject workspaces: JsonObject {
+            property int count: 5 // always visible; the rest appear when used
+            property string marks: "numbers" // numbers, kanji, dots
+            property bool showEmpty: true
+            property bool peek: true // list the windows under the pointer
+        }
+        property JsonObject notifications: JsonObject {
+            property bool quiet: false // nothing pops up, except what is urgent
+            property bool bodies: true // show what a message says
+            property bool chime: true
+            property bool devices: true // say when something is plugged in or out
+            property list<string> muted: [] // apps that only go to the list, by name
+            property string position: "top-right" // top-right, top, bottom-right
+            property int stay: 5 // seconds
+        }
+        property JsonObject lock: JsonObject {
+            property string size: "large" // the clock: small, medium, large
+            property bool date: true
+            property bool blur: false
+        }
+        property JsonObject idle: JsonObject {
+            property bool dim: true // darken for 15 seconds first
+            property int lockAfter: 10 // minutes, 0 for never
+            property int screenOff: 60 // seconds once locked, 0 for never
+            property int sleepAfter: 30 // minutes, 0 for never; music also stops it
+            property bool lockOnSleep: true
+            property string lid: "sleep" // when it closes: sleep, lock, nothing
+        }
+        property JsonObject pictures: JsonObject {
+            property string sort: "favorites" // favorites, relevance, toplist, date_added
+            property string kind: "all" // all, anime, general
+            property string shape: "landscape" // landscape, 16x9, 16x10, 21x9, any
+            property string least: "1920x1080" // smallest size, or any
+            property string colour: "" // one of Wallhaven's own, like 0066cc
+        }
+        property JsonObject battery: JsonObject {
+            property int low: 20 // percent; warns again at 10 and 5
+        }
+        property JsonObject sound: JsonObject {
+            property int step: 5 // percent for one press of a volume key
+        }
+        property JsonObject apps: JsonObject {
+            property string terminal: "foot"
+        }
+        property JsonObject display: JsonObject {
+            property int step: 5 // percent for one press of a brightness key
+            property int nightTemperature: 4200 // kelvin, lower is warmer
+            property bool nightAuto: false // on from 18:00 to 06:00
+            property var screens: ({}) // by name: { mode, scale }
+        }
+        // Only what was changed here. Everything else stays as the Hyprland config has it.
+        property JsonObject hyprland: JsonObject {
+            property var options: ({}) // such as "general.gaps_in": 5
+            property string pace: "normal" // of animations: slow, normal, fast
         }
     }
 }

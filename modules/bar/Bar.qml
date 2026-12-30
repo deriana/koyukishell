@@ -13,7 +13,8 @@ PanelWindow {
     readonly property string position: ["bottom", "left", "right"].includes(Config.bar.position) ? Config.bar.position : "top"
     readonly property bool vertical: position === "left" || position === "right"
     readonly property int thickness: Theme.px(vertical ? 38 : 30)
-    readonly property int margin: Theme.px(11)
+    readonly property bool full: Config.bar.style === "full" // one strip along the whole edge
+    readonly property int margin: full ? 0 : Theme.px(11)
 
     property string open: "" // the popup that is showing
     onOpenChanged: Osd.quiet = open === "volume" || open === "quick"
@@ -29,7 +30,16 @@ PanelWindow {
     }
 
     WlrLayershell.namespace: "koyuki-bar"
-    BackgroundEffect.blurRegion: Region {
+    BackgroundEffect.blurRegion: root.full ? strip : pills
+
+    Region {
+        id: strip
+
+        item: Theme.frosted ? backing : null
+    }
+    Region {
+        id: pills
+
         GlassRegion {
             card: start
         }
@@ -54,7 +64,7 @@ PanelWindow {
 
     // Only the pills take clicks; the space between them belongs to what is below.
     mask: Region {
-        item: start
+        item: root.full ? backing : start
 
         Region {
             item: middle
@@ -62,6 +72,14 @@ PanelWindow {
         Region {
             item: end
         }
+    }
+
+    Rectangle {
+        id: backing
+
+        anchors.fill: parent
+        visible: root.full
+        color: Theme.bar
     }
 
     Item {

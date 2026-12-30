@@ -9,13 +9,14 @@ Rectangle {
     required property bool vertical
     property real gap: 14
     property real inset: 16
+    readonly property bool bare: Config.bar.style === "full" // the bar itself is the strip
     default property alias content: grid.data
 
     implicitWidth: vertical ? Theme.px(38) : grid.implicitWidth + Theme.px(inset) * 2
     implicitHeight: vertical ? grid.implicitHeight + Theme.px(10) * 2 : Theme.px(30)
     radius: Theme.radius(vertical ? 19 : 15)
-    color: Theme.bar
-    border.width: Theme.dark ? 0 : 1
+    color: bare ? "transparent" : Theme.bar
+    border.width: Theme.dark || bare ? 0 : 1
     border.color: Theme.tint(0.16)
 
     GridLayout {

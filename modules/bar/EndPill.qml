@@ -20,6 +20,31 @@ Pill {
         return Math.round(v * 100) + "%";
     }
 
+    // Beside its icon, closer than the next one.
+    component Name: Label {
+        Layout.alignment: Qt.AlignCenter
+        Layout.leftMargin: -Theme.px(8)
+        Layout.maximumWidth: Theme.px(120)
+        elide: Text.ElideRight
+    }
+
+    component Meter: Rectangle {
+        property real level: 0
+
+        Layout.alignment: Qt.AlignCenter
+        implicitWidth: Theme.px(root.vertical ? 22 : 32)
+        implicitHeight: Theme.px(6)
+        radius: Theme.radius(3)
+        color: Theme.tint(0.22)
+
+        Rectangle {
+            width: parent.width * Math.min(1, parent.level)
+            height: parent.height
+            radius: parent.radius
+            color: Theme.accent
+        }
+    }
+
     // While the screen is being recorded; a click stops it.
     BarItem {
         visible: Recorder.recording
@@ -63,8 +88,13 @@ Pill {
             name: "cpu"
             color: Theme.accent
         }
+        Meter {
+            visible: Config.bar.cpuAs === "meter"
+            level: SystemUsage.cpu
+        }
         Label {
             Layout.alignment: Qt.AlignCenter
+            visible: Config.bar.cpuAs !== "meter"
             text: root.percent(SystemUsage.cpu)
         }
     }
@@ -78,9 +108,14 @@ Pill {
             name: "memory"
             color: Theme.accent
         }
+        Meter {
+            visible: Config.bar.memoryAs === "meter"
+            level: SystemUsage.memory
+        }
         Label {
             Layout.alignment: Qt.AlignCenter
-            text: root.percent(SystemUsage.memory)
+            visible: Config.bar.memoryAs !== "meter"
+            text: Config.bar.memoryAs === "gb" ? (root.vertical ? SystemUsage.usedGb.toFixed(1) : `${SystemUsage.usedGb.toFixed(1)} GB`) : root.percent(SystemUsage.memory)
         }
     }
 
@@ -95,20 +130,23 @@ Pill {
     BarItem {
         id: volume
 
+        visible: Config.bar.volume
         vertical: root.vertical
         button: true
         active: root.open === "volume"
         onClicked: root.toggled("volume")
-        onScrolled: step => Audio.nudge(step * 5)
+        onScrolled: step => Audio.nudge(step * Config.sound.step)
 
         Icon {
             Layout.alignment: Qt.AlignCenter
+            visible: Config.bar.volumeAs !== "number"
             name: Audio.headphones ? "headphones" : "speaker"
             slashed: Audio.muted
             color: Audio.muted ? Theme.dim : Theme.text
         }
         Label {
             Layout.alignment: Qt.AlignCenter
+            visible: Config.bar.volumeAs !== "icon"
             Layout.minimumWidth: Theme.px(18)
             horizontalAlignment: Text.AlignHCenter
             text: Audio.muted ? 0 : Audio.volume
@@ -117,6 +155,12 @@ Pill {
     }
 
     BarItem {
+        id: links
+
+        readonly property bool micShown: Config.bar.mic && Audio.source !== null
+        readonly property bool chatShown: Config.bar.chat && root.chatOpen
+
+        visible: micShown || chatShown || Config.bar.wifi || Config.bar.bluetooth
         vertical: root.vertical
         gap: root.vertical ? 11 : 14
         button: true
@@ -125,7 +169,7 @@ Pill {
 
         Icon {
             Layout.alignment: Qt.AlignCenter
-            visible: Audio.source !== null
+            visible: links.micShown
             name: "mic"
             size: 16
             slashed: Audio.micMuted
@@ -133,27 +177,37 @@ Pill {
         }
         Icon {
             Layout.alignment: Qt.AlignCenter
-            visible: root.chatOpen
+            visible: links.chatShown
             name: "chat"
             size: 18
         }
         Icon {
             Layout.alignment: Qt.AlignCenter
+            visible: Config.bar.wifi
             name: "wifi"
             size: 18
             slashed: !Connectivity.online
             color: Connectivity.online ? Theme.text : Theme.dim
         }
+        Name {
+            visible: text !== "" && !root.vertical && Config.bar.wifi && Config.bar.wifiAs === "name"
+            text: Connectivity.wifiName
+        }
         Icon {
             Layout.alignment: Qt.AlignCenter
+            visible: Config.bar.bluetooth
             name: "bluetooth"
             slashed: !Connectivity.bluetoothOn
             color: Connectivity.bluetoothOn ? Theme.text : Theme.dim
         }
+        Name {
+            visible: text !== "" && !root.vertical && Config.bar.bluetooth && Config.bar.bluetoothAs === "name"
+            text: Connectivity.bluetoothName
+        }
     }
 
     BarItem {
-        visible: root.battery?.isLaptopBattery ?? false
+        visible: Config.bar.battery && (root.battery?.isLaptopBattery ?? false)
         vertical: root.vertical
         button: true
         active: root.open === "battery"
@@ -180,7 +234,13 @@ Pill {
         }
         Label {
             Layout.alignment: Qt.AlignCenter
-            text: Math.round(cell.level * 100)
+            visible: Config.bar.batteryAs !== "icon"
+            text: {
+                const left = Battery.draining ? root.battery.timeToEmpty : root.battery?.timeToFull ?? 0;
+                if (Config.bar.batteryAs !== "time" || left <= 0)
+                    return Math.round(cell.level * 100);
+                return `${Math.floor(left / 3600)}:${String(Math.floor(left / 60) % 60).padStart(2, "0")}`;
+            }
             color: cell.color
         }
     }
@@ -189,6 +249,7 @@ Pill {
         vertical: root.vertical
         button: true
         pad: 6
+        visible: Config.bar.bell
         active: root.open === "notifications"
         onClicked: root.toggled("notifications")
 
@@ -203,7 +264,7 @@ Pill {
             color: slashed ? Theme.dim : Theme.text
 
             Rectangle {
-                visible: Notifications.items.length > 0 && !bell.slashed
+                visible: Notifications.items.length > 0 && !bell.slashed && Config.bar.bellAs === "dot"
                 x: bell.width - width + Theme.px(1)
                 width: Theme.px(8)
                 height: width
@@ -211,9 +272,15 @@ Pill {
                 color: Theme.alert
             }
         }
+        Label {
+            Layout.alignment: Qt.AlignCenter
+            visible: Config.bar.bellAs === "count" && Notifications.items.length > 0
+            text: Notifications.items.length
+        }
     }
 
     BarItem {
+        visible: Config.bar.power
         vertical: root.vertical
         button: true
         pad: 6
