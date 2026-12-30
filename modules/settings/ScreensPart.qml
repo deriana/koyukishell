@@ -76,6 +76,16 @@ ColumnLayout {
         color: Theme.sub
     }
 
+    Label {
+        visible: !root.many
+        Layout.fillWidth: true
+        Layout.bottomMargin: Theme.px(8)
+        text: "Connect another screen to extend or mirror this one, and to arrange them."
+        size: 14
+        color: Theme.sub
+        wrapMode: Text.Wrap
+    }
+
     Repeater {
         model: ScriptModel {
             values: root.many ? root.all.filter(s => s.name === root.chosen) : root.all
