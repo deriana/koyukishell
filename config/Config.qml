@@ -194,6 +194,8 @@ Singleton {
         property JsonObject hyprland: JsonObject {
             property var options: ({}) // such as "general.gaps_in": 5
             property bool floating: false // windows open over each other, not side by side
+            property bool blur: true // behind windows that are see-through
+            property real opacity: 0.95 // of windows, 0.6 to 1; terminals have their own
             property bool gradient: true // the border of the window in use, in two colours
             property string pace: "normal" // of animations: slow, normal, fast
         }

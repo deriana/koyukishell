@@ -19,11 +19,14 @@ Singleton {
 
     function apply(): void {
         const parts = [];
-        if (Theme.frosted)
+        if (Theme.frosted || Config.hyprland.blur)
             parts.push(`hl.config({ decoration = { blur = { enabled = true, passes = 3, size = ${Math.max(1, Math.round(strength / 4))} } } })`);
         // What hangs off the bar cannot ask for blur itself, so that takes a rule.
         parts.push(`koyuki_popups = koyuki_popups or hl.layer_rule({ name = "koyuki-popups", match = { namespace = "koyuki-bar" }, blur_popups = true, ignore_alpha = 0.5 })`);
         parts.push(`koyuki_popups:set_enabled(${Theme.frosted})`);
+        parts.push(`if koyuki_plain then koyuki_plain:set_enabled(${!Config.hyprland.blur}) end`);
+        // Updates the rule of that name in hypr/windows.lua, in its place.
+        parts.push(`if koyuki_own then hl.window_rule({ name = "koyuki-sheer", match = { fullscreen = false }, opacity = "${Math.max(0.6, Math.min(1, Config.hyprland.opacity)).toFixed(2)} override" }) end`);
         Quickshell.execDetached(["hyprctl", "eval", parts.join("; ")]);
     }
 
@@ -32,6 +35,15 @@ Singleton {
     Connections {
         target: Theme
         function onFrostedChanged(): void {
+            soon.restart();
+        }
+    }
+    Connections {
+        target: Config.hyprland
+        function onBlurChanged(): void {
+            soon.restart();
+        }
+        function onOpacityChanged(): void {
             soon.restart();
         }
     }

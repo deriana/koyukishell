@@ -35,7 +35,6 @@ return {
     gaps_in = 5,
     gaps_out = 10,
     gaps_alone = 20, -- around a window that is by itself
-    opacity = 0.95, -- of windows, except terminals, pictures and video
     cursor = "", -- a cursor theme, or as the system has it
     cursor_size = 24,
 

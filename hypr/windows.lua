@@ -14,10 +14,12 @@ local function share(w, h)
     return { float = true, center = true, size = ("(monitor_w*%s) (monitor_h*%s)"):format(w, h) }
 end
 
-hl.window_rule({ match = { fullscreen = false }, opacity = set.opacity .. " override" })
+-- The shell puts its own number here, from its settings.
+hl.window_rule({ name = "koyuki-sheer", match = { fullscreen = false }, opacity = "0.95 override" })
 hl.window_rule({ match = { float = true, xwayland = false }, center = true })
 
-tag("solid", "class", { "foot|kitty|Alacritty|btop", "org.quickshell", "feh|imv|swappy|mpv", "krita|gimp|inkscape|darktable", "resolve|kdenlive|shotcut", "blender|godot", "equibop" })
+tag("solid", "class", { "org.quickshell", "feh|imv|swappy|mpv", "krita|gimp|inkscape|darktable", "resolve|kdenlive|shotcut", "blender|godot", "equibop" })
+tag("terminal", "class", { "foot|kitty|Alacritty|com.mitchellh.ghostty|org.wezfurlong.wezterm|btop" })
 tag("loose", "class", { "yad|zenity|wev", "org.gnome.FileRoller|file-roller", "blueman-manager", "feh|imv|swappy", "org.quickshell", "guifetch" })
 tag("loose", "title", { "File (Operation|Upload)( Progress)?", ".* Properties", 'Rename ".*"', "ATLauncher Console", "Minecraft Game Output" })
 hl.window_rule({ match = { class = "steam", title = "Friends List" }, tag = "+loose" })
@@ -34,6 +36,7 @@ hl.window_rule({ match = { xwayland = true, title = "", class = "", initial_titl
 hl.window_rule({ match = { class = "steam", title = "" }, tag = "+menu" })
 
 means("solid", { opaque = true })
+means("terminal", { opacity = "1 override" }) -- they are see-through by themselves, and their text is not
 means("loose", { float = true })
 means("dialog", share(0.6, 0.7))
 means("large", share(0.7, 0.8))

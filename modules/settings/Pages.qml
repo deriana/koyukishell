@@ -130,9 +130,12 @@ Singleton {
                 flip("Window shadows", hypr("decoration.shadow.enabled")),
                 { kind: "drop", label: "Font", get: () => Config.theme.font, set: v => own("theme", "font").set(v), changed: own("theme", "font").changed, reset: own("theme", "font").reset, options: () => SystemInfo.fonts.map(f => [f, f.replace(" Nerd Font", "")]) },
                 head("Glass"),
-                range("Opacity", percentOf("theme", "opacity"), 80, 100, "%"),
+                range("Opacity of panels", percentOf("theme", "opacity"), 80, 100, "%"),
                 flip("Blur behind panels", own("theme", "blur"), { needs: () => Config.theme.opacity < 1 }),
-                range("Blur strength", own("theme", "blurBy"), 4, 32, " px", 1, { needs: () => Theme.frosted })
+                range("Opacity of windows", percentOf("hyprland", "opacity"), 60, 100, "%", 1, { when: () => AppColours.own, words: "transparent firefox apps" }),
+                flip("Blur behind windows", own("hyprland", "blur"), { words: "terminal firefox apps" }),
+                range("Blur strength", own("theme", "blurBy"), 4, 32, " px", 1, { needs: () => Theme.frosted || Config.hyprland.blur }),
+                { kind: "note", label: "Terminals have an opacity of their own, in their settings." }
             ]
         },
         {

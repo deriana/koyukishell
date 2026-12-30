@@ -93,10 +93,7 @@ hl.config({
 })
 -- Its settings are a window like any other, so it floats.
 hl.window_rule({ match = { class = "org.quickshell", title = "Settings" }, float = true, center = true, size = "880 720" })
--- The shell turns blur on for its panels. Windows go without, unless the everyday
--- config had it on.
-if not hl.get_config("decoration.blur.enabled") then
-    hl.window_rule({ match = { class = ".*" }, no_blur = true })
-end
+-- The shell turns blur on, and this off when its settings want it for panels only.
+koyuki_plain = hl.window_rule({ name = "koyuki-plain", match = { class = ".*" }, no_blur = true })
 -- The shell's own surfaces already move by themselves.
 hl.layer_rule({ match = { namespace = "koyuki-.*" }, no_anim = true })
