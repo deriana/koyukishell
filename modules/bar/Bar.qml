@@ -93,7 +93,7 @@ PanelWindow {
     // A click anywhere else closes the popup.
     HyprlandFocusGrab {
         active: root.open !== ""
-        windows: [root, calendar, music, volume, quick, notifications, power]
+        windows: [root, calendar, music, volume, quick, notifications, power, battery]
         onCleared: root.open = ""
     }
 
@@ -156,5 +156,13 @@ PanelWindow {
         target: end
         shown: root.open === "power"
         onDone: root.open = ""
+    }
+
+    BatteryPopup {
+        id: battery
+
+        position: root.position
+        target: end
+        shown: root.open === "battery"
     }
 }

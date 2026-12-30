@@ -116,34 +116,38 @@ Pill {
             slashed: !Connectivity.bluetoothOn
             color: Connectivity.bluetoothOn ? Theme.text : Theme.dim
         }
-        BarItem {
-            visible: root.battery?.isLaptopBattery ?? false
-            vertical: root.vertical
+    }
 
-            Icon {
-                id: cell
+    BarItem {
+        visible: root.battery?.isLaptopBattery ?? false
+        vertical: root.vertical
+        button: true
+        active: root.open === "battery"
+        onClicked: root.toggled("battery")
 
-                readonly property real level: root.battery?.percentage ?? 0
+        Icon {
+            id: cell
 
-                Layout.alignment: Qt.AlignCenter
-                name: "battery"
-                size: 20
-                color: level <= 0.15 && UPower.onBattery ? Theme.alert : Theme.text
+            readonly property real level: root.battery?.percentage ?? 0
 
-                Rectangle {
-                    x: cell.width * 5 / 24
-                    y: cell.height * 10 / 24
-                    width: cell.width * 11.5 / 24 * cell.level
-                    height: cell.height * 4.5 / 24
-                    radius: Theme.px(1)
-                    color: cell.color
-                }
-            }
-            Label {
-                Layout.alignment: Qt.AlignCenter
-                text: Math.round(cell.level * 100)
+            Layout.alignment: Qt.AlignCenter
+            name: "battery"
+            size: 20
+            color: level <= 0.15 && UPower.onBattery ? Theme.alert : Theme.text
+
+            Rectangle {
+                x: cell.width * 5 / 24
+                y: cell.height * 10 / 24
+                width: cell.width * 11.5 / 24 * cell.level
+                height: cell.height * 4.5 / 24
+                radius: Theme.px(1)
                 color: cell.color
             }
+        }
+        Label {
+            Layout.alignment: Qt.AlignCenter
+            text: Math.round(cell.level * 100)
+            color: cell.color
         }
     }
 
