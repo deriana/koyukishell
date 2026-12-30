@@ -138,6 +138,8 @@ Singleton {
             property string size: "large" // the clock: small, medium, large
             property bool date: true
             property bool blur: false
+            property bool music: true // what plays, with its buttons
+            property bool lyrics: true // there too, if they are on for the player
         }
         property JsonObject idle: JsonObject {
             property bool dim: true // darken for 15 seconds first

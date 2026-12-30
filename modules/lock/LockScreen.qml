@@ -248,5 +248,14 @@ WlSessionLock {
                 horizontalAlignment: Text.AlignHCenter
             }
         }
+
+        Loader {
+            x: surface.open ? (surface.width - width) / 2 : column.x + (column.width - width) / 2
+            y: surface.height - height - Theme.px(44) + Theme.px(14) * (1 - column.opacity)
+            width: Theme.px(460)
+            opacity: column.opacity
+            active: Config.lock.music && (Players.active?.trackTitle ?? "") !== ""
+            source: "LockMusic.qml"
+        }
     }
 }

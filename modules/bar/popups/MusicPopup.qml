@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell.Services.Mpris
 import Quickshell.Widgets
@@ -16,54 +15,24 @@ BarPopup {
 
     onShownChanged: choosing = false
 
-    // The cover again, large and faint. It is pulled towards the card's own lightness, so
-    // that the text can be read on any cover.
-    component Wash: Item {
-        anchors.fill: parent
-
-        Image {
-            id: wash
-
-            anchors.fill: parent
-            visible: false
-            source: art.source
-            sourceSize.width: 96 // it is blurred anyway
-            fillMode: Image.PreserveAspectCrop
-            retainWhileLoading: true
-            asynchronous: true
-        }
-        MultiEffect {
-            anchors.fill: parent
-            source: wash
-            opacity: wash.status === Image.Ready || wash.status === Image.Loading && art.source != "" ? 0.42 : 0
-            autoPaddingEnabled: false
-            blurEnabled: true
-            blur: 1
-            blurMax: 64
-            blurMultiplier: 0.6
-            saturation: 0.25
-            brightness: Theme.dark ? -0.46 : 0.48
-
-            Behavior on opacity {
-                NumberAnimation {
-                    duration: 300
-                }
-            }
-        }
+    backdrop: CoverWash {
+        source: art.source
     }
-
-    backdrop: Wash {}
 
     sideWidth: 280
     sideShown: Config.sound.lyrics && player !== null
-    sideBackdrop: Wash {}
+    sideBackdrop: CoverWash {
+        source: art.source
+    }
     side: Loader {
         anchors.fill: parent
         active: root.visible && root.sideReveal > 0
         source: "LyricsView.qml"
     }
     beforeShown: Config.sound.record && player !== null
-    beforeBackdrop: Wash {}
+    beforeBackdrop: CoverWash {
+        source: art.source
+    }
     before: Loader {
         anchors.fill: parent
         active: root.visible && root.beforeReveal > 0
