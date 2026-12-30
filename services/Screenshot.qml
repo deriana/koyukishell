@@ -22,7 +22,7 @@ Singleton {
             return;
         freezer.origin = Qt.point(monitor.x, monitor.y);
         freezer.workspaces = [monitor.activeWorkspace?.id, monitor.lastIpcObject.specialWorkspace?.id || undefined];
-        freezer.command = ["sh", "-c", 'umask 077; grim -t ppm -o "$1" "$2" && hyprctl clients -j', "sh", monitor.name, frozen];
+        freezer.command = ["sh", "-c", 'umask 077; timeout 5 grim -t ppm -o "$1" "$2" && hyprctl clients -j', "sh", monitor.name, frozen];
         freezer.running = true;
     }
 
@@ -36,6 +36,12 @@ Singleton {
             if [ "$4" = save ]; then dir=$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Pictures")/Screenshots; else dir=$XDG_RUNTIME_DIR/green-hour-shots; rm -rf "$dir"; fi
             mkdir -p "$dir" && magick "$1" -crop "$2" +repage "$dir/$3" && rm -f "$1" && wl-copy --type image/png < "$dir/$3" && printf %s "$dir/$3"`, "sh", frozen, `${size}+${area.x}+${area.y}`, name, save ? "save" : "copy"];
         cutter.running = true;
+    }
+
+    // Drawing on it writes over the same file.
+    function edit(): void {
+        if (last)
+            Quickshell.execDetached(["sh", "-c", 'command -v satty >/dev/null && exec satty --filename "$1" --output-filename "$1" --copy-command wl-copy || exec xdg-open "$1"', "sh", last.file]);
     }
 
     function forget(): void {

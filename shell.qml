@@ -35,6 +35,7 @@ ShellRoot {
     ClipboardPanel {}
     WallpaperPanel {}
     ScreenshotPanel {}
+    ScreenshotCard {}
 
     // For key binds: hl.dsp.global("quickshell:launcher")
     GlobalShortcut {
