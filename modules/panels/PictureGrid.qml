@@ -118,7 +118,8 @@ GridView {
         MouseArea {
             id: area
 
-            anchors.fill: frame
+            width: frame.width
+            height: parent.height - Theme.px(6)
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: root.picked(cell.modelData)

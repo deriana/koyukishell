@@ -9,6 +9,32 @@ import qs.services
 CenterPanel {
     id: root
 
+    readonly property bool searching: search.text.trim() !== ""
+    // One already saved keeps its file as its id, so it is not fetched twice.
+    readonly property list<var> online: Wallhaven.pictures.map(p => Object.assign({ id: Wallpapers.found.find(w => w.id.includes("wallhaven-" + p.key))?.id ?? "online:" + p.key }, p))
+    readonly property list<var> pictures: {
+        const own = Wallpapers.search(search.text);
+        return searching ? [...own, ...online.filter(p => !own.some(w => w.id === p.id))] : own;
+    }
+    readonly property string status: {
+        if (Wallhaven.problem)
+            return Wallhaven.problem;
+        if (Wallhaven.failed)
+            return "Could not reach Wallhaven";
+        if (Wallhaven.loading && Wallhaven.page === 0)
+            return "Searching Wallhaven";
+        return Wallhaven.total > 0 ? `${Wallhaven.total} on Wallhaven` : "";
+    }
+
+    function use(picture: var): void {
+        if (!picture)
+            return;
+        if (picture.id.startsWith("online:"))
+            Wallhaven.fetch(picture);
+        else
+            Wallpapers.apply(picture.id);
+    }
+
     name: "wallpaper"
     cardWidth: 720
     cardHeight: (body.implicitHeight + Theme.px(34)) / Config.theme.scale
@@ -30,6 +56,11 @@ CenterPanel {
         width: parent.width - Theme.px(44)
         spacing: Theme.px(6)
 
+        // The first Escape leaves the search, the next one the panel.
+        Keys.onEscapePressed: event => {
+            event.accepted = root.searching;
+            search.text = "";
+        }
         Keys.onPressed: event => {
             const steps = { [Qt.Key_Down]: 4, [Qt.Key_Up]: -4, [Qt.Key_Right]: 1, [Qt.Key_Left]: -1 };
             if (!(event.key in steps))
@@ -54,12 +85,13 @@ CenterPanel {
                 implicitHeight: Theme.px(38)
                 size: 15
                 icon: "search"
-                placeholder: "Search"
-                onAccepted: {
-                    const picture = mine.pictures[mine.currentIndex];
-                    if (picture)
-                        Wallpapers.apply(picture.id);
+                placeholder: "Search online"
+                onTextChanged: {
+                    Wallhaven.search(text);
+                    mine.currentIndex = -1;
+                    mine.positionViewAtBeginning();
                 }
+                onAccepted: root.use(root.pictures[mine.currentIndex])
             }
             IconButton {
                 Layout.rightMargin: -Theme.px(8)
@@ -70,19 +102,56 @@ CenterPanel {
             }
         }
 
+        Label {
+            visible: root.searching && root.status !== ""
+            Layout.leftMargin: Theme.px(6)
+            text: root.status
+            size: 14
+            color: Wallhaven.failed || Wallhaven.problem ? Theme.alert : Theme.sub
+        }
+
         PictureGrid {
             id: mine
 
             Layout.fillWidth: true
             Layout.rightMargin: -Theme.px(12)
             cellHeight: Theme.px(133)
-            implicitHeight: Theme.px(290)
+            implicitHeight: Theme.px(root.searching ? 420 : 290)
+            busy: Wallhaven.busy
+            onNearEnd: if (root.searching)
+                Wallhaven.more()
             current: Wallpapers.current
-            pictures: Wallpapers.search(search.text)
-            onPicked: picture => Wallpapers.apply(picture.id)
+            pictures: root.pictures
+            onPicked: picture => root.use(picture)
+
+            ColumnLayout {
+                visible: root.searching && root.pictures.length === 0 && !Wallhaven.loading && !Wallhaven.failed
+                x: Theme.px(6)
+                y: Theme.px(10)
+                spacing: Theme.px(12)
+
+                Label {
+                    text: "No pictures match. Try one of these."
+                }
+                RowLayout {
+                    spacing: Theme.px(8)
+
+                    Repeater {
+                        model: ["city", "sakura", "sea", "night"]
+
+                        TextButton {
+                            required property string modelData
+
+                            text: modelData
+                            onClicked: search.text = modelData
+                        }
+                    }
+                }
+            }
         }
 
         ColourRow {
+            visible: !root.searching
             Layout.fillWidth: true
             Layout.topMargin: Theme.px(10)
         }
