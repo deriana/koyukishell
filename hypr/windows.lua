@@ -77,8 +77,8 @@ local function look(win)
             local screen = win.monitor
             hl.dispatch(hl.dsp.window.float({ action = "on", window = win }))
             hl.dispatch(hl.dsp.window.resize({
-                x = math.floor(screen.mode.width / screen.scale * rule.w),
-                y = math.floor(screen.mode.height / screen.scale * rule.h),
+                x = math.floor(screen.width / screen.scale * rule.w),
+                y = math.floor(screen.height / screen.scale * rule.h),
                 window = win,
             }))
             hl.dispatch(hl.dsp.window.center({ window = win }))

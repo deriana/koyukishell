@@ -13,7 +13,7 @@ Singleton {
 
     // Started by bin/koyuki, as the shell of the whole desktop.
     readonly property bool whole: Quickshell.env("KOYUKI_DESKTOP") === "1"
-    readonly property list<string> known: ["general.layout", "general.gaps_in", "general.gaps_out", "general.border_size", "decoration.shadow.enabled", "decoration.dim_inactive", "decoration.dim_strength", "animations.enabled", "input.follow_mouse", "input.kb_layout", "input.kb_variant", "input.kb_options", "input.repeat_rate", "input.repeat_delay", "input.sensitivity", "input.accel_profile", "input.touchpad.natural_scroll", "input.touchpad.tap_to_click", "input.touchpad.disable_while_typing", "input.touchpad.scroll_factor"]
+    readonly property list<string> known: ["general.layout", "general.gaps_in", "general.gaps_out", "general.border_size", "general.resize_on_border", "decoration.shadow.enabled", "decoration.dim_inactive", "decoration.dim_strength", "animations.enabled", "input.follow_mouse", "input.kb_layout", "input.kb_variant", "input.kb_options", "input.repeat_rate", "input.repeat_delay", "input.sensitivity", "input.accel_profile", "input.touchpad.natural_scroll", "input.touchpad.tap_to_click", "input.touchpad.disable_while_typing", "input.touchpad.scroll_factor"]
     property var live: ({}) // as Hyprland has them now
     property list<var> screens: [] // { name, about, mode, modes, scale }
     property var trial: null // a screen change to agree to: { name, before, left }
@@ -73,6 +73,8 @@ Singleton {
         parts.push(`koyuki_pace = ${({ slow: 1.7, fast: 0.55 })[Config.hyprland.pace] ?? 1}`);
         parts.push(`dofile(${lua(Quickshell.shellPath("hypr/motion.lua"))})`);
         parts.push(`hl.config({ general = { col = { active_border = "${hex(Theme.palette.accent)}", inactive_border = "${hex(Theme.palette.edge)}" } }, decoration = { rounding = ${Math.round(22 * Config.theme.rounding)} } })`);
+        parts.push(`koyuki_floating = ${Config.hyprland.floating}`);
+        parts.push(`dofile(${lua(Quickshell.shellPath("hypr/floating.lua"))})`);
         const own = Object.entries(Config.hyprland.options).filter(([key]) => known.includes(key));
         if (own.length > 0) // together: a keyboard layout and its variant only make sense as a pair
             parts.push(`hl.config({ ${own.map(([key, value]) => `[${lua(key)}] = ${lua(value)}`).join(", ")} })`);
@@ -186,6 +188,12 @@ Singleton {
     }
     Connections {
         target: Config.hyprland
+        function onFloatingChanged(): void {
+            soon.restart();
+        }
+        function onOptionsChanged(): void {
+            soon.restart(); // also by hand, in config.json
+        }
         function onPaceChanged(): void {
             soon.restart();
         }

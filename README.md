@@ -103,6 +103,13 @@ here goes over it, and Reset gives it back. Screens are the exception: on the re
 start at a scale of 100%. A new screen scale goes back by itself after 12
 seconds unless it is kept. From a script: `qs -c koyuki ipc call settings open Bar`.
 
+### Tiling or floating
+
+Windows open side by side. Settings, Windows has three ways to do that (Dwindle, Master and
+Scrolling), or lets them open floating instead, over each other. Then their edges can be dragged to
+size them. `SUPER` with the left button moves a window and with the right one sizes it, and
+`SUPER+ALT+Space` floats a single one.
+
 ## Colours for other apps
 
 After `koyuki install`, other programs follow the wallpaper too. Settings, Appearance turns it off.
@@ -178,7 +185,7 @@ Inside the test window the mod key is `ALT`: `ALT+T` terminal, `ALT+Q` close,
 `ALT+1..0` workspaces, `ALT` alone or `ALT+SPACE` launcher, `ALT+V` clipboard, `ALT+W` wallpaper,
 `ALT+Up`/`ALT+Down` volume (with `SHIFT` brightness), `ALT+U` mute, `ALT+S` screenshot, `ALT+L`
 lock, `ALT+I` settings, `ALT+M` notifications (`SHIFT` sends a trial one), `SUPER+TAB` or `ALT+O`
-all workspaces, `ALT+N` switch windows (`SHIFT` goes back), `ALT+R` restart the shell. Saved
+all workspaces, `ALT+N` switch windows (`SHIFT` goes back), `ALT+G` float a window, `ALT+R` restart the shell. Saved
 changes load by themselves, but a new file or type sometimes needs that restart.
 
 On a touchpad, hold `ALT` and move two fingers: up and down for all workspaces,

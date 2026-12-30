@@ -129,10 +129,10 @@ bind("SUPER + ALT + Space", hl.dsp.window.float())
 bind("SUPER + P", hl.dsp.window.pin())
 bind("CTRL + SUPER + Backslash", hl.dsp.window.center())
 
--- The size of the screen as windows count it.
+-- The size of the screen as windows count it, which is what is left after its scale.
 local function room(win)
     local screen = win and win.monitor or hl.get_active_monitor()
-    return screen, screen.mode.width / screen.scale, screen.mode.height / screen.scale
+    return screen, screen.width / screen.scale, screen.height / screen.scale
 end
 bind("CTRL + SUPER + ALT + Backslash", function()
     local _, w, h = room(hl.get_active_window())

@@ -202,6 +202,7 @@ Loader {
             readonly property var shapes: ({
                     dwindle: [[0, 0, 0.5, 1], [0.5, 0, 0.5, 0.5], [0.5, 0.5, 0.25, 0.5], [0.75, 0.5, 0.25, 0.5]],
                     master: [[0, 0, 0.55, 1], [0.55, 0, 0.45, 0.34], [0.55, 0.34, 0.45, 0.33], [0.55, 0.67, 0.45, 0.33]],
+                    floating: [[0.34, 0.3, 0.5, 0.6], [0.1, 0.08, 0.5, 0.6]],
                     scrolling: [[0.25, 0, 0.5, 1], [-0.25, 0, 0.5, 1], [0.75, 0, 0.5, 1], [1.25, 0, 0.5, 1]]
                 })
 
@@ -218,7 +219,7 @@ Loader {
                 asynchronous: true
             }
             Repeater {
-                model: view.shapes[Desktop.option("general.layout")] ?? view.shapes.dwindle
+                model: view.shapes[Config.hyprland.floating ? "floating" : Desktop.option("general.layout")] ?? view.shapes.dwindle
 
                 Rectangle {
                     required property var modelData
@@ -226,6 +227,7 @@ Loader {
                     readonly property real w: view.width - view.outer * 2 + view.inner * 2
                     readonly property real h: view.height - view.outer * 2 + view.inner * 2
 
+                    z: index === 0 ? 1 : 0
                     x: view.outer + modelData[0] * w
                     y: view.outer + modelData[1] * h
                     width: Math.max(2, modelData[2] * w - view.inner * 2)

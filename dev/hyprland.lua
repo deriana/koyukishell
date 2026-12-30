@@ -70,6 +70,10 @@ hl.bind(mod .. " + ALT_L", hl.dsp.global("quickshell:launcherTap"), { release = 
 for _, button in ipairs({ "mouse:272", "mouse:273", "mouse:274" }) do
     hl.bind(mod .. " + " .. button, hl.dsp.global("quickshell:launcherInterrupt"), { non_consuming = true })
 end
+-- Hold ALT to move a window with the left button and size it with the right one.
+hl.bind(mod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
+hl.bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+bind("G", hl.dsp.window.float())
 bind("V", hl.dsp.global("quickshell:clipboard"))
 bind("W", hl.dsp.global("quickshell:wallpaper"))
 bind("S", hl.dsp.global("quickshell:screenshot"))

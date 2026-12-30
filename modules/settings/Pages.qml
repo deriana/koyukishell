@@ -138,7 +138,9 @@ Singleton {
         {
             name: "Windows", icon: "tiles", rows: [
                 { kind: "part", part: "tiles", label: "Preview" },
-                pick("Layout", hypr("general.layout"), [["dwindle", "Dwindle"], ["master", "Master"], ["scrolling", "Scrolling"]], { words: "tiling niri columns" }),
+                pick("New windows", own("hyprland", "floating"), [[false, "Tiling"], [true, "Floating"]], { words: "mode kde plasma windows mengambang" }),
+                pick("Layout", hypr("general.layout"), [["dwindle", "Dwindle"], ["master", "Master"], ["scrolling", "Scrolling"]], { words: "tiling niri columns", needs: () => !Config.hyprland.floating }),
+                flip("Resize at the edges", hypr("general.resize_on_border", v => Desktop.changed("general.resize_on_border") ? v : v || Config.hyprland.floating), { words: "mouse drag border" }),
                 range("Gap between windows", hypr("general.gaps_in"), 0, 20, " px"),
                 range("Gap to screen edge", hypr("general.gaps_out"), 0, 40, " px"),
                 range("Border", hypr("general.border_size"), 0, 6, " px"),

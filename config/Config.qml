@@ -171,6 +171,7 @@ Singleton {
         // Only what was changed here. Everything else stays as the Hyprland config has it.
         property JsonObject hyprland: JsonObject {
             property var options: ({}) // such as "general.gaps_in": 5
+            property bool floating: false // windows open over each other, not side by side
             property string pace: "normal" // of animations: slow, normal, fast
         }
     }
