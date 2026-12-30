@@ -127,12 +127,15 @@ it. From a script: `qs -c koyuki ipc call settings open Bar`.
 ### More than one screen
 
 With a second screen connected, Settings, Display also has Extend, Mirror and Only one of them, and a
-small map: drag a screen to where it stands on your desk. Each has its own scale, resolution and
-turn. All of this goes back by itself after 12 seconds unless it is kept, and is remembered for that
-screen, whichever socket it is in.
+small map: drag the screens to where they stand on your desk, then press Apply. Each has its own
+scale, resolution, refresh rate and turn. All of this goes back by itself after 12 seconds unless it
+is kept, and is remembered for that screen, whichever socket it is in. Mirror shows the picture of
+the screen with the most pixels, or of the one you choose.
 
-Each screen has a bar and a workspace of its own. `SUPER+SHIFT+arrows` moves a window over the edge
-to the next screen. Closing the laptop while another screen is on turns only the laptop's screen
+Each screen has a bar and shows a workspace of its own. `SUPER+1..0` brings a workspace to the screen
+in use; if the other screen shows it, the two swap. `SUPER+SHIFT+arrows` moves a window over the edge
+to the next screen. With a main screen chosen, new windows open there, and dialogs stay with their
+app. Closing the laptop while another screen is on turns only the laptop's screen
 off. If the last screen that is on is unplugged, the laptop's comes back.
 
 ### Tiling or floating
