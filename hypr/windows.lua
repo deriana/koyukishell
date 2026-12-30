@@ -14,8 +14,8 @@ local function share(w, h)
     return { float = true, center = true, size = ("(monitor_w*%s) (monitor_h*%s)"):format(w, h) }
 end
 
--- The shell puts its own number here, from its settings.
-hl.window_rule({ name = "koyuki-sheer", match = { fullscreen = false }, opacity = "0.95 override" })
+-- The shell puts its own number here, from its settings. The last is for full screen.
+hl.window_rule({ name = "koyuki-sheer", match = { class = ".*" }, opacity = "0.95 override 0.95 override 1 override" })
 hl.window_rule({ match = { float = true, xwayland = false }, center = true })
 
 tag("solid", "class", { "org.quickshell", "feh|imv|swappy|mpv", "krita|gimp|inkscape|darktable", "resolve|kdenlive|shotcut", "blender|godot", "equibop" })
@@ -46,9 +46,11 @@ means("menu", { no_dim = true, no_shadow = true, no_blur = true, opaque = true, 
 hl.window_rule({ match = { class = "ueberzugpp_.*" }, float = true, no_initial_focus = true })
 
 for name, drawer in pairs(set.drawers) do
-    local class = table.concat(drawer.windows, "|")
-    hl.window_rule({ match = { class = class }, workspace = "special:" .. name })
-    hl.window_rule({ match = { initial_title = class }, workspace = "special:" .. name }) -- Spotify has no class at first
+    if drawer.over ~= false then
+        local class = table.concat(drawer.windows, "|")
+        hl.window_rule({ match = { class = class }, workspace = "special:" .. name })
+        hl.window_rule({ match = { initial_title = class }, workspace = "special:" .. name }) -- some have no class at first
+    end
 end
 
 -- A video in a corner, over everything.

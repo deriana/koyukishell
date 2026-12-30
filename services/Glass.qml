@@ -25,8 +25,9 @@ Singleton {
         parts.push(`koyuki_popups = koyuki_popups or hl.layer_rule({ name = "koyuki-popups", match = { namespace = "koyuki-bar" }, blur_popups = true, ignore_alpha = 0.5 })`);
         parts.push(`koyuki_popups:set_enabled(${Theme.frosted})`);
         parts.push(`if koyuki_plain then koyuki_plain:set_enabled(${!Config.hyprland.blur}) end`);
+        const sheer = Math.max(0.6, Math.min(1, Config.hyprland.opacity)).toFixed(2);
         // Updates the rule of that name in hypr/windows.lua, in its place.
-        parts.push(`if koyuki_own then hl.window_rule({ name = "koyuki-sheer", match = { fullscreen = false }, opacity = "${Math.max(0.6, Math.min(1, Config.hyprland.opacity)).toFixed(2)} override" }) end`);
+        parts.push(`if koyuki_own then hl.window_rule({ name = "koyuki-sheer", match = { class = ".*" }, opacity = "${sheer} override ${sheer} override 1 override" }) end`);
         Quickshell.execDetached(["hyprctl", "eval", parts.join("; ")]);
     }
 
