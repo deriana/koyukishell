@@ -16,6 +16,9 @@ sideways to switch. Inside that view two fingers alone move the selection.
 
 In the clipboard panel Enter copies files as files, and Shift+Enter as their paths.
 
+Locking by itself, turning the screen off and sleeping are off in the test window. Their
+times are under `idle` in `config.json`.
+
 Only one program can receive notifications, and that stays the real desktop. To
 try them here with real apps, start the window with `dev/nested.sh notifications`.
 

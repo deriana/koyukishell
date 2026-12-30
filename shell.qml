@@ -42,6 +42,8 @@ ShellRoot {
     SwitcherPanel {}
     Toasts {}
     LockScreen {}
+    DimVeil {}
+    Component.onCompleted: Idle.begin()
     ScreenshotPanel {}
     ScreenshotCard {}
 

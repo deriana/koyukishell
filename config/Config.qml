@@ -13,6 +13,7 @@ Singleton {
     readonly property alias apps: adapter.apps
     readonly property alias pictures: adapter.pictures
     readonly property alias lock: adapter.lock
+    readonly property alias idle: adapter.idle
 
     function save(): void {
         file.writeAdapter();
@@ -68,6 +69,13 @@ Singleton {
                 property string size: "large" // the clock: small, medium, large
                 property bool date: true
                 property bool blur: false
+            }
+            property JsonObject idle: JsonObject {
+                property bool dim: true // darken for 15 seconds first
+                property int lockAfter: 10 // minutes, 0 for never
+                property int screenOff: 60 // seconds once locked, 0 for never
+                property int sleepAfter: 30 // minutes, 0 for never; music also stops it
+                property bool lockOnSleep: true
             }
             property JsonObject pictures: JsonObject {
                 property string sort: "favorites" // favorites, relevance, toplist, date_added

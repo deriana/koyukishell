@@ -1,0 +1,101 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Hyprland
+import Quickshell.Io
+import Quickshell.Wayland
+import qs.config
+
+// What happens when nobody is there: dim, lock, screen off, sleep. Also locks before
+// the computer sleeps. Off in the nested test window, which is idle most of the time.
+Singleton {
+    id: root
+
+    readonly property bool on: !Quickshell.env("GREEN_HOUR_NESTED") && !Session.nested
+    property bool dim: false // a dark veil shortly before the first step
+    readonly property int lockAfter: Config.idle.lockAfter * 60
+    readonly property int sleepAfter: Config.idle.sleepAfter * 60
+    readonly property int first: Math.min(...[lockAfter, sleepAfter].filter(s => s > 0))
+    readonly property bool sleepReady: hold.running // the computer waits for us before it sleeps
+
+    // Only here so that the shell starts it.
+    function begin(): void {
+    }
+
+    function screens(lit: bool): void {
+        Hyprland.dispatch(`hl.dsp.dpms({ action = "${lit ? "enable" : "disable"}" })`);
+    }
+
+    // Programs that ask to stay awake, such as a playing video, stop all of these.
+    IdleMonitor {
+        enabled: root.on && Config.idle.dim && isFinite(root.first) && !Lock.locked
+        timeout: Math.max(5, root.first - 15)
+        onIsIdleChanged: root.dim = isIdle
+    }
+    IdleMonitor {
+        enabled: root.on && root.lockAfter > 0
+        timeout: Math.max(1, root.lockAfter)
+        onIsIdleChanged: if (isIdle)
+            Lock.lock()
+    }
+    IdleMonitor {
+        // Nobody is reading a locked screen.
+        enabled: root.on && Lock.locked && Config.idle.screenOff > 0
+        timeout: Math.max(1, Config.idle.screenOff)
+        onIsIdleChanged: root.screens(!isIdle)
+    }
+    IdleMonitor {
+        enabled: root.on && root.sleepAfter > 0 && !Players.playing
+        timeout: Math.max(1, root.sleepAfter)
+        onIsIdleChanged: if (isIdle)
+            Session.sleep()
+    }
+
+    // The computer waits a few seconds for this before it sleeps, so that the lock
+    // screen is up by then and nothing shows when it wakes.
+    Process {
+        id: hold
+
+        running: root.on && Config.idle.lockOnSleep
+        command: ["systemd-inhibit", "--what=sleep", "--mode=delay", "--who=Green Hour", "--why=Lock the screen first", "cat"]
+        stdinEnabled: true // closes with the shell, and ends it
+    }
+    Process {
+        running: root.on
+        command: ["sh", "-c", "gdbus monitor --system --dest org.freedesktop.login1 & cat > /dev/null; kill $!"]
+        stdinEnabled: true
+        stdout: SplitParser {
+            onRead: line => {
+                if (line.includes("Manager.PrepareForSleep (true")) {
+                    if (Config.idle.lockOnSleep)
+                        Lock.lock();
+                    release.restart();
+                } else if (line.includes("Manager.PrepareForSleep (false")) {
+                    release.stop();
+                    root.screens(true);
+                    hold.running = Config.idle.lockOnSleep;
+                } else if (line.includes("login1.Session.Lock (") && line.includes(`/session/${root.path}:`)) {
+                    Lock.lock();
+                }
+            }
+        }
+    }
+    // As logind writes a session's id in a path: a leading digit becomes _3 and the digit.
+    readonly property string path: (Quickshell.env("XDG_SESSION_ID") ?? "").replace(/^\d/, d => `_3${d}`)
+
+    Timer {
+        id: release
+
+        // Until every screen is covered, or almost as long as the computer waits.
+        property int waited: 0
+
+        interval: 100
+        repeat: true
+        onRunningChanged: waited = 0
+        onTriggered: if (Lock.secure || ++waited > 40) {
+            stop();
+            hold.running = false;
+        }
+    }
+}
