@@ -21,6 +21,14 @@ PopupWindow {
     // resizing it on every frame would stutter; only the card takes the pointer.
     property real reserve: 0
     property real reveal: shown ? 1 : 0
+    // A second card beside this one. Its room is kept free all the time, on both sides
+    // if need be, so that the first card stays where it is.
+    property real sideWidth: 0
+    property bool sideShown: false
+    property real sideReveal: sideShown ? 1 : 0
+    property alias side: aside.data
+    property alias sideBackdrop: asideBehind.data
+    readonly property int sideRoom: sideWidth > 0 ? Theme.px(sideWidth) + space : 0
     default property alias content: holder.data
     property alias backdrop: behind.data // fills the card, under the content
 
@@ -41,9 +49,16 @@ PopupWindow {
         }
     }
 
+    Behavior on sideReveal {
+        NumberAnimation {
+            duration: Theme.quick
+            easing.type: Easing.OutCubic
+        }
+    }
+
     visible: shown || reveal > 0
     color: "transparent"
-    implicitWidth: card.width + (vertical ? space : 0)
+    implicitWidth: card.width + (vertical ? space + sideRoom : sideRoom * 2)
     implicitHeight: Math.max(card.height, Math.min(Theme.px(reserve), (screen?.height ?? 1080) - Theme.px(80))) + (vertical ? 0 : space)
     mask: Region {
         item: live
@@ -68,9 +83,11 @@ PopupWindow {
     Item {
         id: live
 
-        x: 0
+        readonly property real end: root.position === "right" ? root.width : card.x + card.width + (root.sideShown ? root.sideRoom : 0)
+
+        x: root.position === "left" || root.position === "right" && root.sideShown ? 0 : card.x
         y: root.position === "top" ? 0 : card.y
-        width: root.width
+        width: end - x
         height: card.height + (root.vertical ? 0 : root.space)
     }
 
@@ -82,7 +99,7 @@ PopupWindow {
     Rectangle {
         id: card
 
-        x: root.position === "left" ? root.space : 0
+        x: root.position === "left" ? root.space : root.sideRoom
         y: {
             const spare = root.height - height;
             if (root.vertical)
@@ -118,6 +135,42 @@ PopupWindow {
             y: x
             width: parent.width - x * 2
             height: childrenRect.height
+        }
+    }
+
+    Rectangle {
+        readonly property int away: Theme.px(12) * (1 - root.sideReveal)
+
+        visible: root.sideWidth > 0 && root.sideReveal > 0
+        x: root.position === "right" ? away : card.x + card.width + root.space - away
+        y: card.y
+        width: Theme.px(root.sideWidth)
+        height: card.height
+        opacity: root.reveal * root.sideReveal
+        color: Theme.panel
+        border.width: card.border.width
+        border.color: card.border.color
+        radius: Theme.radius(root.round)
+        topLeftRadius: root.position === "top" ? Theme.radius(root.tight) : radius
+        topRightRadius: topLeftRadius
+        bottomLeftRadius: root.position === "bottom" ? Theme.radius(root.tight) : radius
+        bottomRightRadius: bottomLeftRadius
+
+        ClippingRectangle {
+            id: asideBehind
+
+            anchors.fill: parent
+            color: "transparent"
+            topLeftRadius: parent.topLeftRadius
+            topRightRadius: parent.topRightRadius
+            bottomLeftRadius: parent.bottomLeftRadius
+            bottomRightRadius: parent.bottomRightRadius
+        }
+        Item {
+            id: aside
+
+            anchors.fill: parent
+            anchors.margins: Theme.px(root.padding)
         }
     }
 }

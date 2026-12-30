@@ -231,7 +231,9 @@ Singleton {
             name: "Sound", icon: "speaker", rows: [
                 { kind: "part", part: "sound", label: "Output, input and apps", words: "volume microphone speaker headphones" },
                 head("Keys and scrolling"),
-                pick("One step", own("sound", "step"), [[2, "2%"], [5, "5%"], [10, "10%"]])
+                pick("One step", own("sound", "step"), [[2, "2%"], [5, "5%"], [10, "10%"]]),
+                head("Music"),
+                flip("Lyrics beside the player", own("sound", "lyrics"), { words: "lirik lrclib song words" })
             ]
         },
         {

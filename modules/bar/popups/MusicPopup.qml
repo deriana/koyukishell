@@ -18,7 +18,7 @@ BarPopup {
 
     // The cover again, large and faint. It is pulled towards the card's own lightness, so
     // that the text can be read on any cover.
-    backdrop: Item {
+    component Wash: Item {
         anchors.fill: parent
 
         Image {
@@ -52,10 +52,21 @@ BarPopup {
         }
     }
 
+    backdrop: Wash {}
+
+    sideWidth: 280
+    sideShown: Config.sound.lyrics && player !== null
+    sideBackdrop: Wash {}
+    side: Loader {
+        anchors.fill: parent
+        active: root.visible && root.sideReveal > 0
+        source: "LyricsView.qml"
+    }
+
     // Players only report the position when asked.
     Timer {
         running: root.shown && (root.player?.isPlaying ?? false)
-        interval: 500
+        interval: Config.sound.lyrics ? 150 : 500
         repeat: true
         triggeredOnStart: true
         onTriggered: root.player.positionChanged()
@@ -212,6 +223,22 @@ BarPopup {
                     enabled: root.player?.canGoNext ?? false
                     onClicked: root.player.next()
                 }
+            }
+        }
+
+        IconButton {
+            anchors.right: controls.right
+            anchors.bottom: controls.bottom
+            icon: "lyrics"
+            iconSize: 20
+            iconWeight: 2
+            iconColor: lit ? Theme.accent : Theme.sub
+            lit: Config.sound.lyrics
+            side: 44
+            round: 15
+            onClicked: {
+                Config.sound.lyrics = !Config.sound.lyrics;
+                Config.saveSoon();
             }
         }
 

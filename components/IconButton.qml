@@ -11,13 +11,14 @@ Rectangle {
     property alias iconColor: glyph.color
     property real side: 38
     property real round: 13
+    property bool lit: false // it turns something on, and that is on
 
     signal clicked
 
     implicitWidth: Theme.px(side)
     implicitHeight: Theme.px(side)
     radius: Theme.radius(round)
-    color: mouse.containsMouse && enabled ? Theme.tint(0.16) : Theme.tint(0)
+    color: mouse.containsMouse && enabled ? Theme.tint(0.16) : Theme.tint(lit ? 0.09 : 0)
     opacity: enabled ? 1 : 0.45
 
     Behavior on color {

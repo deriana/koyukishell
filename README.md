@@ -154,6 +154,10 @@ The picture is `terminal/art.txt`; any text will do.
 
 ## Bar popups
 
+The music panel can show the lyrics beside it: the button at its lower right, or Settings, Sound.
+They come from [LRCLIB](https://lrclib.net), which is sent the title, artist and length of the song
+while the lyrics are on screen. This is off until you turn it on.
+
 Click the visualizer for music, the clock for the calendar, and the right pill
 for the system, volume, quick settings, notifications and power. Escape or a click outside
 closes them. From a script or key bind:
