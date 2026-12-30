@@ -102,8 +102,9 @@ PanelWindow {
             open: root.open
             onToggled: name => root.toggle(name)
             vertical: root.vertical
-            x: root.vertical ? 0 : Math.round((lane.width - width) / 2)
-            y: root.vertical ? Math.round((lane.height - height) / 2) : 0
+            // In the middle, but it makes way for a long end.
+            x: root.vertical ? 0 : Math.round(Math.max(start.width + Theme.px(8), Math.min((lane.width - width) / 2, end.x - width - Theme.px(8))))
+            y: root.vertical ? Math.round(Math.max(start.height + Theme.px(8), Math.min((lane.height - height) / 2, end.y - height - Theme.px(8)))) : 0
         }
 
         EndPill {
@@ -134,7 +135,7 @@ PanelWindow {
     // A click anywhere else closes the popup.
     HyprlandFocusGrab {
         active: root.open !== ""
-        windows: [root, calendar, music, volume, quick, notifications, power, battery]
+        windows: [root, calendar, music, volume, quick, notifications, power, battery, system]
         onCleared: root.open = ""
     }
 
@@ -204,6 +205,14 @@ PanelWindow {
         target: end
         shown: root.open === "power"
         onDone: root.open = ""
+    }
+
+    SystemPopup {
+        id: system
+
+        position: root.position
+        target: end
+        shown: root.open === "system"
     }
 
     BatteryPopup {

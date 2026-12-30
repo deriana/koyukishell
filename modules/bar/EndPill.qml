@@ -79,52 +79,108 @@ Pill {
         }
     }
 
-    BarItem {
-        visible: Config.bar.cpu
+    // One number about the computer; a click opens all of them.
+    component Reading: BarItem {
+        id: reading
+
+        required property string icon
+        property string value: ""
+        property real level: -1 // a meter instead of the number, from 0
+        property bool alarm: false
+        property real room: 0 // for numbers that change length all the time
+
         vertical: root.vertical
+        button: true
+        onClicked: root.toggled("system")
 
         Icon {
             Layout.alignment: Qt.AlignCenter
-            name: "cpu"
-            color: Theme.accent
+            name: reading.icon
+            color: reading.alarm ? Theme.alert : Theme.accent
         }
         Meter {
-            visible: Config.bar.cpuAs === "meter"
-            level: SystemUsage.cpu
+            visible: reading.level >= 0
+            level: Math.max(0, reading.level)
         }
         Label {
             Layout.alignment: Qt.AlignCenter
-            visible: Config.bar.cpuAs !== "meter"
-            text: root.percent(SystemUsage.cpu)
+            Layout.minimumWidth: root.vertical ? 0 : Theme.px(reading.room)
+            visible: reading.level < 0
+            text: reading.value
+            color: reading.alarm ? Theme.alert : Theme.text
         }
     }
 
-    BarItem {
+    Reading {
+        visible: Config.bar.cpu
+        icon: "cpu"
+        value: Config.bar.cpuAs === "speed" ? SystemUsage.speed.toFixed(1) + (root.vertical ? "" : " GHz") : root.percent(SystemUsage.cpu)
+        level: Config.bar.cpuAs === "meter" ? SystemUsage.cpu : -1
+    }
+    Reading {
+        visible: Config.bar.temperature && SystemUsage.hasHeat
+        icon: "heat"
+        value: Math.round(SystemUsage.heat) + "°"
+        level: Config.bar.temperatureAs === "meter" ? (SystemUsage.heat - 30) / 70 : -1
+        alarm: SystemUsage.hot
+    }
+    Reading {
         visible: Config.bar.memory
-        vertical: root.vertical
-
-        Icon {
-            Layout.alignment: Qt.AlignCenter
-            name: "memory"
-            color: Theme.accent
-        }
-        Meter {
-            visible: Config.bar.memoryAs === "meter"
-            level: SystemUsage.memory
-        }
-        Label {
-            Layout.alignment: Qt.AlignCenter
-            visible: Config.bar.memoryAs !== "meter"
-            text: Config.bar.memoryAs === "gb" ? (root.vertical ? SystemUsage.usedGb.toFixed(1) : `${SystemUsage.usedGb.toFixed(1)} GB`) : root.percent(SystemUsage.memory)
-        }
+        icon: "memory"
+        value: Config.bar.memoryAs === "gb" ? SystemUsage.usedGb.toFixed(1) + (root.vertical ? "" : " GB") : root.percent(SystemUsage.memory)
+        level: Config.bar.memoryAs === "meter" ? SystemUsage.memory : -1
+        alarm: SystemUsage.memory >= 0.9
+    }
+    Reading {
+        visible: Config.bar.swap && SystemUsage.swapTotalGb > 0
+        icon: "swap"
+        value: root.percent(SystemUsage.swap)
+    }
+    Reading {
+        visible: Config.bar.storage
+        icon: "disk"
+        value: Config.bar.storageAs === "free" ? Math.round(SystemUsage.diskFreeGb) + (root.vertical ? "" : " GB") : root.percent(SystemUsage.disk)
+        alarm: SystemUsage.disk >= 0.95
+    }
+    Reading {
+        visible: Config.bar.fan && SystemUsage.hasFan
+        icon: "fan"
+        value: SystemUsage.fan
+    }
+    Reading {
+        visible: Config.bar.graphics && SystemUsage.hasGraphics
+        icon: "graphics"
+        value: SystemUsage.graphics
+    }
+    Reading {
+        visible: Config.bar.network
+        icon: "traffic"
+        value: root.vertical ? SystemUsage.rate(SystemUsage.down) : `${SystemUsage.rate(SystemUsage.down)} ${SystemUsage.rate(SystemUsage.up)}`
+        room: 84
     }
 
     Rectangle {
-        visible: Config.bar.cpu || Config.bar.memory
+        visible: ["cpu", "temperature", "memory", "swap", "storage", "fan", "graphics", "network"].some(k => Config.bar[k])
         Layout.alignment: Qt.AlignCenter
         implicitWidth: root.vertical ? Theme.px(14) : 1
         implicitHeight: root.vertical ? 1 : Theme.px(14)
         color: Theme.tint(0.3)
+    }
+
+    // Kept awake: here so that it is not forgotten. A click lets go.
+    BarItem {
+        visible: Idle.awake
+        vertical: root.vertical
+        button: true
+        pad: 6
+        onClicked: Idle.awake = false
+
+        Icon {
+            Layout.alignment: Qt.AlignCenter
+            name: "coffee"
+            size: 18
+            color: Theme.accent
+        }
     }
 
     BarItem {

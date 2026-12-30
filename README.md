@@ -67,16 +67,23 @@ seconds unless it is kept. From a script: `qs -c koyuki ipc call settings open B
 ## Bar popups
 
 Click the visualizer for music, the clock for the calendar, and the right pill
-for volume, quick settings, notifications and power. Escape or a click outside
+for the system, volume, quick settings, notifications and power. Escape or a click outside
 closes them. From a script or key bind:
 
     qs -c koyuki ipc call bar toggle quick
 
-Names: `music`, `calendar`, `volume`, `quick`, `battery`, `notifications`, `power`, and the
+Names: `music`, `calendar`, `system`, `volume`, `quick`, `battery`, `notifications`, `power`, and the
 quick settings pages `wifi`, `bluetooth`, `vpn`, `hotspot` and `sound`.
 
 In the test window Lock covers only that window, and Sleep, Restart and Shut down do nothing. Wi-Fi,
 Bluetooth, VPN, hotspot, volume and brightness are real.
+
+The bar starts with processor, temperature and memory. Swap, storage, fan, graphics speed and
+network speed can be added under Settings, Widgets. A click on any of them shows everything, and
+the busiest programs.
+
+Caffeine, in the quick settings, stops the computer from dimming, locking or sleeping by itself.
+A cup in the bar shows that it is on. It ends when the shell restarts.
 
 Night light needs `hyprsunset`.
 

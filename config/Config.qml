@@ -87,9 +87,17 @@ Singleton {
             property string date: "day" // day, short, long
             property bool dateOn: true
             property bool cpu: true
-            property string cpuAs: "percent" // percent, meter
+            property string cpuAs: "percent" // percent, meter, speed
+            property bool temperature: true
+            property string temperatureAs: "degrees" // degrees, meter
             property bool memory: true
             property string memoryAs: "percent" // percent, meter, gb
+            property bool swap: false
+            property bool storage: false
+            property string storageAs: "percent" // percent, free
+            property bool fan: false
+            property bool graphics: false
+            property bool network: false
             property bool volume: true
             property string volumeAs: "both" // both, icon, number
             property bool mic: true
