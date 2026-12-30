@@ -31,12 +31,14 @@ hl.config({
 hl.curve("pop", { type = "bezier", points = { { 0, 0 }, { 0.58, 1 } } })
 hl.animation({ leaf = "windowsIn", enabled = true, speed = 1.8, bezier = "pop", style = "popin 97%" })
 
--- Its own clipboard history, so trying things here cannot touch the real one.
-hl.env("CLIPHIST_DB_PATH", os.getenv("CLIPHIST_DB_PATH") or os.getenv("HOME") .. "/.local/state/green-hour-test/clipboard")
+-- This writes to the everyday clipboard history. When a copied-from app closes,
+-- cliphist drops the newest item, which here could be one from the real desktop,
+-- so that event is left out. Set CLIPHIST_DB_PATH to use a separate history.
+local store = [[sh -c '[ "$CLIPBOARD_STATE" = clear ] || exec cliphist store']]
 
 hl.on("hyprland.start", function()
-    hl.exec_cmd("wl-paste --type text --watch cliphist store")
-    hl.exec_cmd("wl-paste --type image --watch cliphist store")
+    hl.exec_cmd("wl-paste --type text --watch " .. store)
+    hl.exec_cmd("wl-paste --type image --watch " .. store)
     hl.exec_cmd("qs -c green-hour")
 end)
 

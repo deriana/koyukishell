@@ -9,11 +9,9 @@ import Quickshell.Io
 Singleton {
     id: root
 
-    // A test session must bring its own history: clearing it here would
-    // otherwise clear the one in daily use.
+    // A separate history gets separate pins.
     readonly property string db: Quickshell.env("CLIPHIST_DB_PATH") ?? ""
-    readonly property bool ready: !Session.nested || db !== ""
-    readonly property string pinDir: db ? db + "-pins" : Quickshell.statePath("pins")
+    readonly property string pinDir: db && db !== Quickshell.env("HOME") + "/.cache/cliphist/db" ? db + "-pins" : Quickshell.statePath("pins")
     readonly property string thumbDir: `${Quickshell.env("XDG_RUNTIME_DIR")}/green-hour-clips-${Quickshell.env("WAYLAND_DISPLAY")}`
     readonly property var pins: store.pins
     readonly property int loose: history.filter(e => !pinFor(e)).length
@@ -51,8 +49,7 @@ Singleton {
     }
 
     function refresh(): void {
-        if (ready)
-            lister.running = true;
+        lister.running = true;
     }
 
     // Runs a shell script with arguments, then calls done() if it worked.
@@ -95,8 +92,7 @@ Singleton {
     }
 
     function clear(): void {
-        if (ready)
-            run('cliphist wipe && rm -rf "$1"', [thumbDir], null);
+        run('cliphist wipe && rm -rf "$1"', [thumbDir], null);
     }
 
     function save(list: var): void {
