@@ -91,6 +91,9 @@ Singleton {
     readonly property string font: Config.theme.font
     readonly property int quick: 180 // popups and moving parts
     readonly property int hover: 120
+    // As long, and along the same curve, as one workspace slides to the next (hypr/motion.lua).
+    readonly property int glide: 360 * (({ slow: 1.7, fast: 0.55 })[Config.hyprland.pace] ?? 1)
+    readonly property list<real> glideCurve: [0.2, 0, 0, 1, 1, 1]
 
     // Design pixels to screen pixels.
     function px(v: real): int {

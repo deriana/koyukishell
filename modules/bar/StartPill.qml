@@ -17,6 +17,36 @@ Pill {
 
     visible: Config.bar.launcher || Config.bar.workspaces
 
+    component Glide: NumberAnimation {
+        duration: Theme.glide
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: Theme.glideCurve
+    }
+
+    // Lies behind the workspace in use, and slides along with the desktop to the next.
+    under: Rectangle {
+        id: slide
+
+        readonly property int at: Workspaces.shown.indexOf(Workspaces.active)
+        readonly property Item first: marks.count > 0 ? marks.itemAt(0) : null
+        property real along: Math.max(0, at) * (Theme.px(24) + Theme.px(2))
+        readonly property real start: (root.vertical ? first?.y : first?.x) + along
+        readonly property real end: start + Theme.px(48)
+
+        visible: first !== null && at >= 0
+        x: root.vertical ? (parent.width - width) / 2 : start
+        y: root.vertical ? start : (parent.height - height) / 2
+        width: Theme.px(root.vertical ? 26 : 48)
+        height: Theme.px(root.vertical ? 48 : 22)
+        radius: Theme.radius(11)
+        bottomLeftRadius: Theme.radius(3)
+        color: Theme.accent
+
+        Behavior on along {
+            Glide {}
+        }
+    }
+
     BarItem {
         visible: Config.bar.launcher
         vertical: root.vertical
@@ -36,6 +66,8 @@ Pill {
     }
 
     Repeater {
+        id: marks
+
         // Keeps the marks that stay, so a new one can grow in beside them.
         model: ScriptModel {
             values: Config.bar.workspaces ? Workspaces.shown : []
@@ -48,6 +80,8 @@ Pill {
             readonly property bool current: modelData === Workspaces.active
             readonly property bool used: Workspaces.windowsOn(modelData).length > 0
             property bool grown: false
+            readonly property real centre: root.vertical ? y + height / 2 : x + width / 2
+            readonly property bool covered: centre > slide.start && centre < slide.end
             readonly property real along: grown ? Theme.px(current ? 48 : 24) : 0
 
             Component.onCompleted: grown = true
@@ -59,26 +93,20 @@ Pill {
             implicitHeight: root.vertical ? along : Theme.px(22)
             radius: Theme.radius(11)
             bottomLeftRadius: Theme.radius(3)
-            color: current ? Theme.accent : area.containsMouse ? Theme.tint(0.2) : "transparent"
+            color: area.containsMouse && !current ? Theme.tint(0.2) : "transparent"
 
             Behavior on implicitWidth {
-                NumberAnimation {
-                    duration: Theme.quick
-                    easing.type: Easing.OutCubic
-                }
+                Glide {}
             }
             Behavior on implicitHeight {
-                NumberAnimation {
-                    duration: Theme.quick
-                    easing.type: Easing.OutCubic
-                }
+                Glide {}
             }
 
             Label {
                 anchors.centerIn: parent
                 opacity: mark.grown ? 1 : 0
                 text: Config.workspaces.marks === "dots" ? "•" : Config.workspaces.marks === "kanji" ? root.kanji[mark.modelData - 1] ?? mark.modelData : mark.modelData
-                color: mark.current ? Theme.ink : area.containsMouse ? Theme.text : mark.used ? Theme.accent : Theme.dim
+                color: mark.covered ? Theme.ink : area.containsMouse ? Theme.text : mark.used ? Theme.accent : Theme.dim
             }
 
             MouseArea {

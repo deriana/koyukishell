@@ -11,6 +11,7 @@ Rectangle {
     property real inset: 16
     readonly property bool bare: Config.bar.style === "full" // the bar itself is the strip
     default property alias content: grid.data
+    property alias under: below.data // behind the content, and measured from its corner
 
     implicitWidth: vertical ? Theme.px(38) : grid.implicitWidth + Theme.px(inset) * 2
     implicitHeight: vertical ? grid.implicitHeight + Theme.px(10) * 2 : Theme.px(30)
@@ -19,6 +20,11 @@ Rectangle {
     border.width: Theme.dark || bare ? 0 : 1
     border.color: Theme.tint(0.16)
 
+    Item {
+        id: below
+
+        anchors.fill: grid
+    }
     GridLayout {
         id: grid
 
