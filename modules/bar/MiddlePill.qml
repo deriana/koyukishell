@@ -17,6 +17,10 @@ Pill {
             "long": "dddd d MMMM"
         })[Config.bar.date] ?? "ddd d MMM"
 
+    property string open: ""
+
+    signal toggled(string name)
+
     inset: 18
 
     SystemClock {
@@ -25,32 +29,40 @@ Pill {
         precision: Config.bar.clock === "seconds" ? SystemClock.Seconds : SystemClock.Minutes
     }
 
-    Item {
-        id: viz
-
-        // Heights from the design, shown small and still while nothing plays.
-        readonly property list<real> rest: [4, 7, 11, 8, 5, 9, 14, 10, 6, 4, 8, 13, 16, 11, 7, 5, 9, 12, 7, 4]
-        readonly property int count: root.vertical ? 7 : 20
-
+    BarItem {
         visible: Config.bar.visualizer
-        Layout.alignment: Qt.AlignCenter
-        implicitWidth: Theme.px(count * 4 - 1)
-        implicitHeight: Theme.px(16)
+        vertical: root.vertical
+        button: true
+        pad: 5
+        active: root.open === "music"
+        onClicked: root.toggled("music")
 
-        Repeater {
-            model: viz.count
+        Item {
+            id: viz
 
-            Rectangle {
-                required property int index
-                readonly property real level: Visualizer.levels[index] ?? viz.rest[index] / 64
+            // Heights from the design, shown small and still while nothing plays.
+            readonly property list<real> rest: [4, 7, 11, 8, 5, 9, 14, 10, 6, 4, 8, 13, 16, 11, 7, 5, 9, 12, 7, 4]
+            readonly property int count: root.vertical ? 7 : 20
 
-                x: Theme.px(index * 4)
-                y: viz.height - height
-                width: 2.5 * Config.theme.scale
-                height: Math.max(Theme.px(2), viz.height * Math.min(1, level))
-                radius: width / 2
-                color: Theme.accent
-                antialiasing: true
+            Layout.alignment: Qt.AlignCenter
+            implicitWidth: Theme.px(count * 4 - 1)
+            implicitHeight: Theme.px(16)
+
+            Repeater {
+                model: viz.count
+
+                Rectangle {
+                    required property int index
+                    readonly property real level: Visualizer.levels[index] ?? viz.rest[index] / 64
+
+                    x: Theme.px(index * 4)
+                    y: viz.height - height
+                    width: 2.5 * Config.theme.scale
+                    height: Math.max(Theme.px(2), viz.height * Math.min(1, level))
+                    radius: width / 2
+                    color: Theme.accent
+                    antialiasing: true
+                }
             }
         }
     }
@@ -58,6 +70,9 @@ Pill {
     BarItem {
         vertical: root.vertical
         gap: root.vertical ? 5 : 7
+        button: true
+        active: root.open === "calendar"
+        onClicked: root.toggled("calendar")
 
         Icon {
             Layout.alignment: Qt.AlignCenter

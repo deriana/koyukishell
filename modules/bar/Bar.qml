@@ -1,5 +1,7 @@
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
+import Quickshell.Io
 import Quickshell.Wayland
 import qs.config
 import qs.modules.bar.popups
@@ -12,7 +14,14 @@ PanelWindow {
     readonly property int thickness: Theme.px(vertical ? 38 : 30)
     readonly property int margin: Theme.px(11)
 
+    property string open: "" // the popup that is showing
+
+    function toggle(name: string): void {
+        open = open === name ? "" : name;
+    }
+
     WlrLayershell.namespace: "green-hour-bar"
+    WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     color: "transparent"
     implicitWidth: thickness + margin
     implicitHeight: thickness + margin
@@ -53,6 +62,8 @@ PanelWindow {
         MiddlePill {
             id: middle
 
+            open: root.open
+            onToggled: name => root.toggle(name)
             vertical: root.vertical
             x: root.vertical ? 0 : Math.round((lane.width - width) / 2)
             y: root.vertical ? Math.round((lane.height - height) / 2) : 0
@@ -61,6 +72,8 @@ PanelWindow {
         EndPill {
             id: end
 
+            open: root.open
+            onToggled: name => root.toggle(name)
             vertical: root.vertical
             x: root.vertical ? 0 : lane.width - width
             y: root.vertical ? lane.height - height : 0
@@ -70,5 +83,36 @@ PanelWindow {
     WorkspacePopup {
         pill: start
         position: root.position
+    }
+
+    // A click anywhere else closes the popup.
+    HyprlandFocusGrab {
+        active: root.open !== ""
+        windows: [root, calendar]
+        onCleared: root.open = ""
+    }
+
+    Shortcut {
+        sequence: "Escape"
+        enabled: root.open !== ""
+        onActivated: root.open = ""
+    }
+
+    // Lets a key bind or script open a popup: qs ipc call bar toggle calendar
+    IpcHandler {
+        target: "bar"
+        enabled: root.screen === Quickshell.screens[0]
+
+        function toggle(name: string): void {
+            root.toggle(name);
+        }
+    }
+
+    CalendarPopup {
+        id: calendar
+
+        position: root.position
+        target: middle
+        shown: root.open === "calendar"
     }
 }

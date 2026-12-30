@@ -8,6 +8,7 @@ Item {
 
     required property bool vertical
     property bool button: false
+    property bool active: false // its popup is open
     property real gap: 5
     property real pad: button ? 7 : 0
     default property alias content: grid.data
@@ -26,7 +27,7 @@ Item {
         anchors.fill: parent
         radius: Theme.radius(11)
         color: Theme.tint(0.16)
-        opacity: root.button && mouse.containsMouse ? 1 : 0
+        opacity: root.active || root.button && mouse.containsMouse ? 1 : 0
 
         Behavior on opacity {
             NumberAnimation {

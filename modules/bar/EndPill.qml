@@ -9,8 +9,12 @@ import qs.services
 Pill {
     id: root
 
+    property string open: ""
+    property alias volumeItem: volume
     readonly property bool chatOpen: ToplevelManager.toplevels.values.some(t => /discord|vesktop|telegram|slack|whatsapp/i.test(t.appId))
     readonly property UPowerDevice battery: UPower.displayDevice
+
+    signal toggled(string name)
 
     function percent(v: real): string {
         return Math.round(v * 100) + "%";
@@ -55,9 +59,12 @@ Pill {
     }
 
     BarItem {
+        id: volume
+
         vertical: root.vertical
         button: true
-        onClicked: Audio.toggleMute()
+        active: root.open === "volume"
+        onClicked: root.toggled("volume")
         onScrolled: step => Audio.nudge(step * 5)
 
         Icon {
@@ -78,6 +85,9 @@ Pill {
     BarItem {
         vertical: root.vertical
         gap: root.vertical ? 11 : 14
+        button: true
+        active: root.open === "quick"
+        onClicked: root.toggled("quick")
 
         Icon {
             Layout.alignment: Qt.AlignCenter
@@ -137,16 +147,45 @@ Pill {
         }
     }
 
-    Icon {
-        Layout.alignment: Qt.AlignCenter
-        name: "bell"
-        size: 18
-        weight: 2
+    BarItem {
+        vertical: root.vertical
+        button: true
+        pad: 6
+        active: root.open === "notifications"
+        onClicked: root.toggled("notifications")
+
+        Icon {
+            id: bell
+
+            Layout.alignment: Qt.AlignCenter
+            name: "bell"
+            size: 18
+            weight: 2
+            slashed: Config.notifications.quiet
+            color: slashed ? Theme.dim : Theme.text
+
+            Rectangle {
+                visible: Notifications.items.length > 0 && !bell.slashed
+                x: bell.width - width + Theme.px(1)
+                width: Theme.px(8)
+                height: width
+                radius: width / 2
+                color: Theme.alert
+            }
+        }
     }
 
-    Icon {
-        Layout.alignment: Qt.AlignCenter
-        name: "power"
-        color: Theme.alert
+    BarItem {
+        vertical: root.vertical
+        button: true
+        pad: 6
+        active: root.open === "power"
+        onClicked: root.toggled("power")
+
+        Icon {
+            Layout.alignment: Qt.AlignCenter
+            name: "power"
+            color: Theme.alert
+        }
     }
 }
