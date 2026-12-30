@@ -120,12 +120,6 @@ Singleton {
         locate();
     }
 
-    // The forecast for a date, if it is that near.
-    function dayOf(date: date): var {
-        const wanted = Qt.formatDate(date, "yyyy-MM-dd");
-        return ready ? days.find(d => d.date === wanted) ?? null : null;
-    }
-
     function take(place: var, found: bool): void {
         Config.weather.found = found;
         now = null;

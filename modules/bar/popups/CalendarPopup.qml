@@ -12,12 +12,11 @@ BarPopup {
     readonly property date today: clock.date
     readonly property date first: new Date(today.getFullYear(), today.getMonth() + shift, 1)
     readonly property int lead: (first.getDay() + 6) % 7 // weeks start on Monday
-    readonly property int size: new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate()
 
     readonly property var marked: Holidays.inMonth(first.getFullYear(), first.getMonth())
     property var picked: null // a date to tell more about
     readonly property string pickedKey: picked ? picked.toDateString() : ""
-    readonly property var outlook: picked ? Weather.dayOf(picked) : null
+    readonly property date told: picked ?? today // the date the card before tells about
     readonly property var next: !picked && shown && shift === 0 ? Holidays.after(today) : null
 
     // A date from the month before or after brings that month.
@@ -55,6 +54,231 @@ BarPopup {
         ask();
     }
     onFirstChanged: ask()
+
+    // A date, what is on it, and the other marked days of the month.
+    sideWidth: 272
+    beforeShown: picked !== null || Holidays.country !== ""
+    before: Column {
+        width: parent.width
+        spacing: Theme.px(4)
+
+        Row {
+            width: parent.width
+            spacing: Theme.px(12)
+
+            Label {
+                id: number
+
+                text: root.told.getDate()
+                size: 46
+                color: Theme.accent
+            }
+            Column {
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width - number.width - parent.spacing
+
+                Label {
+                    width: parent.width
+                    text: Qt.formatDate(root.told, "dddd")
+                    size: 17
+                    elide: Text.ElideRight
+                }
+                Label {
+                    width: parent.width
+                    text: `${root.away(root.told)}, week ${root.week(root.told)}`
+                    size: 14
+                    color: Theme.sub
+                    elide: Text.ElideRight
+                }
+            }
+        }
+        Item {
+            width: 1
+            height: Theme.px(4)
+        }
+
+        Repeater {
+            model: root.picked && Holidays.byDate ? Holidays.daysOn(root.picked) : []
+
+            Label {
+                required property var modelData
+
+                width: parent.width
+                text: modelData.name
+                textFormat: Text.PlainText
+                color: modelData.kind === "day" ? Theme.text : Theme.alert
+                wrapMode: Text.Wrap
+                maximumLineCount: 3
+                elide: Text.ElideRight
+            }
+        }
+        Label {
+            visible: root.picked !== null && Holidays.byDate !== null && Holidays.daysOn(root.picked).length === 0
+            text: "Nothing special"
+            color: Theme.sub
+        }
+
+        Repeater {
+            model: root.picked ? [] : root.marked.slice(0, 6)
+
+            Row {
+                id: named
+
+                required property var modelData
+
+                width: parent.width
+                spacing: Theme.px(10)
+
+                Label {
+                    id: dates
+
+                    width: Math.max(Theme.px(24), implicitWidth)
+                    text: named.modelData.dates.join(", ")
+                    size: 14
+                    color: named.modelData.kind === "day" ? Theme.sub : Theme.alert
+                }
+                Label {
+                    width: parent.width - dates.width - parent.spacing
+                    text: named.modelData.name
+                    textFormat: Text.PlainText
+                    size: 14
+                    color: named.modelData.kind === "day" ? Theme.sub : Theme.text
+                    elide: Text.ElideRight
+                }
+            }
+        }
+        Label {
+            visible: root.picked === null && root.marked.length === 0
+            text: "No days off this month"
+            size: 14
+            color: Theme.sub
+        }
+        Label {
+            width: parent.width
+            topPadding: Theme.px(4)
+            visible: root.next !== null
+            text: root.next ? `${root.next.name}, ${root.away(root.next.date).toLowerCase()}` : ""
+            textFormat: Text.PlainText
+            size: 14
+            color: Theme.accent
+            wrapMode: Text.Wrap
+            maximumLineCount: 2
+            elide: Text.ElideRight
+        }
+    }
+
+    // The weather, once a place is set.
+    sideShown: Weather.ready
+    side: Item {
+        anchors.fill: parent
+
+        Row {
+            id: current
+
+            width: parent.width
+            spacing: Theme.px(12)
+
+            Icon {
+                id: sky
+
+                anchors.verticalCenter: parent.verticalCenter
+                name: Weather.icon
+                size: 38
+                color: Theme.accent
+            }
+            Label {
+                id: warmth
+
+                anchors.verticalCenter: parent.verticalCenter
+                text: Weather.temperature
+                size: 30
+            }
+            Column {
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width - sky.width - warmth.width - parent.spacing * 2
+
+                Label {
+                    width: parent.width
+                    text: Weather.summary
+                    size: 14
+                    elide: Text.ElideRight
+                }
+                Label {
+                    width: parent.width
+                    text: Config.weather.place
+                    size: 13
+                    color: Theme.sub
+                    elide: Text.ElideRight
+                }
+            }
+        }
+
+        // The next days; the date that was clicked is lit.
+        Column {
+            id: ahead
+
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+
+            Repeater {
+                model: Weather.ready ? Weather.days : []
+
+                Rectangle {
+                    id: later
+
+                    required property var modelData
+                    required property int index
+                    readonly property date when: new Date(modelData.date + "T12:00")
+
+                    width: ahead.width
+                    height: Theme.px(38)
+                    radius: Theme.radius(11)
+                    color: Theme.tint(when.toDateString() === root.pickedKey ? 0.14 : 0)
+
+                    Label {
+                        anchors.verticalCenter: parent.verticalCenter
+                        x: Theme.px(8)
+                        text: later.index === 0 ? "Today" : Qt.formatDate(later.when, "ddd")
+                        size: 14
+                        color: Theme.sub
+                    }
+                    Icon {
+                        anchors.verticalCenter: parent.verticalCenter
+                        x: Theme.px(62)
+                        name: Weather.iconOf(later.modelData.code)
+                        size: 20
+                    }
+                    Label {
+                        anchors.verticalCenter: parent.verticalCenter
+                        x: Theme.px(92)
+                        visible: later.modelData.rain >= 40 // when that is worth knowing
+                        text: `${later.modelData.rain}%`
+                        size: 13
+                        color: Theme.accent
+                    }
+                    Label {
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.right: least.left
+                        anchors.rightMargin: Theme.px(8)
+                        text: Weather.degrees(later.modelData.most)
+                        size: 14
+                    }
+                    Label {
+                        id: least
+
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.right: parent.right
+                        anchors.rightMargin: Theme.px(8)
+                        text: Weather.degrees(later.modelData.least)
+                        size: 14
+                        color: Theme.sub
+                    }
+                }
+            }
+        }
+    }
+
     Connections {
         target: Holidays
         function onCountryChanged(): void {
@@ -152,7 +376,7 @@ BarPopup {
             }
 
             Repeater {
-                model: Math.ceil((root.lead + root.size) / 7) * 7
+                model: 42 // always six weeks, so that nothing jumps between months
 
                 Item {
                     id: day
@@ -201,199 +425,6 @@ BarPopup {
                     }
                 }
             }
-        }
-
-        // The date that was clicked.
-        Column {
-            Layout.fillWidth: true
-            Layout.topMargin: Theme.px(8)
-            visible: root.picked !== null
-            spacing: Theme.px(4)
-
-            Label {
-                width: parent.width
-                text: root.picked ? Qt.formatDate(root.picked, "dddd, d MMMM") : ""
-                elide: Text.ElideRight
-            }
-            Label {
-                width: parent.width
-                text: root.picked ? `${root.away(root.picked)}, week ${root.week(root.picked)}` : ""
-                size: 14
-                color: Theme.sub
-                elide: Text.ElideRight
-            }
-            Repeater {
-                model: root.picked && Holidays.byDate ? Holidays.daysOn(root.picked) : []
-
-                Label {
-                    required property var modelData
-
-                    width: parent.width
-                    text: modelData.name
-                    textFormat: Text.PlainText
-                    size: 14
-                    color: modelData.kind === "day" ? Theme.text : Theme.alert
-                    wrapMode: Text.Wrap
-                }
-            }
-            Row {
-                visible: root.outlook !== null
-                spacing: Theme.px(10)
-
-                Icon {
-                    anchors.verticalCenter: parent.verticalCenter
-                    name: Weather.iconOf(root.outlook?.code ?? 0)
-                    size: 22
-                    color: Theme.accent
-                }
-                Label {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: root.outlook ? `${Weather.nameOf(root.outlook.code)}, ${Weather.degrees(root.outlook.least)} to ${Weather.degrees(root.outlook.most)}, rain ${root.outlook.rain}%` : ""
-                    size: 14
-                }
-            }
-        }
-
-        // What the marked days are.
-        Column {
-            Layout.fillWidth: true
-            Layout.topMargin: Theme.px(8)
-            visible: root.picked === null && (root.marked.length > 0 || root.next !== null)
-            spacing: Theme.px(4)
-
-            Repeater {
-                model: root.marked
-
-                Row {
-                    id: named
-
-                    required property var modelData
-
-                    width: parent.width
-                    spacing: Theme.px(10)
-
-                    Label {
-                        id: dates
-
-                        width: Math.max(Theme.px(30), implicitWidth)
-                        text: named.modelData.dates.join(", ")
-                        size: 14
-                        color: named.modelData.kind === "day" ? Theme.sub : Theme.alert
-                    }
-                    Label {
-                        width: parent.width - dates.width - parent.spacing
-                        text: named.modelData.name
-                        textFormat: Text.PlainText
-                        size: 14
-                        color: named.modelData.kind === "day" ? Theme.sub : Theme.text
-                        elide: Text.ElideRight
-                    }
-                }
-            }
-            Label {
-                readonly property int days: root.next ? Math.round((root.next.date - new Date(root.today.getFullYear(), root.today.getMonth(), root.today.getDate(), 12)) / 86400000) : 0
-
-                width: parent.width
-                visible: root.next !== null
-                text: root.next ? `${root.next.name} ${days === 1 ? "tomorrow" : `in ${days} days`}` : ""
-                textFormat: Text.PlainText
-                size: 14
-                color: Theme.accent
-                elide: Text.ElideRight
-            }
-        }
-
-        // The weather, once a place is set.
-        Rectangle {
-            Layout.fillWidth: true
-            Layout.topMargin: Theme.px(10)
-            Layout.bottomMargin: Theme.px(10)
-            visible: Weather.ready
-            implicitHeight: Math.max(1, Theme.px(1))
-            color: Theme.tint(0.14)
-        }
-        RowLayout {
-            Layout.fillWidth: true
-            visible: Weather.ready
-            spacing: Theme.px(12)
-
-            Icon {
-                name: Weather.icon
-                size: 34
-                color: Theme.accent
-            }
-            Label {
-                text: Weather.temperature
-                size: 26
-            }
-            Column {
-                Layout.fillWidth: true
-
-                Label {
-                    width: parent.width
-                    text: Weather.summary
-                    elide: Text.ElideRight
-                }
-                Label {
-                    width: parent.width
-                    text: Weather.ready ? `Feels ${Weather.degrees(Weather.now.feels)}, ${Config.weather.place}` : ""
-                    size: 14
-                    color: Theme.sub
-                    elide: Text.ElideRight
-                }
-            }
-        }
-        Row {
-            id: ahead
-
-            Layout.fillWidth: true
-            Layout.topMargin: Theme.px(10)
-            visible: Weather.ready
-
-            Repeater {
-                model: Weather.ready ? Weather.days : []
-
-                Column {
-                    required property var modelData
-                    required property int index
-
-                    width: ahead.width / 5
-                    spacing: Theme.px(3)
-
-                    Label {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: index === 0 ? "Today" : Qt.formatDate(new Date(modelData.date + "T12:00"), "ddd")
-                        size: 13
-                        color: Theme.sub
-                    }
-                    Icon {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        name: Weather.iconOf(modelData.code)
-                        size: 22
-                    }
-                    Label {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: Weather.degrees(modelData.most)
-                        size: 14
-                    }
-                    Label {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: Weather.degrees(modelData.least)
-                        size: 13
-                        color: Theme.sub
-                    }
-                }
-            }
-        }
-        // How likely rain is today, when that is worth knowing.
-        Label {
-            Layout.fillWidth: true
-            Layout.topMargin: Theme.px(6)
-            visible: Weather.ready && (Weather.days[0]?.rain ?? 0) >= 40
-            text: `${Weather.days[0]?.rain ?? 0}% chance of rain today`
-            size: 14
-            color: Theme.sub
-            horizontalAlignment: Text.AlignHCenter
         }
     }
 }
