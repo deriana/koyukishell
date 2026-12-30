@@ -20,8 +20,9 @@ Singleton {
         return Hyprland.toplevels.values.filter(w => w.workspace?.id === id);
     }
 
+    // On the screen in use; another one that shows it gets what was here.
     function go(id: int): void {
-        Hyprland.dispatch(Hyprland.usingLua ? `hl.dsp.focus({ workspace = ${id} })` : `workspace ${id}`);
+        Hyprland.dispatch(Hyprland.usingLua ? `hl.dsp.focus({ workspace = ${id}, on_current_monitor = true })` : `focusworkspaceoncurrentmonitor ${id}`);
     }
 
     // Leaves the view where it is.

@@ -25,6 +25,17 @@ bind("CTRL + SHIFT + ALT + V", run([[sleep 0.5; ydotool type -d 1 "$(cliphist li
 bind("SUPER + ALT + F12", run("notify-send -a Koyuki 'A trial notification' 'It works.' -A one='Good' -A two='Fine'"))
 
 ---- Workspaces. They come in tens: with the second ten in view, 1 is number 11.
+---- One that is asked for comes to the screen in use. If another screen shows it, the two swap.
+
+local function show(workspace)
+    return hl.dsp.focus({ workspace = workspace, on_current_monitor = true })
+end
+local function take(workspace)
+    return function()
+        hl.dispatch(hl.dsp.window.move({ workspace = workspace, follow = false }))
+        hl.dispatch(show(workspace))
+    end
+end
 
 local function to(kind, number)
     return function()
@@ -33,11 +44,11 @@ local function to(kind, number)
         local ten, place = math.floor((id - 1) / 10), (id - 1) % 10 + 1
         local wanted = kind:find("ten") and (number - 1) * 10 + place or ten * 10 + number
         if kind:find("take") then
-            hl.dispatch(hl.dsp.window.move({ workspace = wanted }))
+            take(wanted)()
         elseif kind == "send" then
             hl.dispatch(hl.dsp.window.move({ workspace = wanted, follow = false }))
         else
-            hl.dispatch(hl.dsp.focus({ workspace = wanted }))
+            hl.dispatch(show(wanted))
         end
     end
 end
@@ -50,12 +61,12 @@ for i = 1, 10 do
     bind("CTRL + SUPER + ALT" .. key, to("take ten", i))
 end
 
-bind({ "SUPER + mouse_down", "CTRL + SUPER + Right", "SUPER + Page_Down" }, hl.dsp.focus({ workspace = "+1" }), again)
-bind({ "SUPER + mouse_up", "CTRL + SUPER + Left", "SUPER + Page_Up" }, hl.dsp.focus({ workspace = "-1" }), again)
-bind("CTRL + SUPER + mouse_down", hl.dsp.focus({ workspace = "+10" }))
-bind("CTRL + SUPER + mouse_up", hl.dsp.focus({ workspace = "-10" }))
-bind({ "SUPER + ALT + mouse_down", "SUPER + ALT + Page_Down", "CTRL + SUPER + SHIFT + Right" }, hl.dsp.window.move({ workspace = "+1" }), again)
-bind({ "SUPER + ALT + mouse_up", "SUPER + ALT + Page_Up", "CTRL + SUPER + SHIFT + Left" }, hl.dsp.window.move({ workspace = "-1" }), again)
+bind({ "SUPER + mouse_down", "CTRL + SUPER + Right", "SUPER + Page_Down" }, show("+1"), again)
+bind({ "SUPER + mouse_up", "CTRL + SUPER + Left", "SUPER + Page_Up" }, show("-1"), again)
+bind("CTRL + SUPER + mouse_down", show("+10"))
+bind("CTRL + SUPER + mouse_up", show("-10"))
+bind({ "SUPER + ALT + mouse_down", "SUPER + ALT + Page_Down", "CTRL + SUPER + SHIFT + Right" }, take("+1"), again)
+bind({ "SUPER + ALT + mouse_up", "SUPER + ALT + Page_Up", "CTRL + SUPER + SHIFT + Left" }, take("-1"), again)
 hl.gesture({ fingers = 4, direction = "horizontal", action = "workspace" })
 
 ---- Apps with a key of their own, some in a workspace over the others
