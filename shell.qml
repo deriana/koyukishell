@@ -55,6 +55,10 @@ ShellRoot {
         Devices.begin();
         Desktop.begin();
         Login.begin();
+        // The desktop itself takes a change to these files at the next restart, not while
+        // they are being worked on.
+        Quickshell.watchFiles = !AppColours.own;
+        AppColours.begin();
     }
     ScreenshotPanel {}
     EmojiPanel {}

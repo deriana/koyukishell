@@ -65,6 +65,7 @@ Singleton {
             property string custom: "#b3bee2" // the colour behind Custom
             property string wallpaper: "stairs" // a bundled one by name, or a full path
             property string lockWallpaper: "" // the same for the lock screen; empty is the one above
+            property bool apps: true // colours for terminals, GTK, Qt and more
             property bool motion: true // play a video or GIF; otherwise a still of it
             property bool motionOnBattery: true
             property bool motionAtLogin: false // SDDM shows a still unless this is on

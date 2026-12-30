@@ -1,0 +1,268 @@
+{
+  "$schema": "https://zed.dev/schema/themes/v0.2.0.json",
+  "name": "Koyuki",
+  "author": "Koyuki Shell",
+  "themes": [
+    {
+      "name": "Koyuki",
+      "appearance": "@mode@",
+      "style": {
+        "background": "@solid@",
+        "surface.background": "@solid@",
+        "elevated_surface.background": "@solid@",
+        "border": "@edge@80",
+        "border.variant": "@edge@50",
+        "border.focused": "@accent@",
+        "border.selected": "@accent@80",
+        "border.transparent": "#00000000",
+        "border.disabled": "@edge@40",
+        "element.background": "@edge@50",
+        "element.hover": "@edge@80",
+        "element.active": "@accent@40",
+        "element.selected": "@accent@30",
+        "element.disabled": "@edge@30",
+        "drop_target.background": "@accent@30",
+        "ghost_element.background": "#00000000",
+        "ghost_element.hover": "@edge@60",
+        "ghost_element.active": "@accent@40",
+        "ghost_element.selected": "@accent@30",
+        "ghost_element.disabled": "@edge@30",
+        "text": "@text@",
+        "text.muted": "@sub@",
+        "text.placeholder": "@dim@",
+        "text.disabled": "@dim@90",
+        "text.accent": "@accent@",
+        "icon": "@text@",
+        "icon.muted": "@sub@",
+        "icon.disabled": "@dim@90",
+        "icon.placeholder": "@dim@",
+        "icon.accent": "@accent@",
+        "status_bar.background": "@solid@",
+        "title_bar.background": "@solid@",
+        "title_bar.inactive_background": "@solid@",
+        "toolbar.background": "@field@",
+        "tab_bar.background": "@solid@",
+        "tab.inactive_background": "@solid@",
+        "tab.active_background": "@field@",
+        "panel.background": "@solid@",
+        "panel.focused_border": "@accent@",
+        "pane.focused_border": "@accent@",
+        "search.match_background": "@yellow@50",
+        "scrollbar.thumb.background": "@edge@80",
+        "scrollbar.thumb.hover_background": "@edge@",
+        "scrollbar.thumb.border": "#00000000",
+        "scrollbar.track.background": "#00000000",
+        "scrollbar.track.border": "#00000000",
+        "editor.foreground": "@text@",
+        "editor.background": "@field@",
+        "editor.gutter.background": "@field@",
+        "editor.subheader.background": "@solid@",
+        "editor.active_line.background": "@edge@30",
+        "editor.highlighted_line.background": "@edge@40",
+        "editor.line_number": "@dim@90",
+        "editor.active_line_number": "@accent@",
+        "editor.invisible": "@edge@",
+        "editor.wrap_guide": "@edge@40",
+        "editor.active_wrap_guide": "@edge@",
+        "editor.document_highlight.read_background": "@accent@30",
+        "editor.document_highlight.write_background": "@accent@40",
+        "link_text.hover": "@accent@",
+        "created": "@green@",
+        "modified": "@yellow@",
+        "deleted": "@red@",
+        "conflict": "@magenta@",
+        "renamed": "@blue@",
+        "ignored": "@dim@",
+        "hidden": "@dim@",
+        "error": "@red@",
+        "error.background": "@solid@",
+        "error.border": "@red@60",
+        "warning": "@yellow@",
+        "warning.background": "@solid@",
+        "warning.border": "@yellow@60",
+        "info": "@blue@",
+        "info.background": "@solid@",
+        "info.border": "@blue@60",
+        "success": "@green@",
+        "success.background": "@solid@",
+        "success.border": "@green@60",
+        "hint": "@dim@",
+        "hint.background": "@solid@",
+        "hint.border": "@edge@",
+        "predictive": "@dim@",
+        "terminal.background": "@field@",
+        "terminal.foreground": "@text@",
+        "terminal.bright_foreground": "@text@",
+        "terminal.dim_foreground": "@dim@",
+        "terminal.ansi.black": "@black@",
+        "terminal.ansi.bright_black": "@bright_black@",
+        "terminal.ansi.red": "@red@",
+        "terminal.ansi.bright_red": "@bright_red@",
+        "terminal.ansi.green": "@green@",
+        "terminal.ansi.bright_green": "@bright_green@",
+        "terminal.ansi.yellow": "@yellow@",
+        "terminal.ansi.bright_yellow": "@bright_yellow@",
+        "terminal.ansi.blue": "@blue@",
+        "terminal.ansi.bright_blue": "@bright_blue@",
+        "terminal.ansi.magenta": "@magenta@",
+        "terminal.ansi.bright_magenta": "@bright_magenta@",
+        "terminal.ansi.cyan": "@cyan@",
+        "terminal.ansi.bright_cyan": "@bright_cyan@",
+        "terminal.ansi.white": "@white@",
+        "terminal.ansi.bright_white": "@bright_white@",
+        "players": [
+          {
+            "cursor": "@accent@",
+            "background": "@accent@",
+            "selection": "@accent@40"
+          },
+          {
+            "cursor": "@green@",
+            "background": "@green@",
+            "selection": "@green@40"
+          },
+          {
+            "cursor": "@yellow@",
+            "background": "@yellow@",
+            "selection": "@yellow@40"
+          },
+          {
+            "cursor": "@magenta@",
+            "background": "@magenta@",
+            "selection": "@magenta@40"
+          },
+          {
+            "cursor": "@blue@",
+            "background": "@blue@",
+            "selection": "@blue@40"
+          },
+          {
+            "cursor": "@cyan@",
+            "background": "@cyan@",
+            "selection": "@cyan@40"
+          },
+          {
+            "cursor": "@red@",
+            "background": "@red@",
+            "selection": "@red@40"
+          }
+        ],
+        "syntax": {
+          "keyword": {
+            "color": "@magenta@"
+          },
+          "operator.keyword": {
+            "color": "@magenta@"
+          },
+          "preproc": {
+            "color": "@magenta@"
+          },
+          "string": {
+            "color": "@green@"
+          },
+          "string.special": {
+            "color": "@green@"
+          },
+          "text.literal": {
+            "color": "@green@"
+          },
+          "number": {
+            "color": "@yellow@"
+          },
+          "boolean": {
+            "color": "@yellow@"
+          },
+          "constant": {
+            "color": "@yellow@"
+          },
+          "string.escape": {
+            "color": "@yellow@"
+          },
+          "string.regex": {
+            "color": "@yellow@"
+          },
+          "function": {
+            "color": "@blue@"
+          },
+          "link_text": {
+            "color": "@blue@"
+          },
+          "type": {
+            "color": "@cyan@"
+          },
+          "enum": {
+            "color": "@cyan@"
+          },
+          "constructor": {
+            "color": "@cyan@"
+          },
+          "namespace": {
+            "color": "@cyan@"
+          },
+          "property": {
+            "color": "@accent@"
+          },
+          "attribute": {
+            "color": "@accent@"
+          },
+          "tag": {
+            "color": "@accent@"
+          },
+          "label": {
+            "color": "@accent@"
+          },
+          "variable": {
+            "color": "@text@"
+          },
+          "punctuation": {
+            "color": "@text@"
+          },
+          "operator": {
+            "color": "@text@"
+          },
+          "embedded": {
+            "color": "@text@"
+          },
+          "primary": {
+            "color": "@text@"
+          },
+          "emphasis": {
+            "color": "@text@"
+          },
+          "punctuation.bracket": {
+            "color": "@sub@"
+          },
+          "punctuation.delimiter": {
+            "color": "@sub@"
+          },
+          "punctuation.special": {
+            "color": "@sub@"
+          },
+          "variable.special": {
+            "color": "@sub@"
+          },
+          "comment": {
+            "color": "@dim@",
+            "font_style": "italic"
+          },
+          "comment.doc": {
+            "color": "@dim@"
+          },
+          "hint": {
+            "color": "@dim@"
+          },
+          "predictive": {
+            "color": "@dim@"
+          },
+          "title": {
+            "color": "@accent@",
+            "font_weight": 700
+          },
+          "emphasis.strong": {
+            "font_weight": 700
+          }
+        }
+      }
+    }
+  ]
+}

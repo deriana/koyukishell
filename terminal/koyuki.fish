@@ -1,7 +1,18 @@
 # Koyuki Shell in fish: ln -s <this file> ~/.config/fish/conf.d/
 # A terminal opens empty, and koyuki_fetch shows the picture. While another shell runs,
 # its greeting is left as it is.
-status is-interactive; and set -q HYPRLAND_INSTANCE_SIGNATURE; and type -q qs fastfetch; or exit
+status is-interactive; and set -q HYPRLAND_INSTANCE_SIGNATURE; or exit
+
+# As the desktop for good, Koyuki has colours for terminals. Printed this late, they
+# win from any that config.fish prints.
+if set -q KOYUKI_OWN
+    function fish_greeting
+        set -l state $HOME/.local/state
+        set -q XDG_STATE_HOME; and set state $XDG_STATE_HOME
+        cat $state/koyuki/terminal 2>/dev/null
+    end
+end
+type -q qs fastfetch; or exit
 
 set -g koyuki_terminal (path dirname (path resolve (status filename)))
 # Answers only while Koyuki Shell runs on this very screen.
@@ -10,7 +21,7 @@ test (count $look) -eq 3; or exit
 
 set -g koyuki_colours (string replace -r '.*#(..)(..)(..)"' '$1/$2/$3' $look)
 
-function fish_greeting
+set -q KOYUKI_OWN; or function fish_greeting
 end
 
 function koyuki_fetch

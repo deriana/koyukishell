@@ -72,6 +72,8 @@ Singleton {
         return ready ?? (colour ? (dark ? Palette.darkFrom(colour) : Palette.lightFrom(colour)) : (dark ? darkPalettes : lightPalettes).Sky);
     }
 
+    readonly property var terminal: Palette.terminalFrom(palette, dark) // red, bright_red, ...
+
     readonly property string font: Config.theme.font
     readonly property int quick: 180 // popups and moving parts
     readonly property int hover: 120

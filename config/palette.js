@@ -103,3 +103,18 @@ function readHex(raw) {
     const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(raw.trim());
     return m ? "#" + (m[1].length === 3 ? m[1].replace(/./g, "$&$&") : m[1]).toLowerCase() : "";
 }
+
+// The colours a terminal has names for, as strong and as light as the rest.
+function terminalFrom(palette, dark) {
+    const own = lchOf(palette.accent);
+    const strength = Math.min(0.13, Math.max(0.07, own.c));
+    const out = { black: dark ? mix(palette.field, "#000000", 0.75) : palette.text, white: dark ? palette.sub : palette.edge };
+    out.bright_black = palette.dim;
+    out.bright_white = dark ? palette.text : palette.solid;
+    const hues = { red: 20, yellow: 80, green: 145, cyan: 205, blue: 260, magenta: 325 };
+    for (const name in hues) {
+        out[name] = hexOf(dark ? 0.78 : 0.48, strength, hues[name]);
+        out["bright_" + name] = hexOf(dark ? 0.85 : 0.41, strength, hues[name]);
+    }
+    return out;
+}

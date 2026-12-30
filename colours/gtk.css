@@ -1,0 +1,28 @@
+/* Made by Koyuki Shell. What was here before is in gtk.css.before-koyuki. */
+@define-color accent_color @accent@;
+@define-color accent_bg_color @accent@;
+@define-color accent_fg_color @ink@;
+@define-color destructive_color @alert@;
+@define-color window_bg_color @solid@;
+@define-color window_fg_color @text@;
+@define-color view_bg_color @field@;
+@define-color view_fg_color @text@;
+@define-color headerbar_bg_color @solid@;
+@define-color headerbar_fg_color @text@;
+@define-color headerbar_backdrop_color @solid@;
+@define-color sidebar_bg_color @solid@;
+@define-color sidebar_fg_color @text@;
+@define-color sidebar_backdrop_color @solid@;
+@define-color card_bg_color alpha(@text@, 0.06);
+@define-color card_fg_color @text@;
+@define-color popover_bg_color @solid@;
+@define-color popover_fg_color @text@;
+@define-color dialog_bg_color @solid@;
+@define-color dialog_fg_color @text@;
+@define-color theme_bg_color @solid@;
+@define-color theme_fg_color @text@;
+@define-color theme_base_color @field@;
+@define-color theme_text_color @text@;
+@define-color theme_selected_bg_color @accent@;
+@define-color theme_selected_fg_color @ink@;
+@define-color borders alpha(@edge@, 0.6);
