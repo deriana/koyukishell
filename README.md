@@ -157,8 +157,8 @@ keeps up to date. It is a still, unless moving is turned on under Settings, Lock
 
 ## Terminal
 
-While Koyuki runs, fish greets with, and `koyuki_fetch` shows again, a picture and the
-computer in the colours of the shell. That needs `fastfetch`. While another shell runs, fish
+While Koyuki runs, fish greets with a picture in the colours of the shell.
+`koyuki_fetch` shows it with the computer beside, which needs `fastfetch`. While another shell runs, fish
 greets as it did before.
 
     ln -s ~/.config/quickshell/koyuki/terminal/koyuki.fish ~/.config/fish/conf.d/

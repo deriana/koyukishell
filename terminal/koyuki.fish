@@ -1,6 +1,6 @@
 # Koyuki Shell in fish: ln -s <this file> ~/.config/fish/conf.d/
-# A terminal opens with the picture, and koyuki_fetch shows it again. While another shell
-# runs, its greeting is left as it is.
+# A terminal opens with the picture, and koyuki_fetch shows it with the computer beside.
+# While another shell runs, its greeting is left as it is.
 status is-interactive; and set -q HYPRLAND_INSTANCE_SIGNATURE; or exit
 
 # As the desktop for good, Koyuki has colours for terminals. Printed this late, they
@@ -12,7 +12,7 @@ if set -q KOYUKI_OWN
         cat $state/koyuki/terminal 2>/dev/null
     end
 end
-type -q qs fastfetch; or exit
+type -q qs; or exit
 
 set -g koyuki_terminal (path dirname (path resolve (status filename)))
 # Answers only while Koyuki Shell runs on this very screen.
@@ -24,14 +24,21 @@ set -g koyuki_colours (string replace -r '.*#(..)(..)(..)"' '$1/$2/$3' $look)
 functions -q fish_greeting; and set -q KOYUKI_OWN; and functions -c fish_greeting koyuki_tint
 function fish_greeting
     functions -q koyuki_tint; and koyuki_tint
-    koyuki_fetch
+    koyuki_ink
+    printf '\n\e[38;5;16m'
+    string replace -r '^' '  ' <$koyuki_terminal/art.txt
+    printf '\e[0m\n'
 end
 
-function koyuki_fetch
-    # The three colours of the picture, in places of the palette that nothing else uses.
+# The three colours of the picture, in places of the palette that nothing else uses.
+function koyuki_ink
     for i in 1 2 3
         printf '\e]4;%d;rgb:%s\e\\' (math 15 + $i) $koyuki_colours[$i]
     end
+end
+
+function koyuki_fetch
+    koyuki_ink
     set -l beside --logo-position left --logo-padding-right 3
     # Fish itself does not know the width before its first prompt.
     set -l wide (stty size 2>/dev/null | string split -f 2 ' ')
