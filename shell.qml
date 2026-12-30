@@ -60,6 +60,23 @@ ShellRoot {
         description: "See all workspaces"
         onPressed: Panels.toggle("overview")
     }
+    // For swipes, which repeat: these do nothing the second time.
+    GlobalShortcut {
+        name: "overviewOpen"
+        description: "See all workspaces, if not already"
+        onPressed: {
+            if (Panels.open === "")
+                Panels.show("overview");
+        }
+    }
+    GlobalShortcut {
+        name: "overviewClose"
+        description: "Leave the view of all workspaces"
+        onPressed: {
+            if (Panels.open === "overview")
+                Panels.close();
+        }
+    }
     GlobalShortcut {
         name: "screenshot"
         description: "Take a screenshot"

@@ -91,6 +91,8 @@ PanelWindow {
         held = null;
         selected = Workspaces.active;
         pointer.rest = null;
+        pointer.ready = false;
+        settle.restart();
         Hyprland.refreshMonitors();
         Hyprland.refreshToplevels();
         keys.forceActiveFocus();
@@ -149,8 +151,36 @@ PanelWindow {
             return Math.abs(at.x - rest.x) + Math.abs(at.y - rest.y) > 3;
         }
 
+        // Two fingers on a touchpad, or the wheel, move the selection.
+        property real gone: 0
+        property bool ready: false // not until the swipe that opened this is over
+
         anchors.fill: parent
         onClicked: Panels.close()
+        onWheel: event => {
+            settle.restart();
+            if (!ready)
+                return;
+            const x = event.angleDelta.x, y = event.angleDelta.y;
+            const by = Math.abs(x) > Math.abs(y) ? x : y;
+            // A wheel sends whole notches of 120, a touchpad many small parts.
+            const far = Math.abs(by) >= 120 ? 120 : 200;
+            gone = gone * by < 0 ? by : gone + by;
+            if (Math.abs(gone) >= far) {
+                root.step(gone < 0 ? 1 : -1);
+                gone = 0;
+            }
+        }
+    }
+
+    Timer {
+        id: settle
+
+        interval: 250
+        onTriggered: {
+            pointer.gone = 0;
+            pointer.ready = true;
+        }
     }
 
     Item {

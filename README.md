@@ -8,8 +8,11 @@ Try it without touching the running desktop:
 
 Inside the test window the mod key is `ALT`: `ALT+T` terminal, `ALT+Q` close,
 `ALT+1..0` workspaces, `ALT+SPACE` launcher, `ALT+V` clipboard, `ALT+W` wallpaper,
-`ALT+S` screenshot, `ALT+TAB` all workspaces, `ALT+R` restart the shell. Saved changes load by themselves,
+`ALT+S` screenshot, `SUPER+TAB` or `ALT+O` all workspaces, `ALT+R` restart the shell. Saved changes load by themselves,
 but a new file or type sometimes needs that restart.
+
+On a touchpad, hold `ALT` and move two fingers: up and down for all workspaces,
+sideways to switch. Inside that view two fingers alone move the selection.
 
 In the clipboard panel Enter copies files as files, and Shift+Enter as their paths.
 

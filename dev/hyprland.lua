@@ -21,6 +21,7 @@ hl.config({
         shadow = { enabled = false },
         blur = { enabled = false },
     },
+    binds = { scroll_event_delay = 500 }, -- one step for one swipe
     misc = {
         disable_hyprland_logo = true,
         force_default_wallpaper = 0,
@@ -61,9 +62,17 @@ bind("V", hl.dsp.global("quickshell:clipboard"))
 bind("W", hl.dsp.global("quickshell:wallpaper"))
 bind("S", hl.dsp.global("quickshell:screenshot"))
 hl.bind("Print", hl.dsp.global("quickshell:screenshot"))
-bind("TAB", hl.dsp.global("quickshell:overview"))
+-- Not ALT + TAB: the outer session keeps that for itself.
+hl.bind("SUPER + TAB", hl.dsp.global("quickshell:overview"))
+bind("O", hl.dsp.global("quickshell:overview"))
 bind("Q", hl.dsp.window.close())
 bind("F", hl.dsp.window.fullscreen({ action = "toggle" }))
+-- Swipes with three or four fingers never reach a nested session, so here it is
+-- two fingers with ALT held: up and down for all workspaces, sideways to switch.
+bind("mouse_down", hl.dsp.global("quickshell:overviewOpen"))
+bind("mouse_up", hl.dsp.global("quickshell:overviewClose"))
+bind("mouse_right", hl.dsp.focus({ workspace = "+1" }))
+bind("mouse_left", hl.dsp.focus({ workspace = "-1" }))
 for i = 1, 10 do
     bind(i % 10, hl.dsp.focus({ workspace = i }))
 end
