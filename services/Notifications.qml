@@ -56,7 +56,7 @@ Singleton {
     }
 
     function pop(note: var): void {
-        if (listOpen || Config.notifications.quiet && !note.urgent)
+        if (listOpen || isMuted(note.app) || Config.notifications.quiet && !note.urgent)
             return;
         note.popped = true;
         if (!toasts.includes(note))
@@ -67,6 +67,19 @@ Singleton {
             lower(up[0]);
         if (Config.notifications.chime && !note.silent)
             Quickshell.execDetached(["sh", "-c", 'f=/usr/share/sounds/freedesktop/stereo/message.oga; [ -r "$f" ] && exec pw-play --volume 0.5 "$f"']);
+    }
+
+    // Such an app still reaches the list, but nothing pops up or sounds.
+    function isMuted(app: string): bool {
+        return app !== "" && Config.notifications.muted.includes(app);
+    }
+
+    function setMuted(app: string, on: bool): void {
+        Config.notifications.muted = [...Config.notifications.muted.filter(a => a !== app), ...(on ? [app] : [])];
+        Config.save();
+        if (on)
+            for (const note of toasts.filter(n => n.app === app))
+                lower(note);
     }
 
     function press(note: var, action: var): void {
@@ -110,6 +123,7 @@ Singleton {
         id: note
 
         property Notification source: null
+        property string app // empty for the shell itself
         property string title
         property string body
         property string picture // a photo or cover, filling the tile
@@ -128,6 +142,7 @@ Singleton {
             if (!n)
                 return;
             const url = s => s.startsWith("/") ? "file://" + s : s;
+            app = Apps.nameOf(n.desktopEntry || n.appName);
             title = root.plain(n.summary) || Apps.nameOf(n.desktopEntry || n.appName);
             body = root.plain(n.body);
             picture = url(n.image);

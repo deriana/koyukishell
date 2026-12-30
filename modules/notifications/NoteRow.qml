@@ -12,6 +12,8 @@ Item {
     required property var note
     property int lines: 1
     property string age: ""
+    property bool mutable: false // offers to silence the app
+    readonly property bool muted: Notifications.isMuted(note?.app ?? "")
     readonly property bool hovered: over.hovered
 
     implicitHeight: Math.max(Theme.px(62), column.implicitHeight + Theme.px(20))
@@ -103,6 +105,18 @@ Item {
                     maximumLineCount: root.lines
                     elide: Text.ElideRight
                 }
+            }
+            IconButton {
+                Layout.alignment: Qt.AlignVCenter
+                Layout.rightMargin: -Theme.px(8)
+                visible: root.mutable && (root.note?.app ?? "") !== "" && (root.hovered || root.muted)
+                icon: "bell"
+                slashed: root.muted
+                iconSize: 18
+                iconColor: Theme.dim
+                side: 34
+                round: 12
+                onClicked: Notifications.setMuted(root.note.app, !root.muted)
             }
             IconButton {
                 Layout.alignment: Qt.AlignVCenter

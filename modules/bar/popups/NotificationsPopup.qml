@@ -108,7 +108,70 @@ BarPopup {
                     width: parent.width
                     note: cell.modelData
                     lines: 2
+                    mutable: true
                     age: Notifications.ago(cell.modelData?.time ?? 0, clock.date.getTime())
+                }
+            }
+        }
+
+        // The silenced ones; a click lets one pop up again.
+        Label {
+            visible: Config.notifications.muted.length > 0
+            Layout.topMargin: Theme.px(8)
+            Layout.leftMargin: Theme.px(10)
+            text: "No pop-ups from"
+            size: 14
+            color: Theme.sub
+        }
+        Flow {
+            visible: Config.notifications.muted.length > 0
+            Layout.fillWidth: true
+            Layout.margins: Theme.px(8)
+            Layout.topMargin: Theme.px(4)
+            spacing: Theme.px(6)
+
+            Repeater {
+                model: Config.notifications.muted
+
+                Cut {
+                    id: chip
+
+                    required property string modelData
+
+                    width: Math.min(parent.width, chipRow.implicitWidth + Theme.px(22))
+                    height: Theme.px(32)
+                    round: 11
+                    tight: 4
+                    color: Theme.tint(chipArea.containsMouse ? 0.24 : 0.13)
+
+                    Row {
+                        id: chipRow
+
+                        anchors.centerIn: parent
+                        spacing: Theme.px(8)
+
+                        Label {
+                            width: Math.min(implicitWidth, Theme.px(240))
+                            text: chip.modelData
+                            size: 14
+                            elide: Text.ElideRight
+                        }
+                        Icon {
+                            anchors.verticalCenter: parent.verticalCenter
+                            name: "close"
+                            size: 13
+                            weight: 2.4
+                            color: Theme.sub
+                        }
+                    }
+                    MouseArea {
+                        id: chipArea
+
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: Notifications.setMuted(chip.modelData, false)
+                    }
                 }
             }
         }

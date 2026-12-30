@@ -45,6 +45,9 @@ Singleton {
                 property bool dark: true
                 property real scale: 1 // grows text, icons and the bar together
                 property real rounding: 1 // 0 is square
+                property real opacity: 0.9 // of the bar and panels, 0.8 to 1
+                property bool blur: true // what shows through them
+                property int blurBy: 16 // pixels, 4 to 32
                 property string font: "JetBrainsMono Nerd Font"
             }
             property JsonObject bar: JsonObject {
@@ -64,6 +67,7 @@ Singleton {
                 property bool quiet: false // nothing pops up, except what is urgent
                 property bool bodies: true // show what a message says
                 property bool chime: true
+                property list<string> muted: [] // apps that only go to the list, by name
                 property string position: "top-right" // top-right, top, bottom-right
                 property int stay: 5 // seconds
             }
