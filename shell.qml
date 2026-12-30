@@ -52,6 +52,7 @@ ShellRoot {
         Recorder.begin();
         Glass.begin();
         Devices.begin();
+        Desktop.begin();
     }
     ScreenshotPanel {}
     EmojiPanel {}
@@ -224,6 +225,55 @@ ShellRoot {
         name: "notifications"
         description: "Open the notification list"
         onPressed: root.toggleBar("notifications")
+    }
+    GlobalShortcut {
+        name: "notificationsClear"
+        description: "Clear all notifications"
+        onPressed: Notifications.clear()
+    }
+    GlobalShortcut {
+        name: "quick"
+        description: "Open quick settings"
+        onPressed: root.toggleBar("quick")
+    }
+    GlobalShortcut {
+        name: "power"
+        description: "Open the power menu"
+        onPressed: root.toggleBar("power")
+    }
+    GlobalShortcut {
+        name: "mediaToggle"
+        description: "Play or pause"
+        onPressed: {
+            if (Players.active)
+                Players.toggle(Players.active);
+        }
+    }
+    GlobalShortcut {
+        name: "mediaNext"
+        description: "Next song"
+        onPressed: Players.active?.next()
+    }
+    GlobalShortcut {
+        name: "mediaPrevious"
+        description: "Previous song"
+        onPressed: Players.active?.previous()
+    }
+    GlobalShortcut {
+        name: "mediaStop"
+        description: "Stop playing"
+        onPressed: Players.active?.stop()
+    }
+    // Leaves the view of all workspaces, or without it puts the computer to sleep.
+    GlobalShortcut {
+        name: "swipeDown"
+        description: "Leave all workspaces, or sleep"
+        onPressed: {
+            if (Panels.open === "overview")
+                Panels.close();
+            else
+                Session.sleep();
+        }
     }
     GlobalShortcut {
         name: "notificationsTest"
