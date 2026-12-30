@@ -17,7 +17,15 @@ Singleton {
             on = !on;
     }
 
+    // Looked for again whenever the quick settings open, in case it was just installed.
+    function check(): void {
+        if (!installed)
+            finder.running = true;
+    }
+
     Process {
+        id: finder
+
         running: true
         command: ["sh", "-c", "command -v hyprsunset"]
         onExited: code => root.installed = code === 0

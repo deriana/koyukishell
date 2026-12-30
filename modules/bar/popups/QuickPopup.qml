@@ -30,8 +30,10 @@ BarPopup {
 
     reserve: 640
 
-    onShownChanged: if (shown)
-        Brightness.refresh()
+    onShownChanged: if (shown) {
+        Brightness.refresh();
+        NightLight.check();
+    }
     // Not before it has faded out, or the first page would flash by.
     onVisibleChanged: if (!visible)
         page = ""
