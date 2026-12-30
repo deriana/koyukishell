@@ -61,7 +61,8 @@ try them here with real apps, start the window with `dev/nested.sh notifications
 `config.json`, which also reloads when it is edited by hand.
 
 Keyboard, touchpad and window options show what the Hyprland config says. Only what is changed
-here goes over it, and Reset gives it back. A new screen scale goes back by itself after 12
+here goes over it, and Reset gives it back. Screens are the exception: on the real desktop they
+start at a scale of 100%. A new screen scale goes back by itself after 12
 seconds unless it is kept. From a script: `qs -c koyuki ipc call settings open Bar`.
 
 ## Login screen

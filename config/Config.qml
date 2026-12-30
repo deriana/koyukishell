@@ -160,6 +160,7 @@ Singleton {
             property int step: 5 // percent for one press of a brightness key
             property int nightTemperature: 4200 // kelvin, lower is warmer
             property bool nightAuto: false // on from 18:00 to 06:00
+            property real scale: 1 // of every screen without a choice of its own below
             property var screens: ({}) // by name: { mode, scale }
         }
         // Only what was changed here. Everything else stays as the Hyprland config has it.

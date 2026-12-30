@@ -21,6 +21,7 @@ Singleton {
     // Only here so that the shell starts it.
     function begin(): void {
         apply();
+        place();
     }
 
     function option(key: string): var {
@@ -88,6 +89,24 @@ Singleton {
         send.running = true;
     }
 
+    // Koyuki has a scale of its own, whatever the everyday config says. Screens that
+    // have it already are left alone.
+    function place(): void {
+        if (!whole)
+            return;
+        readScreens.placing = true;
+        readScreens.running = true;
+    }
+    function placeNow(): void {
+        if (trial)
+            return;
+        const wrong = screens.filter(s => !Config.display.screens[s.name] && Math.abs(s.scale - Config.display.scale) > 0.01);
+        if (wrong.length === 0)
+            return;
+        Quickshell.execDetached(["hyprctl", "eval", wrong.map(s => monitor(s.name, s.mode, Config.display.scale)).join("\n")]);
+        look.restart();
+    }
+
     // A screen change is undone by itself, in case nothing can be seen any more.
     function tryScreen(name: string, mode: string, scale: real): void {
         const now = screens.find(s => s.name === name);
@@ -148,6 +167,12 @@ Singleton {
     }
 
     Connections {
+        target: Quickshell
+        function onScreensChanged(): void {
+            root.place(); // one was plugged in
+        }
+    }
+    Connections {
         target: Theme
         function onPaletteChanged(): void {
             soon.restart();
@@ -192,6 +217,8 @@ Singleton {
                 return;
             }
             root.apply(anew);
+            if (anew)
+                root.place();
             anew = false;
         }
     }
@@ -224,6 +251,8 @@ Singleton {
     Process {
         id: readScreens
 
+        property bool placing: false
+
         command: ["hyprctl", "monitors", "-j"]
         stdout: StdioCollector {
             onStreamFinished: {
@@ -231,6 +260,10 @@ Singleton {
                     root.screens = JSON.parse(text).map(m => ({ name: m.name, about: [m.make, m.model].filter(t => t).join(" "), mode: `${m.width}x${m.height}@${m.refreshRate.toFixed(2)}`, modes: [...new Set(m.availableModes.map(x => x.replace(/Hz$/, "")))], scale: Math.round(m.scale * 100) / 100, width: m.width, height: m.height, rate: Math.round(m.refreshRate) }));
                 } catch (e) {
                     root.screens = [];
+                }
+                if (readScreens.placing) {
+                    readScreens.placing = false;
+                    root.placeNow();
                 }
             }
         }
