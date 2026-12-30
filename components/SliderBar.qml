@@ -67,7 +67,7 @@ Item {
         onReleased: root.released(root.held)
         onWheel: wheel => {
             wheel.accepted = root.wheels;
-            if (!root.wheels)
+            if (!root.wheels || Touch.lifted(wheel.angleDelta))
                 return;
             const next = Math.max(0, Math.min(1, root.value + root.step * wheel.angleDelta.y / 120));
             root.moved(next);

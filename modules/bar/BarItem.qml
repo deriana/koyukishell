@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.config
+import qs.components
 
 // An icon and value inside a pill. Buttons light up under the pointer.
 Item {
@@ -58,6 +59,8 @@ Item {
         cursorShape: Qt.PointingHandCursor
         onClicked: root.clicked()
         onWheel: wheel => {
+            if (Touch.lifted(wheel.angleDelta))
+                return;
             // Touchpads send many small steps; a mouse notch is 120.
             travel += wheel.angleDelta.y;
             const steps = Math.trunc(travel / 120);

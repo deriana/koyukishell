@@ -158,6 +158,8 @@ PanelWindow {
         anchors.fill: parent
         onClicked: Panels.close()
         onWheel: event => {
+            if (Touch.lifted(event.angleDelta))
+                return;
             settle.restart();
             if (!ready)
                 return;
