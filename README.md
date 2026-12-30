@@ -269,3 +269,8 @@ try them here with real apps, start the window with `dev/nested.sh notifications
 ## Credits
 
 Emoji names are from gemoji (MIT), © GitHub, Inc.
+
+## License
+
+[MIT](LICENSE). The wallpaper "Stairs" is not part of that: it was found on Wallhaven and belongs to
+its artist.
