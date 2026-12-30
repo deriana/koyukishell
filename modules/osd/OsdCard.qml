@@ -27,7 +27,7 @@ PanelWindow {
     visible: wanted || reveal > 0
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.namespace: "green-hour-osd"
+    WlrLayershell.namespace: "koyuki-osd"
     BackgroundEffect.blurRegion: GlassRegion {
         card: card
         on: root.reveal > 0.5

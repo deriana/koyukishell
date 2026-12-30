@@ -10,12 +10,12 @@ import Quickshell.Networking
 Singleton {
     id: root
 
-    readonly property string profile: "Green Hour hotspot"
+    readonly property string profile: "Koyuki hotspot"
     property bool watching: false
     property bool on: false
     property bool busy: false
     property bool made: false
-    property string ssid: "Green Hour"
+    property string ssid: "Koyuki"
     property string password: ""
     property string error: ""
     property string code: "" // a picture to scan, as a data address

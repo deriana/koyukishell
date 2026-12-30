@@ -17,7 +17,7 @@ Variants {
         exclusionMode: ExclusionMode.Ignore
         mask: Region {}
         WlrLayershell.layer: WlrLayer.Overlay
-        WlrLayershell.namespace: "green-hour-dim"
+        WlrLayershell.namespace: "koyuki-dim"
         anchors {
             left: true
             right: true

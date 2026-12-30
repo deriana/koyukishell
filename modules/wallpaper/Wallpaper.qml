@@ -19,7 +19,7 @@ PanelWindow {
             next.source = wanted;
     }
 
-    WlrLayershell.namespace: "green-hour-wallpaper"
+    WlrLayershell.namespace: "koyuki-wallpaper"
     WlrLayershell.layer: WlrLayer.Background
     exclusionMode: ExclusionMode.Ignore
     color: Theme.base

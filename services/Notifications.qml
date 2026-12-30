@@ -11,7 +11,7 @@ import qs.config
 Singleton {
     id: root
 
-    readonly property bool receiving: !Session.nested && !Quickshell.env("GREEN_HOUR_NESTED") || Quickshell.env("GREEN_HOUR_OWN_BUS") === "1"
+    readonly property bool receiving: !Session.nested && !Quickshell.env("KOYUKI_NESTED") || Quickshell.env("KOYUKI_OWN_BUS") === "1"
     property list<var> items: [] // newest first
     property list<var> toasts: [] // those popped up now, oldest first
     property bool listOpen: false // nothing pops up while the list is on screen
@@ -222,7 +222,7 @@ Singleton {
         }
     }
 
-    // A trial: qs -c green-hour ipc call notifications test
+    // A trial: qs -c koyuki ipc call notifications test
     IpcHandler {
         target: "notifications"
 

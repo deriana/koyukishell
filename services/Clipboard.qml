@@ -12,7 +12,7 @@ Singleton {
     // A separate history gets separate pins.
     readonly property string db: Quickshell.env("CLIPHIST_DB_PATH") ?? ""
     readonly property string pinDir: db && db !== Quickshell.env("HOME") + "/.cache/cliphist/db" ? db + "-pins" : Quickshell.statePath("pins")
-    readonly property string thumbDir: `${Quickshell.env("XDG_RUNTIME_DIR")}/green-hour-clips-${Quickshell.env("WAYLAND_DISPLAY")}`
+    readonly property string thumbDir: `${Quickshell.env("XDG_RUNTIME_DIR")}/koyuki-clips-${Quickshell.env("WAYLAND_DISPLAY")}`
     readonly property var pins: store.pins
     readonly property int loose: history.filter(e => !pinFor(e)).length
     // Pinned first, then newest first.

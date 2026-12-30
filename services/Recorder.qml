@@ -11,7 +11,7 @@ import qs.config
 Singleton {
     id: root
 
-    readonly property string mark: `${Quickshell.env("XDG_RUNTIME_DIR")}/green-hour-recording-${Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")}`
+    readonly property string mark: `${Quickshell.env("XDG_RUNTIME_DIR")}/koyuki-recording-${Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")}`
     property bool recording: false
     property bool stopping: false
     property int pid: 0

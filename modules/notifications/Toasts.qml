@@ -21,7 +21,7 @@ PanelWindow {
 
     visible: waiting
     color: "transparent"
-    WlrLayershell.namespace: "green-hour-toasts"
+    WlrLayershell.namespace: "koyuki-toasts"
     BackgroundEffect.blurRegion: Region {
         regions: glasses.instances
     }

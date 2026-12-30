@@ -39,12 +39,12 @@ hl.animation({ leaf = "windowsIn", enabled = true, speed = 1.8, bezier = "pop", 
 local store = [[sh -c '[ "$CLIPBOARD_STATE" = clear ] || exec cliphist store']]
 
 -- Tells the shell to leave notifications to the real desktop.
-hl.env("GREEN_HOUR_NESTED", "1")
+hl.env("KOYUKI_NESTED", "1")
 
 hl.on("hyprland.start", function()
     hl.exec_cmd("wl-paste --type text --watch " .. store)
     hl.exec_cmd("wl-paste --type image --watch " .. store)
-    hl.exec_cmd("qs -c green-hour")
+    hl.exec_cmd("qs -c koyuki")
 end)
 
 -- Leaving this window can hide a key release from it, so it goes on believing
@@ -59,7 +59,7 @@ end
 bind("T", hl.dsp.exec_cmd("foot"))
 -- Start the shell again, for when a live reload did not take.
 -- After a crash Quickshell brings a copy back, so it stops until none is left.
-bind("R", hl.dsp.exec_cmd("while qs kill -c green-hour; do sleep 0.4; done; qs -c green-hour"))
+bind("R", hl.dsp.exec_cmd("while qs kill -c koyuki; do sleep 0.4; done; qs -c koyuki"))
 hl.bind("CTRL + SPACE", hl.dsp.global("quickshell:launcher"))
 bind("SPACE", hl.dsp.global("quickshell:launcher"))
 -- ALT alone opens it too, like SUPER in the outer session. A key pressed with it cancels that.

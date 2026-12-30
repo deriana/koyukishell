@@ -77,7 +77,7 @@ PanelWindow {
     visible: shown || reveal > 0
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.namespace: "green-hour-overview"
+    WlrLayershell.namespace: "koyuki-overview"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: shown ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     anchors {

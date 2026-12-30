@@ -51,7 +51,7 @@ PanelWindow {
     visible: shown
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.namespace: "green-hour-screenshot"
+    WlrLayershell.namespace: "koyuki-screenshot"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: shown ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     anchors {

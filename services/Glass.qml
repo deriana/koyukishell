@@ -22,8 +22,8 @@ Singleton {
         if (Theme.frosted)
             parts.push(`hl.config({ decoration = { blur = { enabled = true, passes = 3, size = ${Math.max(1, Math.round(strength / 4))} } } })`);
         // What hangs off the bar cannot ask for blur itself, so that takes a rule.
-        parts.push(`green_hour_popups = green_hour_popups or hl.layer_rule({ name = "green-hour-popups", match = { namespace = "green-hour-bar" }, blur_popups = true, ignore_alpha = 0.5 })`);
-        parts.push(`green_hour_popups:set_enabled(${Theme.frosted})`);
+        parts.push(`koyuki_popups = koyuki_popups or hl.layer_rule({ name = "koyuki-popups", match = { namespace = "koyuki-bar" }, blur_popups = true, ignore_alpha = 0.5 })`);
+        parts.push(`koyuki_popups:set_enabled(${Theme.frosted})`);
         Quickshell.execDetached(["hyprctl", "eval", parts.join("; ")]);
     }
 

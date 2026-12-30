@@ -18,7 +18,7 @@ PanelWindow {
     screen: Panels.screen
     visible: shown || reveal > 0
     color: "transparent"
-    WlrLayershell.namespace: "green-hour-card"
+    WlrLayershell.namespace: "koyuki-card"
     BackgroundEffect.blurRegion: GlassRegion {
         card: card
         on: root.reveal > 0.5

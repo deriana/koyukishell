@@ -10,7 +10,7 @@ import Quickshell.Hyprland
 Singleton {
     id: root
 
-    readonly property string frozen: `${Quickshell.env("XDG_RUNTIME_DIR")}/green-hour-shot-${Quickshell.env("WAYLAND_DISPLAY")}.ppm`
+    readonly property string frozen: `${Quickshell.env("XDG_RUNTIME_DIR")}/koyuki-shot-${Quickshell.env("WAYLAND_DISPLAY")}.ppm`
     property list<rect> windows: [] // topmost first, on the frozen screen
     property bool video: false // choosing what to record instead
     property bool sound: true // recorded too
@@ -36,7 +36,7 @@ Singleton {
         cutter.shot = { saved: save, width: area.width, height: area.height };
         // Prints the file it made. One that is only copied stays in memory, not on disk.
         cutter.command = ["sh", "-c", `umask 077
-            if [ "$4" = save ]; then dir=$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Pictures")/Screenshots; else dir=$XDG_RUNTIME_DIR/green-hour-shots; rm -rf "$dir"; fi
+            if [ "$4" = save ]; then dir=$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Pictures")/Screenshots; else dir=$XDG_RUNTIME_DIR/koyuki-shots; rm -rf "$dir"; fi
             mkdir -p "$dir" && magick "$1" -crop "$2" +repage "$dir/$3" && rm -f "$1" && wl-copy --type image/png < "$dir/$3" && printf %s "$dir/$3"`, "sh", frozen, `${size}+${area.x}+${area.y}`, name, save ? "save" : "copy"];
         cutter.running = true;
     }

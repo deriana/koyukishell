@@ -12,7 +12,7 @@ import qs.config
 Singleton {
     id: root
 
-    readonly property bool on: !Quickshell.env("GREEN_HOUR_NESTED") && !Session.nested
+    readonly property bool on: !Quickshell.env("KOYUKI_NESTED") && !Session.nested
     property bool dim: false // a dark veil shortly before the first step
     readonly property int lockAfter: Config.idle.lockAfter * 60
     readonly property int sleepAfter: Config.idle.sleepAfter * 60
@@ -58,7 +58,7 @@ Singleton {
         id: hold
 
         running: root.on && Config.idle.lockOnSleep
-        command: ["systemd-inhibit", "--what=sleep", "--mode=delay", "--who=Green Hour", "--why=Lock the screen first", "cat"]
+        command: ["systemd-inhibit", "--what=sleep", "--mode=delay", "--who=Koyuki Shell", "--why=Lock the screen first", "cat"]
         stdinEnabled: true // closes with the shell, and ends it
     }
     Process {

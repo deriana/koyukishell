@@ -231,7 +231,7 @@ ShellRoot {
         onPressed: Notifications.test()
     }
 
-    // qs -c green-hour ipc call screenshot start
+    // qs -c koyuki ipc call screenshot start
     IpcHandler {
         target: "screenshot"
 
@@ -240,7 +240,7 @@ ShellRoot {
         }
     }
 
-    // Opens a panel: qs -c green-hour ipc call panels toggle launcher
+    // Opens a panel: qs -c koyuki ipc call panels toggle launcher
     IpcHandler {
         target: "panels"
 
@@ -249,7 +249,7 @@ ShellRoot {
         }
     }
 
-    // Opens a popup on the focused screen: qs -c green-hour ipc call bar toggle calendar
+    // Opens a popup on the focused screen: qs -c koyuki ipc call bar toggle calendar
     IpcHandler {
         target: "bar"
 

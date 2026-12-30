@@ -25,7 +25,7 @@ PanelWindow {
     visible: shown
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.namespace: "green-hour-switcher"
+    WlrLayershell.namespace: "koyuki-switcher"
     BackgroundEffect.blurRegion: GlassRegion {
         card: board
     }

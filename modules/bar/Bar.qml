@@ -28,7 +28,7 @@ PanelWindow {
             quick.page = page;
     }
 
-    WlrLayershell.namespace: "green-hour-bar"
+    WlrLayershell.namespace: "koyuki-bar"
     BackgroundEffect.blurRegion: Region {
         GlassRegion {
             card: start

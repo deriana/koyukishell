@@ -20,7 +20,7 @@ Singleton {
     property bool finger: false // the reader is waiting for one
     property int fingerMisses: 0
     // Outlives a crash, so that the next start locks again.
-    readonly property string mark: `${Quickshell.env("XDG_RUNTIME_DIR")}/green-hour-locked-${Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")}`
+    readonly property string mark: `${Quickshell.env("XDG_RUNTIME_DIR")}/koyuki-locked-${Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")}`
 
     function lock(): void {
         if (locked)

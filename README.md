@@ -1,10 +1,10 @@
-# Green Hour
+# Koyuki Shell
 
 A Quickshell desktop shell for Hyprland.
 
 Try it without touching the running desktop:
 
-    ~/.config/quickshell/green-hour/dev/nested.sh
+    ~/.config/quickshell/koyuki/dev/nested.sh
 
 Inside the test window the mod key is `ALT`: `ALT+T` terminal, `ALT+Q` close,
 `ALT+1..0` workspaces, `ALT` alone or `ALT+SPACE` launcher, `ALT+V` clipboard, `ALT+W` wallpaper,
@@ -34,7 +34,7 @@ Click the visualizer for music, the clock for the calendar, and the right pill
 for volume, quick settings, notifications and power. Escape or a click outside
 closes them. From a script or key bind:
 
-    qs -c green-hour ipc call bar toggle quick
+    qs -c koyuki ipc call bar toggle quick
 
 Names: `music`, `calendar`, `volume`, `quick`, `battery`, `notifications`, `power`, and the
 quick settings pages `wifi`, `bluetooth`, `vpn`, `hotspot` and `sound`.
@@ -45,3 +45,5 @@ Bluetooth, VPN, hotspot, volume and brightness are real.
 Night light needs `hyprsunset`.
 
 Emoji names are from gemoji (MIT), © GitHub, Inc.
+
+The look follows the "Green Hour" design.
