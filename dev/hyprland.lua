@@ -57,6 +57,6 @@ bind("SPACE", hl.dsp.global("quickshell:launcher"))
 bind("V", hl.dsp.global("quickshell:clipboard"))
 bind("Q", hl.dsp.window.close())
 bind("F", hl.dsp.window.fullscreen({ action = "toggle" }))
-for i = 1, 7 do
-    bind(i, hl.dsp.focus({ workspace = i }))
+for i = 1, 10 do
+    bind(i % 10, hl.dsp.focus({ workspace = i }))
 end

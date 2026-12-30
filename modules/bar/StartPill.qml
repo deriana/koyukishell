@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import qs.config
 import qs.components
 import qs.services
@@ -31,7 +32,10 @@ Pill {
     }
 
     Repeater {
-        model: Workspaces.shown
+        // Keeps the marks that stay, so a new one can grow in beside them.
+        model: ScriptModel {
+            values: Workspaces.shown
+        }
 
         Rectangle {
             id: mark
@@ -39,7 +43,12 @@ Pill {
             required property int modelData
             readonly property bool current: modelData === Workspaces.active
             readonly property bool used: Workspaces.windowsOn(modelData).length > 0
-            readonly property real along: Theme.px(current ? 48 : 24)
+            property bool grown: false
+            readonly property real along: grown ? Theme.px(current ? 48 : 24) : 0
+
+            Component.onCompleted: grown = true
+            Component.onDestruction: if (root.hovered === modelData)
+                root.hovered = 0
 
             Layout.alignment: Qt.AlignCenter
             implicitWidth: root.vertical ? Theme.px(26) : along
@@ -63,6 +72,7 @@ Pill {
 
             Label {
                 anchors.centerIn: parent
+                opacity: mark.grown ? 1 : 0
                 text: Config.workspaces.marks === "dots" ? "•" : Config.workspaces.marks === "kanji" ? root.kanji[mark.modelData - 1] ?? mark.modelData : mark.modelData
                 color: mark.current ? Theme.ink : area.containsMouse ? Theme.text : mark.used ? Theme.accent : Theme.dim
             }

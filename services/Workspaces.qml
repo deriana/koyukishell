@@ -8,6 +8,7 @@ Singleton {
     id: root
 
     readonly property int active: Hyprland.focusedWorkspace?.id ?? 1
+    // The ones in use and the current one; with showEmpty, the first few as well.
     readonly property list<int> shown: {
         const used = Hyprland.workspaces.values.map(w => w.id).filter(id => id > 0);
         const last = Math.max(Config.workspaces.count, active, ...used);
