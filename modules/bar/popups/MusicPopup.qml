@@ -1,0 +1,164 @@
+import QtQuick
+import QtQuick.Layouts
+import Quickshell.Services.Mpris
+import Quickshell.Widgets
+import qs.config
+import qs.components
+import qs.services
+
+BarPopup {
+    id: root
+
+    readonly property MprisPlayer player: Players.active
+    readonly property real length: player?.lengthSupported ? player.length : 0
+
+    // Players only report the position when asked.
+    Timer {
+        running: root.shown && (root.player?.isPlaying ?? false)
+        interval: 500
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: root.player.positionChanged()
+    }
+
+    Label {
+        visible: !root.player
+        text: "Nothing playing"
+        color: Theme.sub
+    }
+
+    ColumnLayout {
+        visible: root.player !== null
+        width: parent.width
+        spacing: 0
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Theme.px(14)
+
+            ClippingRectangle {
+                implicitWidth: Theme.px(84)
+                implicitHeight: Theme.px(84)
+                radius: Theme.radius(20)
+                bottomLeftRadius: Theme.radius(6)
+                color: Theme.tint(0.12)
+
+                Icon {
+                    anchors.centerIn: parent
+                    visible: art.status !== Image.Ready
+                    name: "music"
+                    size: 34
+                    color: Theme.dim
+                }
+                Image {
+                    id: art
+
+                    anchors.fill: parent
+                    source: root.player?.trackArtUrl ?? ""
+                    fillMode: Image.PreserveAspectCrop
+                    sourceSize.width: Theme.px(168)
+                    asynchronous: true
+                }
+            }
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: Theme.px(3)
+
+                Label {
+                    Layout.fillWidth: true
+                    text: root.player?.trackTitle || root.player?.identity || ""
+                    size: 16
+                    wrapMode: Text.Wrap
+                    maximumLineCount: 2
+                    elide: Text.ElideRight
+                }
+                Label {
+                    Layout.fillWidth: true
+                    text: root.player?.trackArtist ?? ""
+                    size: 14
+                    color: Theme.sub
+                    elide: Text.ElideRight
+                }
+            }
+        }
+
+        SliderBar {
+            id: seek
+
+            Layout.fillWidth: true
+            Layout.topMargin: Theme.px(13)
+            enabled: root.length > 0 && (root.player?.canSeek ?? false)
+            value: root.length > 0 ? root.player.position / root.length : 0
+            step: root.length > 0 ? 5 / root.length : 0
+            onReleased: value => root.player.position = value * root.length
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.topMargin: Theme.px(2)
+
+            Label {
+                text: Players.clock(seek.shown * root.length)
+                size: 14
+                color: Theme.sub
+            }
+            Item {
+                Layout.fillWidth: true
+            }
+            Label {
+                text: root.length > 0 ? Players.clock(root.length) : "Live"
+                size: 14
+                color: Theme.sub
+            }
+        }
+
+        RowLayout {
+            Layout.alignment: Qt.AlignHCenter
+            Layout.topMargin: Theme.px(6)
+            spacing: Theme.px(14)
+
+            IconButton {
+                icon: "previous"
+                iconSize: 22
+                iconWeight: 2
+                side: 44
+                round: 15
+                enabled: root.player?.canGoPrevious ?? false
+                onClicked: root.player.previous()
+            }
+            Cut {
+                implicitWidth: Theme.px(64)
+                implicitHeight: Theme.px(46)
+                round: 18
+                tight: 6
+                color: playArea.containsMouse ? Qt.tint(Theme.accent, Theme.tint(0.16)) : Theme.accent
+
+                Icon {
+                    anchors.centerIn: parent
+                    name: root.player?.isPlaying ? "pause" : "play"
+                    size: 24
+                    weight: 3
+                    color: Theme.ink
+                }
+                MouseArea {
+                    id: playArea
+
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.player.togglePlaying()
+                }
+            }
+            IconButton {
+                icon: "next"
+                iconSize: 22
+                iconWeight: 2
+                side: 44
+                round: 15
+                enabled: root.player?.canGoNext ?? false
+                onClicked: root.player.next()
+            }
+        }
+    }
+}
