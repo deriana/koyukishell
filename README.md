@@ -9,10 +9,11 @@ screen and settings, in colours taken from the wallpaper.
 
 | | |
 | --- | --- |
-| ![Launcher](docs/launcher.webp) Launcher | ![Quick settings](docs/quick-settings.webp) Quick settings |
-| ![Wallpaper](docs/wallpaper.webp) Wallpapers, still or moving | ![Settings](docs/settings.webp) Settings |
-| ![Workspaces](docs/workspaces.webp) All workspaces | ![Lock screen](docs/lock.webp) Lock screen |
-| ![Music](docs/music.webp) Music, with lyrics | ![Calendar](docs/calendar.webp) Calendar |
+| ![Home screen](docs/home.webp) Home screen | ![Launcher](docs/launcher.webp) Launcher |
+| ![Quick settings](docs/quick-settings.webp) Quick settings | ![Calendar](docs/calendar.webp) Calendar, with holidays and weather |
+| ![Wallpaper](docs/wallpaper.webp) Wallpapers, still or moving | ![Workspaces](docs/workspaces.webp) All workspaces |
+| ![Settings](docs/settings.webp) Settings, here with two screens | ![Lock screen](docs/lock.webp) Lock screen |
+| ![Music](docs/music.webp) Music, with lyrics | |
 
 ## What is in it
 
