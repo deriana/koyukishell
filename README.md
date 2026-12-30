@@ -160,7 +160,7 @@ Settings, Sound too.
 The lyrics come from [LRCLIB](https://lrclib.net), which is sent the title, artist and length of the song
 while the lyrics are on screen. They are off until you turn them on.
 
-Click the visualizer for music, the clock for the calendar, and the right pill
+Click the visualizer or the song for music, the clock for the calendar, and the right pill
 for the system, volume, quick settings, notifications and power. Escape or a click outside
 closes them. From a script or key bind:
 

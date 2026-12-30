@@ -23,7 +23,41 @@ Pill {
     // Reckoned from the words, since what is hidden has no size of its own.
     property real room: Infinity
     readonly property bool vizFits: Config.bar.visualizer && length(true, true) <= room
-    readonly property bool dateFits: Config.bar.dateOn && (!Config.bar.clockOn || length(false, true) <= room)
+    readonly property bool dateFits: Config.bar.dateOn && !crowded && (!Config.bar.clockOn || length(false, true) <= room)
+
+    // The song takes what is left beside the rest, up to a limit. It stays through the
+    // short silence between two songs.
+    property bool songOn: false
+    readonly property string songText: {
+        const player = Players.active;
+        const title = Lyrics.tidy(player?.trackTitle ?? "");
+        const artist = Lyrics.tidy(player?.trackArtist ?? "");
+        return Config.bar.songAs === "both" && title && artist ? `${title} – ${artist}` : title;
+    }
+    readonly property bool songWanted: Config.bar.song && !vertical && songText !== "" && (Players.active?.isPlaying ?? false)
+    readonly property real songMost: Theme.px(Config.bar.songAs === "both" ? 220 : 150)
+    // The song stands in for the date where both would push this out of the middle.
+    property real balanced: Infinity // the most that still fits there
+    readonly property bool crowded: {
+        const gap = Theme.px(14);
+        return songOn && length(vizFits, true) + gap + Math.min(words.implicitWidth, songMost) > balanced && room - length(vizFits, false) - gap >= Theme.px(60);
+    }
+    readonly property real songRoom: Math.min(songMost, room - length(vizFits, dateFits) - Theme.px(14))
+
+    onSongWantedChanged: {
+        if (songWanted)
+            songOn = true;
+        else
+            songEnd.restart();
+    }
+    Component.onCompleted: songOn = songWanted
+
+    Timer {
+        id: songEnd
+
+        interval: 1200
+        onTriggered: root.songOn = root.songWanted
+    }
 
     function length(viz: bool, date: bool): real {
         const lines = text => text.split("\n").length * face.height;
@@ -47,7 +81,7 @@ Pill {
     signal toggled(string name)
 
     inset: 18
-    visible: Config.bar.visualizer || Config.bar.clockOn || Config.bar.dateOn
+    visible: Config.bar.visualizer || songOn || Config.bar.clockOn || Config.bar.dateOn
 
     SystemClock {
         id: clock
@@ -88,6 +122,50 @@ Pill {
                     radius: width / 2
                     color: Theme.accent
                     antialiasing: true
+                }
+            }
+        }
+    }
+
+    BarItem {
+        visible: song.width > 0
+        vertical: root.vertical
+        button: true
+        pad: 5
+        active: root.open === "music" && !root.vizFits
+        onClicked: root.toggled("music")
+
+        Item {
+            id: song
+
+            // Too little room for words is no room.
+            readonly property real wanted: root.songOn && root.songRoom >= Theme.px(60) ? Math.min(Math.ceil(words.implicitWidth), root.songRoom) : 0
+
+            Layout.alignment: Qt.AlignCenter
+            implicitWidth: wanted
+            implicitHeight: words.implicitHeight
+            clip: true
+
+            Behavior on implicitWidth {
+                NumberAnimation {
+                    duration: 260
+                    easing.type: Easing.OutCubic
+                }
+            }
+
+            Label {
+                id: words
+
+                width: song.wanted > 0 ? song.wanted : song.width
+                text: root.songText
+                elide: Text.ElideRight
+                maximumLineCount: 1
+                opacity: root.songOn ? 1 : 0
+
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: 200
+                    }
                 }
             }
         }

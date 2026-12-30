@@ -176,6 +176,7 @@ Singleton {
                 Object.assign(wid("Workspaces", "workspaces"), { look: own("workspaces", "marks"), options: marks }),
                 head("Middle"),
                 wid("Visualizer", "visualizer", "visualizerAs", [["bars", "Bars"], ["thin", "Thin"], ["dots", "Dots"]]),
+                Object.assign(wid("Song", "song", "songAs", [["title", "Title"], ["both", "With artist"]]), { words: "music lagu judul playing" }),
                 wid("Clock", "clockOn", "clock", [["24h", "24 h"], ["12h", "12 h"], ["seconds", "Seconds"]]),
                 wid("Date", "dateOn", "date", [["day", "Day"], ["short", "Short"], ["long", "Long"]]),
                 head("End"),

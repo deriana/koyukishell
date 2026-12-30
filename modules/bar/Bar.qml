@@ -103,6 +103,7 @@ PanelWindow {
             onToggled: name => root.toggle(name)
             vertical: root.vertical
             room: (root.vertical ? end.y - start.height : end.x - start.width) - Theme.px(16)
+            balanced: lane.width - 2 * Math.max(start.width, end.width) - Theme.px(16)
             // In the middle, but it makes way for a long end.
             x: root.vertical ? 0 : Math.round(Math.max(start.width + Theme.px(8), Math.min((lane.width - width) / 2, end.x - width - Theme.px(8))))
             y: root.vertical ? Math.round(Math.max(start.height + Theme.px(8), Math.min((lane.height - height) / 2, end.y - height - Theme.px(8)))) : 0

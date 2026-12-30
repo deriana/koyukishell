@@ -87,6 +87,8 @@ Singleton {
             property bool workspaces: true
             property bool visualizer: true
             property string visualizerAs: "bars" // bars, thin, dots
+            property bool song: true // while it plays, on a bar at the top or the bottom
+            property string songAs: "title" // title, both
             property bool clockOn: true
             property string clock: "24h" // 24h, 12h, seconds
             property string date: "day" // day, short, long
