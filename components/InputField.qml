@@ -1,0 +1,89 @@
+import QtQuick
+import QtQuick.Layouts
+import qs.config
+
+// A text field. With "secret" it hides what is typed and offers to show it.
+Rectangle {
+    id: root
+
+    property alias text: input.text
+    property string placeholder: ""
+    property string icon: ""
+    property bool secret: false
+    property bool revealed: false
+
+    signal accepted
+
+    function focusField(): void {
+        input.forceActiveFocus();
+    }
+
+    implicitHeight: Theme.px(42)
+    radius: Theme.radius(15)
+    color: Theme.field
+    border.width: Theme.px(2)
+    border.color: input.activeFocus ? Theme.accent : "transparent"
+
+    MouseArea {
+        anchors.fill: parent
+        cursorShape: Qt.IBeamCursor
+        onClicked: root.focusField()
+    }
+
+    RowLayout {
+        anchors.fill: parent
+        anchors.leftMargin: Theme.px(12)
+        anchors.rightMargin: Theme.px(4)
+        spacing: Theme.px(10)
+
+        Icon {
+            visible: root.icon !== ""
+            name: root.icon
+            size: 18
+            weight: 2.2
+            color: Theme.sub
+        }
+        TextInput {
+            id: input
+
+            Layout.fillWidth: true
+            clip: true
+            color: Theme.text
+            selectionColor: Theme.accent
+            selectedTextColor: Theme.ink
+            font.family: Theme.font
+            font.pixelSize: Theme.px(16)
+            font.weight: Font.Bold
+            echoMode: root.secret && !root.revealed ? TextInput.Password : TextInput.Normal
+            inputMethodHints: root.secret ? Qt.ImhSensitiveData | Qt.ImhNoPredictiveText : Qt.ImhNone
+            onAccepted: root.accepted()
+
+            Label {
+                visible: input.text === ""
+                text: root.placeholder
+                size: 16
+                color: Theme.dim
+            }
+        }
+        IconButton {
+            visible: root.secret
+            icon: "eye"
+            slashed: !root.revealed
+            iconSize: 18
+            iconWeight: 2
+            iconColor: Theme.sub
+            side: 34
+            round: 12
+            onClicked: root.revealed = !root.revealed
+        }
+        IconButton {
+            visible: !root.secret && input.text !== ""
+            icon: "close"
+            iconSize: 16
+            iconColor: Theme.sub
+            side: 34
+            round: 12
+            onClicked: input.clear()
+        }
+    }
+}
