@@ -11,8 +11,9 @@ Singleton {
     // The first few, then any others in use. Without showEmpty, only those in use.
     readonly property list<int> shown: {
         const used = Hyprland.workspaces.values.map(w => w.id).filter(id => id > 0);
-        const last = Math.max(Config.workspaces.count, active, ...used);
-        return Array.from({ length: last }, (_, i) => i + 1).filter(id => id === active || Config.workspaces.showEmpty && id <= Config.workspaces.count || windowsOn(id).length > 0);
+        const seen = Hyprland.monitors.values.map(m => m.activeWorkspace?.id ?? 0); // on the other screens
+        const last = Math.max(Config.workspaces.count, active, ...seen, ...used);
+        return Array.from({ length: last }, (_, i) => i + 1).filter(id => id === active || seen.includes(id) || Config.workspaces.showEmpty && id <= Config.workspaces.count || windowsOn(id).length > 0);
     }
 
     function windowsOn(id: int): list<var> {

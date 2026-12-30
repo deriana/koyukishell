@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Hyprland
 import qs.config
 import qs.components
 import qs.services
@@ -11,6 +12,11 @@ Pill {
     property int hovered: 0
     property Item hoveredItem: null
     readonly property var kanji: ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十"]
+
+    // Each screen shows a workspace of its own.
+    readonly property var monitor: QsWindow.window?.screen ? Hyprland.monitorFor(QsWindow.window.screen) : null
+    readonly property int here: monitor?.activeWorkspace?.id ?? Workspaces.active
+    readonly property bool inUse: !monitor || Hyprland.focusedMonitor === null || monitor === Hyprland.focusedMonitor
 
     gap: 2
     inset: 10
@@ -27,7 +33,7 @@ Pill {
     under: Rectangle {
         id: slide
 
-        readonly property int at: Workspaces.shown.indexOf(Workspaces.active)
+        readonly property int at: Workspaces.shown.indexOf(root.here)
         readonly property Item first: marks.count > 0 ? marks.itemAt(0) : null
         property real along: Math.max(0, at) * (Theme.px(24) + Theme.px(2))
         readonly property real start: (root.vertical ? first?.y : first?.x) + along
@@ -40,7 +46,13 @@ Pill {
         height: Theme.px(root.vertical ? 48 : 22)
         radius: Theme.radius(11)
         bottomLeftRadius: Theme.radius(3)
-        color: Theme.accent
+        color: root.inUse ? Theme.accent : Theme.tint(0.2)
+
+        Behavior on color {
+            ColorAnimation {
+                duration: Theme.quick
+            }
+        }
 
         Behavior on along {
             Glide {}
@@ -77,7 +89,7 @@ Pill {
             id: mark
 
             required property int modelData
-            readonly property bool current: modelData === Workspaces.active
+            readonly property bool current: modelData === root.here
             readonly property bool used: Workspaces.windowsOn(modelData).length > 0
             property bool grown: false
             readonly property real centre: root.vertical ? y + height / 2 : x + width / 2
@@ -106,7 +118,7 @@ Pill {
                 anchors.centerIn: parent
                 opacity: mark.grown ? 1 : 0
                 text: Config.workspaces.marks === "dots" ? "•" : Config.workspaces.marks === "kanji" ? root.kanji[mark.modelData - 1] ?? mark.modelData : mark.modelData
-                color: mark.covered ? Theme.ink : area.containsMouse ? Theme.text : mark.used ? Theme.accent : Theme.dim
+                color: mark.covered ? root.inUse ? Theme.ink : Theme.text : area.containsMouse ? Theme.text : mark.used ? Theme.accent : Theme.dim
             }
 
             MouseArea {
