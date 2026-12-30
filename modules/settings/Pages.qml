@@ -327,7 +327,7 @@ Singleton {
                 head("Touchpad"),
                 keys("See all workspaces", "4 fingers up"),
                 keys("Leave them, or sleep", "4 fingers down"),
-                keys("Next workspace", "4 fingers sideways"),
+                keys("Next workspace", "3 or 4 fingers sideways"),
                 keys("Special workspace", "3 fingers up")
             ]
         },

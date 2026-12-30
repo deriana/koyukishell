@@ -56,7 +56,9 @@ bind("CTRL + SUPER + mouse_down", hl.dsp.focus({ workspace = "+10" }))
 bind("CTRL + SUPER + mouse_up", hl.dsp.focus({ workspace = "-10" }))
 bind({ "SUPER + ALT + mouse_down", "SUPER + ALT + Page_Down", "CTRL + SUPER + SHIFT + Right" }, hl.dsp.window.move({ workspace = "+1" }), again)
 bind({ "SUPER + ALT + mouse_up", "SUPER + ALT + Page_Up", "CTRL + SUPER + SHIFT + Left" }, hl.dsp.window.move({ workspace = "-1" }), again)
-hl.gesture({ fingers = 4, direction = "horizontal", action = "workspace" })
+for _, fingers in ipairs({ 3, 4 }) do
+    hl.gesture({ fingers = fingers, direction = "horizontal", action = "workspace" })
+end
 
 ---- Drawers: workspaces over the others
 

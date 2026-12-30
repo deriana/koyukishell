@@ -94,7 +94,7 @@ work on them, does not disturb the desktop.
 | `CTRL+ALT+R`, `SUPER+SHIFT+C` | record, pick a colour |
 | `SUPER+I` | settings |
 | `SUPER+L`, `CTRL+ALT+Delete` | lock, power menu |
-| four fingers sideways | next workspace |
+| three or four fingers sideways | next workspace |
 | four fingers down | leave all workspaces, or sleep |
 
 The rest is in `hypr/keys.lua` and under Settings, Shortcuts. With `koyuki on`, keys for windows,
