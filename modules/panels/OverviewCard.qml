@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import Quickshell.Widgets
 import qs.config
 import qs.components
@@ -19,6 +20,8 @@ Item {
     signal hovered(at: point)
     signal picked
     signal windowPicked(address: string)
+    signal windowDragged(window: var, at: point)
+    signal windowDropped(done: bool)
 
     function heightOf(w: var): int {
         return w.lastIpcObject.fullscreen ? 2 : w.lastIpcObject.floating ? 1 : 0;
@@ -68,13 +71,18 @@ Item {
         }
 
         Repeater {
-            model: root.windows
+            // Keeps the windows that stay, and so their pictures.
+            model: ScriptModel {
+                values: root.windows
+            }
 
             OverviewWindow {
                 live: root.live
                 area: Qt.size(preview.width, preview.height)
                 onHovered: at => root.hovered(at)
                 onPicked: root.windowPicked(modelData.address)
+                onDragged: at => root.windowDragged(modelData, at)
+                onDropped: done => root.windowDropped(done)
             }
         }
     }

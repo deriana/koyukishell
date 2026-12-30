@@ -20,10 +20,18 @@ ClippingRectangle {
     readonly property real across: monitor ? (turned ? monitor.height : monitor.width) / monitor.scale : 1920
     readonly property real down: monitor ? (turned ? monitor.width : monitor.height) / monitor.scale : 1080
 
+    // A window that changes size ends its recording without a word.
+    readonly property string measure: `${info.size}`
+    onMeasureChanged: if (live)
+        again.restart()
+
     signal hovered(at: point)
     signal picked
+    signal dragged(at: point) // on the whole screen
+    signal dropped(done: bool)
 
     visible: info.at !== undefined
+    opacity: mouse.dragging ? 0.35 : 1
     x: ((info.at?.[0] ?? 0) - (monitor?.x ?? 0)) * area.width / across
     y: ((info.at?.[1] ?? 0) - (monitor?.y ?? 0)) * area.height / down
     width: (info.size?.[0] ?? 0) * area.width / across
@@ -34,9 +42,23 @@ ClippingRectangle {
     border.color: mouse.containsMouse ? Theme.accent : Theme.tint(0.25)
 
     ScreencopyView {
+        id: view
+
         anchors.fill: parent
-        captureSource: root.live ? root.modelData.wayland : null
+        captureSource: root.live && !again.running ? root.modelData.wayland : null
         live: true
+    }
+    Timer {
+        id: again
+
+        interval: 300
+    }
+    // One begun while the window was still changing size gives nothing.
+    Timer {
+        interval: 500
+        repeat: true
+        running: root.live && !view.hasContent && !again.running
+        onTriggered: again.restart()
     }
 
     Rectangle {
@@ -67,10 +89,34 @@ ClippingRectangle {
     MouseArea {
         id: mouse
 
+        property point start
+        property bool dragging: false
+
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onPositionChanged: event => root.hovered(mapToGlobal(event.x, event.y))
-        onClicked: root.picked()
+        onPressed: event => {
+            start = Qt.point(event.x, event.y);
+            dragging = false;
+        }
+        onPositionChanged: event => {
+            if (pressed && Math.abs(event.x - start.x) + Math.abs(event.y - start.y) > Theme.px(8))
+                dragging = true;
+            if (dragging)
+                root.dragged(mapToItem(null, event.x, event.y));
+            else
+                root.hovered(mapToGlobal(event.x, event.y));
+        }
+        onReleased: {
+            if (dragging)
+                root.dropped(true);
+            else if (containsMouse)
+                root.picked();
+            dragging = false;
+        }
+        onCanceled: {
+            dragging = false;
+            root.dropped(false);
+        }
     }
 }

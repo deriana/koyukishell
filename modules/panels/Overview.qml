@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
+import Quickshell.Widgets
 import qs.config
 import qs.components
 import qs.services
@@ -13,6 +14,7 @@ PanelWindow {
     readonly property bool shown: Panels.open === "overview"
     property real reveal: shown ? 1 : 0
     property int selected: 1
+    property var held: null // the window being dragged
     property var next: null // what to do once closed
     // One empty workspace is always on offer.
     readonly property list<int> spaces: {
@@ -47,6 +49,25 @@ PanelWindow {
             leave(() => Workspaces.go(id));
     }
 
+    function carry(window: var, at: point): void {
+        held = window;
+        ghost.x = at.x - ghost.width / 2;
+        ghost.y = at.y - ghost.height / 2;
+        const inside = grid.mapFromItem(null, at.x, at.y);
+        const card = grid.childAt(inside.x, inside.y);
+        if (card?.workspace)
+            selected = card.workspace;
+        else
+            selected = window.workspace?.id ?? selected;
+    }
+
+    function drop(done: bool): void {
+        const window = held;
+        held = null;
+        if (done && window && window.workspace?.id !== selected)
+            Workspaces.moveWindow(window.address, selected);
+    }
+
     function step(by: int): void {
         const at = spaces.indexOf(selected) + by;
         selected = spaces[(at + spaces.length) % spaces.length];
@@ -67,6 +88,7 @@ PanelWindow {
     }
 
     onShownChanged: if (shown) {
+        held = null;
         selected = Workspaces.active;
         pointer.rest = null;
         Hyprland.refreshMonitors();
@@ -183,7 +205,43 @@ PanelWindow {
                         root.selected = modelData;
                 }
                 onPicked: root.go(modelData)
+                onWindowDragged: (window, at) => root.carry(window, at)
+                onWindowDropped: done => root.drop(done)
                 onWindowPicked: address => root.leave(() => Workspaces.focusWindow(address))
+            }
+        }
+    }
+
+    // Follows the pointer while a window is dragged.
+    Rectangle {
+        id: ghost
+
+        readonly property string appId: root.held?.wayland?.appId ?? ""
+
+        visible: root.held !== null
+        width: ghostRow.implicitWidth + Theme.px(28)
+        height: Theme.px(48)
+        radius: Theme.radius(16)
+        bottomLeftRadius: Theme.radius(5)
+        color: Theme.solid
+        border.width: Theme.px(2)
+        border.color: Theme.accent
+
+        Row {
+            id: ghostRow
+
+            anchors.centerIn: parent
+            spacing: Theme.px(10)
+
+            IconImage {
+                anchors.verticalCenter: parent.verticalCenter
+                implicitSize: Theme.px(24)
+                source: Apps.iconOf(ghost.appId)
+                visible: source.toString() !== ""
+            }
+            Label {
+                anchors.verticalCenter: parent.verticalCenter
+                text: Apps.nameOf(ghost.appId)
             }
         }
     }

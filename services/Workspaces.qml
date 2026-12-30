@@ -23,6 +23,12 @@ Singleton {
         Hyprland.dispatch(Hyprland.usingLua ? `hl.dsp.focus({ workspace = ${id} })` : `workspace ${id}`);
     }
 
+    // Leaves the view where it is.
+    function moveWindow(address: string, id: int): void {
+        const target = `address:0x${address}`;
+        Hyprland.dispatch(Hyprland.usingLua ? `hl.dsp.window.move({ workspace = ${id}, follow = false, window = "${target}" })` : `movetoworkspacesilent ${id},${target}`);
+    }
+
     function focusWindow(address: string): void {
         const target = `address:0x${address}`;
         Hyprland.dispatch(Hyprland.usingLua ? `hl.dsp.focus({ window = "${target}" })` : `focuswindow ${target}`);
