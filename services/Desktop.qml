@@ -19,6 +19,11 @@ Singleton {
     // mirror, x, y, w, h, turn, mode, modes, scale, width, height, rate }. w and h as windows count.
     property list<var> screens: []
     property var trial: null // a screen change to agree to: { wants, before }
+    // The output that new windows open on, while there is another one too.
+    readonly property string mainOutput: {
+        const on = screens.filter(s => !s.off && !s.mirror);
+        return on.length > 1 && Config.display.main ? on.find(s => idOf(s) === Config.display.main)?.name ?? "" : "";
+    }
     property bool lidShut: false
     property bool wasShut: false // the laptop's own screen may be off because of that
     property string sent: ""
@@ -171,6 +176,8 @@ Singleton {
         parts.push(`hl.config({ general = { col = { active_border = ${edge}, inactive_border = "${hex(Theme.homePalette.edge)}" } }, decoration = { rounding = ${Math.round(22 * Config.theme.rounding)} } })`);
         parts.push(`koyuki_floating = ${Config.hyprland.floating}`);
         parts.push(`dofile(${lua(Quickshell.shellPath("hypr/floating.lua"))})`);
+        parts.push(`koyuki_main = ${lua(mainOutput)}`);
+        parts.push(`dofile(${lua(Quickshell.shellPath("hypr/main.lua"))})`);
         const own = Object.entries(Config.hyprland.options).filter(([key]) => known.includes(key));
         if (own.length > 0) // together: a keyboard layout and its variant only make sense as a pair
             parts.push(`hl.config({ ${own.map(([key, value]) => `[${lua(key)}] = ${lua(value)}`).join(", ")} })`);
@@ -287,6 +294,7 @@ Singleton {
     }
 
     readonly property alias left: countdown.left
+    onMainOutputChanged: soon.restart()
 
     Timer {
         id: countdown
