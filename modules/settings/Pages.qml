@@ -303,6 +303,7 @@ Singleton {
                 keys("Settings", "Super", "I"),
                 keys("Clipboard", "Super", "V"),
                 keys("Emoji", "Super", "."),
+                keys("Wallpaper", "Super", "Shift", "W"),
                 keys("Screenshot", "Print"),
                 keys("Record the screen", "Ctrl", "Alt", "R"),
                 keys("Pick a colour", "Super", "Shift", "C"),
@@ -329,9 +330,9 @@ Singleton {
                 keys("Special workspace", "Super", "S"),
                 head("Touchpad"),
                 keys("See all workspaces", "4 fingers up"),
-                keys("Leave them, or sleep", "4 fingers down"),
-                keys("Next workspace", "3 or 4 fingers sideways"),
-                keys("Special workspace", "3 fingers up")
+                keys("Leave them, or lock", "4 fingers down"),
+                keys("Next workspace", "4 fingers sideways"),
+                keys("Next window that way", "3 fingers any way")
             ]
         },
         {

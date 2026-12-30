@@ -52,6 +52,7 @@ bind("SUPER + Period", shell("emoji"))
 bind({ "Print", "SUPER + SHIFT + S", "SUPER + SHIFT + ALT + S" }, shell("screenshot"))
 bind({ "CTRL + ALT + R", "SUPER + ALT + R", "SUPER + SHIFT + ALT + R" }, shell("record"))
 bind("SUPER + SHIFT + C", shell("colourPicker"))
+bind("SUPER + SHIFT + W", shell("wallpaper"))
 
 bind("XF86AudioRaiseVolume", shell("volumeUp"), held)
 bind("XF86AudioLowerVolume", shell("volumeDown"), held)
@@ -77,7 +78,7 @@ bind("SUPER + I", shell("settings"))
 ---- Touchpad
 
 -- Four fingers up shows all workspaces. Down leaves them again, and otherwise
--- puts the computer to sleep. The rest is as the everyday config has it.
+-- locks the screen. The rest is as the everyday config has it.
 hl.gesture({ fingers = 4, direction = "up", action = function() hl.dispatch(shell("overviewOpen")) end })
 if not koyuki_own then
     hl.gesture({ fingers = 4, direction = "down", action = "unset" }) -- the everyday one

@@ -85,17 +85,19 @@ work on them, does not disturb the desktop.
 | `SUPER+ALT+Space` | float |
 | `SUPER+arrows`, with `SHIFT` | go to a window, move it |
 | `SUPER+1..0` | workspace; with `SHIFT` send a window there, with `ALT` go along |
-| `SUPER+S`, `M`, `D`, `CTRL+SHIFT+Escape` | drawers: anything, music, chat, btop |
+| `SUPER+S`, `D`, `CTRL+SHIFT+Escape` | drawers: anything, chat, btop |
+| `SUPER+M` | music |
 | `SUPER+TAB`, four fingers up | all workspaces |
 | `ALT+TAB` | switch windows |
 | `SUPER+N`, `SUPER+K` | notifications, quick settings |
 | `SUPER+V`, `SUPER+.` | clipboard, emoji |
 | `Print`, `SUPER+SHIFT+S` | screenshot |
 | `CTRL+ALT+R`, `SUPER+SHIFT+C` | record, pick a colour |
-| `SUPER+I` | settings |
+| `SUPER+I`, `SUPER+SHIFT+W` | settings, wallpaper |
 | `SUPER+L`, `CTRL+ALT+Delete` | lock, power menu |
-| three or four fingers sideways | next workspace |
-| four fingers down | leave all workspaces, or sleep |
+| four fingers sideways | next workspace |
+| three fingers any way | the window that way |
+| four fingers down | leave all workspaces, or lock |
 
 The rest is in `hypr/keys.lua` and under Settings, Shortcuts. With `koyuki on`, keys for windows,
 workspaces and apps stay as your own config has them. Closing the lid sleeps, as logind does it,

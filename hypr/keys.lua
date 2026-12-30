@@ -56,9 +56,7 @@ bind("CTRL + SUPER + mouse_down", hl.dsp.focus({ workspace = "+10" }))
 bind("CTRL + SUPER + mouse_up", hl.dsp.focus({ workspace = "-10" }))
 bind({ "SUPER + ALT + mouse_down", "SUPER + ALT + Page_Down", "CTRL + SUPER + SHIFT + Right" }, hl.dsp.window.move({ workspace = "+1" }), again)
 bind({ "SUPER + ALT + mouse_up", "SUPER + ALT + Page_Up", "CTRL + SUPER + SHIFT + Left" }, hl.dsp.window.move({ workspace = "-1" }), again)
-for _, fingers in ipairs({ 3, 4 }) do
-    hl.gesture({ fingers = fingers, direction = "horizontal", action = "workspace" })
-end
+hl.gesture({ fingers = 4, direction = "horizontal", action = "workspace" })
 
 ---- Drawers: workspaces over the others
 
@@ -71,10 +69,21 @@ local function plain()
     hl.dispatch(hl.dsp.workspace.toggle_special(open and open.name:gsub("^special:", "") or "special"))
 end
 bind("SUPER + S", plain)
-hl.gesture({ fingers = 3, direction = "up", action = "special", workspace_name = "special" })
-hl.gesture({ fingers = 3, direction = "down", action = plain })
 
 local function drawer(name, what)
+    if what.over == false then
+        return function()
+            for _, win in ipairs(hl.get_windows() or {}) do
+                for _, class in ipairs(what.windows) do
+                    if win.class == class or win.initial_title == class then
+                        hl.dispatch(hl.dsp.focus({ window = win }))
+                        return
+                    end
+                end
+            end
+            hl.dispatch(run(what.start))
+        end
+    end
     return function()
         local open = hl.get_active_special_workspace()
         hl.dispatch(hl.dsp.workspace.toggle_special(name))
@@ -106,6 +115,7 @@ end
 for _, way in ipairs({ "left", "right", "up", "down" }) do
     bind("SUPER + " .. way, hl.dsp.focus({ direction = way }))
     bind("SUPER + SHIFT + " .. way, hl.dsp.window.move({ direction = way }))
+    hl.gesture({ fingers = 3, direction = way, action = function() hl.dispatch(hl.dsp.focus({ direction = way })) end })
 end
 
 -- By a tenth of its size.

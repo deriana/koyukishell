@@ -277,15 +277,15 @@ ShellRoot {
         description: "Stop playing"
         onPressed: Players.active?.stop()
     }
-    // Leaves the view of all workspaces, or without it puts the computer to sleep.
+    // Leaves the view of all workspaces, or without it locks the screen.
     GlobalShortcut {
         name: "swipeDown"
-        description: "Leave all workspaces, or sleep"
+        description: "Leave all workspaces, or lock"
         onPressed: {
             if (Panels.open === "overview")
                 Panels.close();
             else
-                Session.sleep();
+                Lock.lock();
         }
     }
     GlobalShortcut {
