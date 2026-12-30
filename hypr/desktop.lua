@@ -91,5 +91,10 @@ hl.animation({ leaf = "windowsMove", enabled = true, speed = 3.6, bezier = "koyu
 hl.animation({ leaf = "workspaces", enabled = true, speed = 3.6, bezier = "koyukiMove", style = "slide" })
 hl.animation({ leaf = "fade", enabled = true, speed = 2.4, bezier = "koyukiMove" })
 hl.animation({ leaf = "border", enabled = true, speed = 2.6, bezier = "koyukiMove" })
+-- The shell turns blur on for its panels. Windows go without, unless the everyday
+-- config had it on.
+if not hl.get_config("decoration.blur.enabled") then
+    hl.window_rule({ match = { class = ".*" }, no_blur = true })
+end
 -- The shell's own surfaces already move by themselves.
 hl.layer_rule({ match = { namespace = "koyuki-.*" }, no_anim = true })
