@@ -12,14 +12,17 @@ Singleton {
 
     readonly property string frozen: `${Quickshell.env("XDG_RUNTIME_DIR")}/green-hour-shot-${Quickshell.env("WAYLAND_DISPLAY")}.ppm`
     property list<rect> windows: [] // topmost first, on the frozen screen
+    property bool video: false // choosing what to record instead
+    property bool sound: true // recorded too
     property var last: null // { saved, file, width, height }
 
     signal taken
 
-    function start(): void {
+    function start(film: bool): void {
         const monitor = Hyprland.focusedMonitor;
         if (!monitor || freezer.running || Panels.open === "screenshot")
             return;
+        video = film;
         freezer.origin = Qt.point(monitor.x, monitor.y);
         freezer.workspaces = [monitor.activeWorkspace?.id, monitor.lastIpcObject.specialWorkspace?.id || undefined];
         freezer.command = ["sh", "-c", 'umask 077; timeout 5 grim -t ppm -o "$1" "$2" && hyprctl clients -j', "sh", monitor.name, frozen];

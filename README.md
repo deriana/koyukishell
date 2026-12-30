@@ -19,6 +19,10 @@ In the clipboard panel Enter copies files as files, and Shift+Enter as their pat
 Locking by itself, turning the screen off and sleeping are off in the test window. Their
 times are under `idle` in `config.json`.
 
+The launcher also finds the shell's own tools: type "emoji", "colour", "record" or
+"screenshot". Videos go to Recordings in the videos folder. In the test window a video
+shows whatever is on that part of the real screen, so keep the window in view.
+
 Only one program can receive notifications, and that stays the real desktop. To
 try them here with real apps, start the window with `dev/nested.sh notifications`.
 
@@ -39,3 +43,5 @@ In the test window Lock covers only that window, and Sleep, Restart and Shut dow
 Bluetooth, volume and brightness are real.
 
 Night light needs `hyprsunset`.
+
+Emoji names are from gemoji (MIT), © GitHub, Inc.

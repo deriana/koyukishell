@@ -12,16 +12,20 @@ SearchPanel {
     name: "launcher"
     placeholder: "Search apps"
     emptyText: "No matching apps"
-    results: Apps.search(query)
+    results: [...Tools.search(query), ...Apps.search(query)]
     onPicked: app => {
         Panels.close();
-        Apps.launch(app);
+        if (app.run)
+            app.run();
+        else
+            Apps.launch(app);
     }
 
     delegate: PanelRow {
         id: row
 
-        required property DesktopEntry modelData
+        required property var modelData // an app, or one of our tools
+        readonly property bool tool: "run" in modelData
 
         onClicked: root.picked(modelData)
 
@@ -43,14 +47,14 @@ SearchPanel {
 
                     anchors.centerIn: parent
                     implicitSize: Theme.px(26)
-                    source: row.modelData.icon ? Quickshell.iconPath(row.modelData.icon, true) : ""
+                    source: row.modelData.icon && !row.tool ? Quickshell.iconPath(row.modelData.icon, true) : ""
                     visible: source.toString() !== ""
                     asynchronous: true
                 }
                 Icon {
                     anchors.centerIn: parent
                     visible: !appIcon.visible
-                    name: "window"
+                    name: row.tool ? row.modelData.icon : "window"
                     size: 22
                 }
             }
@@ -63,7 +67,7 @@ SearchPanel {
             }
             Label {
                 Layout.maximumWidth: Theme.px(170)
-                text: Apps.kind(row.modelData)
+                text: row.tool ? "Tool" : Apps.kind(row.modelData)
                 size: 14
                 color: row.subInk
                 elide: Text.ElideRight

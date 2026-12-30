@@ -20,6 +20,40 @@ Pill {
         return Math.round(v * 100) + "%";
     }
 
+    // While the screen is being recorded; a click stops it.
+    BarItem {
+        visible: Recorder.recording
+        vertical: root.vertical
+        button: true
+        onClicked: Recorder.stop()
+
+        Rectangle {
+            Layout.alignment: Qt.AlignCenter
+            implicitWidth: Theme.px(10)
+            implicitHeight: implicitWidth
+            radius: width / 2
+            color: Theme.alert
+
+            SequentialAnimation on opacity {
+                running: Recorder.recording
+                loops: Animation.Infinite
+                NumberAnimation {
+                    to: 0.35
+                    duration: 700
+                }
+                NumberAnimation {
+                    to: 1
+                    duration: 700
+                }
+            }
+        }
+        Label {
+            Layout.alignment: Qt.AlignCenter
+            text: Recorder.clock
+            color: Theme.alert
+        }
+    }
+
     BarItem {
         visible: Config.bar.cpu
         vertical: root.vertical
@@ -133,7 +167,7 @@ Pill {
             Layout.alignment: Qt.AlignCenter
             name: "battery"
             size: 20
-            color: level <= 0.15 && UPower.onBattery ? Theme.alert : Theme.text
+            color: Battery.low ? Theme.alert : Theme.text
 
             Rectangle {
                 x: cell.width * 5 / 24

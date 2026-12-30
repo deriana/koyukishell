@@ -40,6 +40,13 @@ PanelWindow {
         Panels.close();
     }
 
+    function record(): void {
+        if (area.width < 32 || area.height < 32)
+            return;
+        Recorder.start(Qt.rect(area.x + screen.x, area.y + screen.y, area.width, area.height), Screenshot.sound);
+        Panels.close();
+    }
+
     screen: Panels.screen
     visible: shown
     color: "transparent"
@@ -58,7 +65,7 @@ PanelWindow {
         if (shown) {
             kept = false;
             picture.source = "file://" + Screenshot.frozen;
-            setMode("area");
+            setMode(Screenshot.video ? "screen" : "area");
             keys.forceActiveFocus();
         } else {
             picture.source = "";
@@ -103,8 +110,8 @@ PanelWindow {
             if (event.key === Qt.Key_Escape)
                 Panels.close();
             else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
-                root.finish(true);
-            else if (event.key === Qt.Key_C && event.modifiers & Qt.ControlModifier)
+                Screenshot.video ? root.record() : root.finish(true);
+            else if (!Screenshot.video && event.key === Qt.Key_C && event.modifiers & Qt.ControlModifier)
                 root.finish(false);
             else if (event.key in steps && root.mode === "area")
                 root.area = Qt.rect(Math.max(0, Math.min(root.width - root.area.width, root.area.x + steps[event.key][0])), Math.max(0, Math.min(root.height - root.area.height, root.area.y + steps[event.key][1])), root.area.width, root.area.height);
@@ -249,14 +256,39 @@ PanelWindow {
             }
             TextButton {
                 anchors.verticalCenter: parent.verticalCenter
+                visible: !Screenshot.video
                 text: "Copy"
                 onClicked: root.finish(false)
             }
             TextButton {
                 anchors.verticalCenter: parent.verticalCenter
+                visible: !Screenshot.video
                 text: "Save"
                 primary: true
                 onClicked: root.finish(true)
+            }
+            IconButton {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: Screenshot.video
+                icon: "speaker"
+                iconSize: 21
+                iconColor: Screenshot.sound ? Theme.text : Theme.dim
+                slashed: !Screenshot.sound
+                onClicked: Screenshot.sound = !Screenshot.sound
+            }
+            TextButton {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: Screenshot.video
+                text: "Record"
+                primary: true
+                onClicked: root.record()
+            }
+            IconButton {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: !Recorder.recording
+                icon: Screenshot.video ? "picture" : "record"
+                iconSize: 21
+                onClicked: Screenshot.video = !Screenshot.video
             }
             IconButton {
                 anchors.verticalCenter: parent.verticalCenter

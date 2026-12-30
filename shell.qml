@@ -46,8 +46,13 @@ ShellRoot {
     LockScreen {}
     DimVeil {}
     OsdCard {}
-    Component.onCompleted: Idle.begin()
+    Component.onCompleted: {
+        Idle.begin();
+        Battery.begin();
+        Recorder.begin();
+    }
     ScreenshotPanel {}
+    EmojiPanel {}
     ScreenshotCard {}
 
     // On the screen in use.
@@ -142,7 +147,7 @@ ShellRoot {
     GlobalShortcut {
         name: "screenshot"
         description: "Take a screenshot"
-        onPressed: Screenshot.start()
+        onPressed: Screenshot.start(false)
     }
 
     GlobalShortcut {
@@ -194,6 +199,21 @@ ShellRoot {
         }
     }
     GlobalShortcut {
+        name: "emoji"
+        description: "Pick an emoji"
+        onPressed: Panels.toggle("emoji")
+    }
+    GlobalShortcut {
+        name: "colourPicker"
+        description: "Copy a colour from the screen"
+        onPressed: ColourPicker.start()
+    }
+    GlobalShortcut {
+        name: "record"
+        description: "Record the screen, or stop"
+        onPressed: Recorder.recording ? Recorder.stop() : Screenshot.start(true)
+    }
+    GlobalShortcut {
         name: "lock"
         description: "Lock the screen"
         onPressed: Lock.lock()
@@ -214,7 +234,7 @@ ShellRoot {
         target: "screenshot"
 
         function start(): void {
-            Screenshot.start();
+            Screenshot.start(false);
         }
     }
 
