@@ -9,6 +9,7 @@ ColumnLayout {
     id: root
 
     property bool shown: false
+    property bool headed: true // with a title and a way back
 
     signal back
 
@@ -37,6 +38,7 @@ ColumnLayout {
 
         SliderBar {
             Layout.fillWidth: true
+            wheels: root.headed
             value: level.audio?.muted ? 0 : level.audio?.volume ?? 0
             onMoved: value => {
                 level.audio.muted = false;
@@ -51,6 +53,7 @@ ColumnLayout {
     }
 
     PageHeader {
+        visible: root.headed
         Layout.fillWidth: true
         title: "Sound"
         switchable: false

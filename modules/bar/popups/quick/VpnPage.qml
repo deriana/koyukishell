@@ -8,6 +8,7 @@ ColumnLayout {
     id: root
 
     property bool shown: false
+    property bool headed: true // with a title and a way back
     property string opened: ""
 
     signal back
@@ -17,6 +18,7 @@ ColumnLayout {
     spacing: Theme.px(8)
 
     PageHeader {
+        visible: root.headed
         Layout.fillWidth: true
         title: "VPN"
         switchable: false
@@ -32,6 +34,7 @@ ColumnLayout {
 
     PageList {
         Layout.fillWidth: true
+        limit: root.headed ? 330 : 5000
         objectProp: "id"
         values: Vpn.all
 

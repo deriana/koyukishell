@@ -7,6 +7,7 @@ Item {
 
     property real value: 0 // 0 to 1
     property real step: 0.05
+    property bool wheels: true // off where the wheel scrolls a page
     readonly property bool dragging: mouse.pressed
     // Follows the pointer while dragging, so a slow device does not make it jump.
     property real held: 0
@@ -65,6 +66,9 @@ Item {
         }
         onReleased: root.released(root.held)
         onWheel: wheel => {
+            wheel.accepted = root.wheels;
+            if (!root.wheels)
+                return;
             const next = Math.max(0, Math.min(1, root.value + root.step * wheel.angleDelta.y / 120));
             root.moved(next);
             root.released(next);

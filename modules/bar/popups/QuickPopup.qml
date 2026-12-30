@@ -349,11 +349,25 @@ BarPopup {
                     }
                 }
 
-                BrightnessRow {
-                    visible: Brightness.available
+                RowLayout {
                     Layout.fillWidth: true
                     Layout.preferredHeight: Theme.px(40)
-                    Layout.rightMargin: Theme.px(34)
+                    spacing: 0
+
+                    BrightnessRow {
+                        opacity: Brightness.available ? 1 : 0
+                        enabled: Brightness.available
+                        Layout.fillWidth: true
+                    }
+                    IconButton {
+                        icon: "sliders"
+                        iconSize: 18
+                        side: 34
+                        onClicked: {
+                            root.done();
+                            Settings.show();
+                        }
+                    }
                 }
             }
         }

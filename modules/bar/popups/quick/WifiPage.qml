@@ -9,6 +9,7 @@ ColumnLayout {
     id: root
 
     property bool shown: false
+    property bool headed: true // with a title and a way back
     property string opened: "" // name of the unfolded network
     readonly property var networks: {
         const wanted = search.text.trim().toLowerCase();
@@ -37,6 +38,7 @@ ColumnLayout {
     }
 
     PageHeader {
+        visible: root.headed
         Layout.fillWidth: true
         title: "Wi-Fi"
         busy: Connectivity.wifiOn && Connectivity.wifi !== null
@@ -63,6 +65,7 @@ ColumnLayout {
 
     PageList {
         Layout.fillWidth: true
+        limit: root.headed ? 330 : 5000
         values: Connectivity.wifiOn ? root.networks : []
 
         delegate: PageRow {

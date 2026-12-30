@@ -10,6 +10,7 @@ import qs.modules.lock
 import qs.modules.notifications
 import qs.modules.osd
 import qs.modules.panels
+import qs.modules.settings
 import qs.modules.wallpaper
 
 ShellRoot {
@@ -57,6 +58,12 @@ ShellRoot {
     ScreenshotPanel {}
     EmojiPanel {}
     ScreenshotCard {}
+
+    LazyLoader {
+        active: Settings.open
+
+        SettingsWindow {}
+    }
 
     // On the screen in use.
     function toggleBar(name: string): void {
@@ -276,6 +283,16 @@ ShellRoot {
         }
     }
     GlobalShortcut {
+        name: "settings"
+        description: "Open the settings"
+        onPressed: Settings.open ? Settings.open = false : Settings.show()
+    }
+    GlobalShortcut {
+        name: "lidClosed"
+        description: "Do what the settings say about the closed lid"
+        onPressed: Idle.lidClosed()
+    }
+    GlobalShortcut {
         name: "notificationsTest"
         description: "Send a trial notification"
         onPressed: Notifications.test()
@@ -287,6 +304,15 @@ ShellRoot {
 
         function start(): void {
             Screenshot.start(false);
+        }
+    }
+
+    // qs -c koyuki ipc call settings open Bar
+    IpcHandler {
+        target: "settings"
+
+        function open(page: string): void {
+            Settings.show(page);
         }
     }
 

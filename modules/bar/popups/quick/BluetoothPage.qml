@@ -9,6 +9,7 @@ ColumnLayout {
     id: root
 
     property bool shown: false
+    property bool headed: true // with a title and a way back
     property string opened: "" // address of the unfolded device
     readonly property bool on: Connectivity.bluetoothOn
     readonly property var devices: {
@@ -38,6 +39,7 @@ ColumnLayout {
     }
 
     PageHeader {
+        visible: root.headed
         Layout.fillWidth: true
         title: "Bluetooth"
         busy: Connectivity.adapter?.discovering ?? false
@@ -65,6 +67,7 @@ ColumnLayout {
 
     PageList {
         Layout.fillWidth: true
+        limit: root.headed ? 330 : 5000
         values: root.on ? root.devices : []
 
         delegate: PageRow {

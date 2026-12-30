@@ -8,6 +8,7 @@ ColumnLayout {
     id: root
 
     property bool shown: false
+    property bool headed: true // with a title and a way back
     readonly property bool ready: name.text.trim() !== "" && password.text.length >= 8
 
     signal back
@@ -37,6 +38,7 @@ ColumnLayout {
     }
 
     PageHeader {
+        visible: root.headed
         Layout.fillWidth: true
         title: "Hotspot"
         switchable: false
