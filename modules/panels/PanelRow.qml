@@ -34,10 +34,9 @@ Item {
 
     Cut {
         anchors.fill: parent
-        visible: hover.hovered && !root.current && (root.view?.pointing ?? false)
         round: 18
         tight: 6
-        color: Theme.tint(0.07)
+        color: root.current ? Theme.accent : Theme.tint(hover.hovered && (root.view?.pointing ?? false) ? 0.07 : 0)
     }
 
     MouseArea {

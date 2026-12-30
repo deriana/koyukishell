@@ -23,7 +23,12 @@ CenterPanel {
 
     function move(step: int): void {
         if (list.count > 0)
-            list.currentIndex = (list.currentIndex + step + list.count) % list.count;
+            select((list.currentIndex + step + list.count) % list.count);
+    }
+
+    function select(index: int): void {
+        list.currentIndex = Math.max(0, Math.min(list.count - 1, index));
+        list.positionViewAtIndex(list.currentIndex, ListView.Contain);
     }
 
     function toTop(): void {
@@ -51,9 +56,9 @@ CenterPanel {
             else if (event.key === Qt.Key_Up || event.key === Qt.Key_Backtab || ctrl && event.key === Qt.Key_P)
                 root.move(-1);
             else if (event.key === Qt.Key_PageDown)
-                list.currentIndex = Math.min(list.count - 1, list.currentIndex + 6);
+                root.select(list.currentIndex + 6);
             else if (event.key === Qt.Key_PageUp)
-                list.currentIndex = Math.max(0, list.currentIndex - 6);
+                root.select(list.currentIndex - 6);
             else
                 return;
             list.pointing = false;
@@ -85,26 +90,31 @@ CenterPanel {
             clip: true
             spacing: Theme.px(2)
             bottomMargin: foot.visible ? 0 : Theme.px(12)
-            boundsBehavior: Flickable.StopAtBounds
+            // The view moves only when told to, by the wheel below or by select().
+            // Its own scrolling and following could pull it back mid-scroll.
+            interactive: false
+            highlightFollowsCurrentItem: false
             keyNavigationEnabled: false
-            highlightMoveDuration: 0
-            highlightResizeDuration: 0
-            preferredHighlightBegin: 0
-            preferredHighlightEnd: height - bottomMargin
-            highlightRangeMode: ListView.ApplyRange
             model: ScriptModel {
                 id: entries
 
                 values: root.results
             }
-            highlight: Cut {
-                round: 18
-                tight: 6
-                color: Theme.accent
-            }
             onCountChanged: {
                 if (count > 0 && currentIndex < 0)
                     currentIndex = 0;
+            }
+
+            WheelHandler {
+                target: null
+                acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                onWheel: event => {
+                    // Whole notches come from a mouse wheel: two rows each.
+                    const notches = event.angleDelta.y / 120;
+                    const by = notches !== 0 && Number.isInteger(notches) || event.pixelDelta.y === 0 ? notches * Theme.px(116) : event.pixelDelta.y * 2;
+                    const last = Math.max(0, list.contentHeight + list.bottomMargin - list.height);
+                    list.contentY = Math.max(list.originY, Math.min(list.originY + last, list.contentY - by));
+                }
             }
 
             Label {
