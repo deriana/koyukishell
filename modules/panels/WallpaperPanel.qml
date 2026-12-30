@@ -15,11 +15,12 @@ CenterPanel {
     readonly property var detail: viewed?.key ? pictures.find(p => p.key === viewed.key) ?? Wallpapers.found.find(w => w.id.includes("wallhaven-" + viewed.key)) ?? viewed : viewed
     onDetailChanged: if (detail)
         close.last = detail
-    readonly property bool searching: search.text.trim() !== ""
+    readonly property bool browsing: Wallhaven.browsing && search.text.trim() === ""
+    readonly property bool searching: search.text.trim() !== "" || browsing
     // One already saved keeps its file as its id, so it is not fetched twice.
     readonly property list<var> online: Wallhaven.pictures.map(p => Object.assign({ id: Wallpapers.found.find(w => w.id.includes("wallhaven-" + p.key))?.id ?? "online:" + p.key }, p))
     readonly property list<var> pictures: {
-        const own = Wallpapers.search(search.text);
+        const own = browsing ? [] : Wallpapers.search(search.text);
         return searching ? [...own, ...online.filter(p => !own.some(w => w.id === p.id))] : own;
     }
     readonly property string status: {
@@ -28,7 +29,7 @@ CenterPanel {
         if (Wallhaven.failed)
             return "Could not reach Wallhaven";
         if (Wallhaven.loading && Wallhaven.page === 0)
-            return "Searching Wallhaven";
+            return browsing ? "Asking Wallhaven" : "Searching Wallhaven";
         return Wallhaven.total > 0 ? `${Wallhaven.total} on Wallhaven` : "";
     }
 
@@ -68,6 +69,7 @@ CenterPanel {
     low: true
     onOpened: {
         Wallpapers.refresh();
+        Wallhaven.browse(false);
         search.text = "";
         mine.currentIndex = -1;
         viewed = null;
@@ -88,6 +90,8 @@ CenterPanel {
             event.accepted = root.viewed !== null || root.searching;
             if (root.viewed)
                 root.back();
+            else if (search.text === "")
+                Wallhaven.browse(false);
             else
                 search.text = "";
         }
@@ -123,9 +127,26 @@ CenterPanel {
             }
             Label {
                 Layout.fillWidth: true
-                text: root.viewed ? root.detail.name : "Wallpaper"
+                text: root.viewed ? root.detail.name : root.browsing ? "Discover" : "Wallpaper"
                 size: 18
                 elide: Text.ElideRight
+            }
+            // A look around, for who has nothing to search for.
+            IconButton {
+                visible: root.viewed === null
+                icon: "compass"
+                iconSize: 21
+                side: 38
+                round: 14
+                color: Wallhaven.browsing ? Theme.accent : Theme.field
+                iconColor: Wallhaven.browsing ? Theme.ink : Theme.text
+                onClicked: {
+                    search.text = "";
+                    Wallhaven.browse(!Wallhaven.browsing);
+                    mine.currentIndex = -1;
+                    mine.positionViewAtBeginning();
+                    search.focusField();
+                }
             }
             InputField {
                 id: search

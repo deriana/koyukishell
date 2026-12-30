@@ -6,11 +6,14 @@ import Quickshell.Io
 import qs.config
 
 // Searches wallhaven.cc, which needs no account for safe pictures. Nothing is
-// sent until something is typed, and then only the words.
+// sent until something is typed, or a look around is asked for, and then only the words.
 Singleton {
     id: root
 
     property string query: ""
+    property bool browsing: false // without words, through everything there is
+    readonly property bool wants: query.length > 1 || browsing && query === ""
+    property string seed: "" // keeps the pages of a random order apart
     property list<var> pictures: []
     property int total: 0
     property bool loading: false
@@ -21,7 +24,8 @@ Singleton {
     property int pages: 0
     property var request: null
     // By relevance alone, little-liked pictures come first, so that is not the default.
-    readonly property list<var> sorts: [{ id: "favorites", name: "Popular" }, { id: "toplist", name: "Top this year" }, { id: "date_added", name: "New" }, { id: "relevance", name: "Relevant" }]
+    // Without words nothing is relevant, but chance is.
+    readonly property list<var> sorts: [{ id: "favorites", name: "Popular" }, { id: "toplist", name: "Top this year" }, { id: "date_added", name: "New" }, browsing && query === "" ? { id: "random", name: "Random" } : { id: "relevance", name: "Relevant" }]
     readonly property list<var> kinds: [{ id: "all", name: "All" }, { id: "anime", name: "Anime" }, { id: "general", name: "General" }]
     readonly property list<var> shapes: [{ id: "landscape", name: "Landscape" }, { id: "16x9", name: "16:9" }, { id: "16x10", name: "16:10" }, { id: "21x9", name: "21:9" }, { id: "any", name: "Any" }]
     readonly property list<var> sizes: [{ id: "1920x1080", name: "1080p" }, { id: "2560x1440", name: "1440p" }, { id: "3840x2160", name: "4K" }, { id: "any", name: "Any" }]
@@ -41,21 +45,36 @@ Singleton {
         problem = "";
         if (wanted === query && !failed)
             return;
+        start(wanted);
+        if (wants)
+            pause.restart();
+    }
+
+    // Everything there is, in the chosen order.
+    function browse(on: bool): void {
+        if (on === browsing)
+            return;
+        browsing = on;
+        problem = "";
+        start("");
+        if (on)
+            load(1);
+    }
+
+    function start(wanted: string): void {
+        pause.stop();
         request?.abort();
         query = wanted;
         pictures = [];
         total = page = pages = 0;
         failed = false;
-        loading = wanted.length > 1;
-        if (loading)
-            pause.restart();
-        else
-            pause.stop();
+        loading = wants;
     }
 
     // The old pictures stay up until the new ones are here.
     function choose(key: string, value: string): void {
-        if (Config.pictures[key] === value)
+        // Asking for chance again shuffles again.
+        if (Config.pictures[key] === value && value !== "random")
             return;
         Config.pictures[key] = value;
         again();
@@ -68,7 +87,7 @@ Singleton {
 
     function again(): void {
         Config.save();
-        if (query.length > 1) {
+        if (wants) {
             page = pages = 0;
             load(1);
         }
@@ -81,6 +100,9 @@ Singleton {
 
     function load(number: int): void {
         const asked = query, job = new XMLHttpRequest();
+        if (number === 1)
+            seed = "";
+        request?.abort();
         loading = true;
         request = job;
         job.onreadystatechange = () => {
@@ -98,12 +120,13 @@ Singleton {
             page = number;
             pages = answer.meta.last_page;
             total = answer.meta.total;
+            seed = answer.meta.seed ?? "";
             // Pages shift while people upload, so the same picture can come twice.
             const before = number === 1 ? [] : pictures;
             const known = new Set(before.map(p => p.key));
             pictures = [...before, ...answer.data.filter(d => !known.has(d.id)).map(d => ({ key: d.id, name: d.resolution.replace("x", " × "), thumb: d.thumbs.small, tone: d.colors[0] ?? "", path: d.path, bytes: d.file_size }))];
         };
-        job.open("GET", `https://wallhaven.cc/api/v1/search?q=${encodeURIComponent(asked)}&${filters}&page=${number}`);
+        job.open("GET", `https://wallhaven.cc/api/v1/search?${asked ? `q=${encodeURIComponent(asked)}&` : ""}${filters}&page=${number}${seed ? `&seed=${seed}` : ""}`);
         job.send();
     }
 
