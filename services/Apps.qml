@@ -84,7 +84,7 @@ Singleton {
 
     function run(app: DesktopEntry): void {
         if (app.runInTerminal)
-            Quickshell.execDetached({ command: [Config.apps.terminal, "-e", ...app.command], workingDirectory: app.workingDirectory });
+            Quickshell.execDetached({ command: [Defaults.terminal, "-e", ...app.command], workingDirectory: app.workingDirectory });
         else
             app.execute();
     }

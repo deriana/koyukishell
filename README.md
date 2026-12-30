@@ -230,13 +230,19 @@ keeps up to date. It is a still, unless moving is turned on under Settings, Lock
 
 ## Terminal
 
-While Koyuki runs, fish greets with a picture in the colours of the shell. `koyuki_fetch` shows it
+While Koyuki runs, fish greets with your picture, `~/.face`, in kitty and Ghostty (needs
+`imagemagick`), and elsewhere with one made of text in the colours of the shell. `koyuki_fetch` shows it
 with the computer beside, which needs `fastfetch`. While another shell runs, fish greets as it did
 before.
 
     ln -s ~/.config/quickshell/koyuki/terminal/koyuki.fish ~/.config/fish/conf.d/
 
-The picture is `terminal/art.txt`; any text will do.
+The one made of text is `terminal/art.txt`; any text will do.
+
+kitty is the terminal for `SUPER+T` if it is installed, or else foot; Settings, Apps has the others.
+For the look of the shell in kitty, put this in `~/.config/kitty/kitty.conf`:
+
+    include ../quickshell/koyuki/terminal/kitty.conf
 
 ## Bar popups
 

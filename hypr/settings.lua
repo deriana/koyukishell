@@ -17,7 +17,7 @@ end
 
 return {
     -- Apps
-    terminal = first({ "foot", "kitty", "alacritty" }), -- until one is picked in the shell's settings
+    terminal = first({ "kitty", "foot", "alacritty" }), -- until one is picked in the shell's settings
     browser = first({ "firefox", "zen-browser", "chromium", "google-chrome-stable" }),
     editor = first({ "codium", "code", "zeditor" }),
     files = first({ "thunar", "nautilus", "dolphin" }),

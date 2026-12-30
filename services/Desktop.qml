@@ -186,7 +186,7 @@ Singleton {
         if (gap !== undefined)
             ["w[tv1]s[false]", "f[1]s[false]"].forEach(w => parts.push(`hl.workspace_rule({ workspace = "${w}", gaps_out = ${gap} })`));
         if (whole) {
-            parts.push(`hl.unbind("SUPER + T"); hl.bind("SUPER + T", hl.dsp.exec_cmd(${lua(Config.apps.terminal)}))`);
+            parts.push(`hl.unbind("SUPER + T"); hl.bind("SUPER + T", hl.dsp.exec_cmd(${lua(Defaults.terminal)}))`);
         }
         send.command = ["hyprctl", "eval", parts.join("\n")];
         send.running = true;
@@ -353,7 +353,7 @@ Singleton {
         }
     }
     Connections {
-        target: Config.apps
+        target: Defaults
         function onTerminalChanged(): void {
             soon.restart();
         }

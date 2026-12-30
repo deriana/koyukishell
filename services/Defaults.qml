@@ -18,6 +18,10 @@ Singleton {
     ]
     property var found: ({}) // by kind: { now, apps }
     property list<string> terminals: []
+    // The one chosen, or while that is not installed, the first there is.
+    readonly property string terminal: terminals.length === 0 || terminals.includes(Config.apps.terminal) ? Config.apps.terminal : terminals[0]
+
+    Component.onCompleted: look.running = true
 
     function refresh(): void {
         read.running = true;
@@ -68,7 +72,7 @@ Singleton {
     Process {
         id: look
 
-        command: ["sh", "-c", "for t in foot kitty alacritty ghostty wezterm konsole gnome-terminal ptyxis xterm; do command -v $t > /dev/null && echo $t; done"]
+        command: ["sh", "-c", "for t in kitty foot alacritty ghostty wezterm konsole gnome-terminal ptyxis xterm; do command -v $t > /dev/null && echo $t; done"]
         stdout: StdioCollector {
             onStreamFinished: root.terminals = text.trim().split("\n").filter(t => t)
         }

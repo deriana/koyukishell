@@ -201,7 +201,7 @@ Singleton {
             property bool lyrics: false // beside the music; asks lrclib.net for them
         }
         property JsonObject apps: JsonObject {
-            property string terminal: "foot"
+            property string terminal: "kitty" // or the first there is, if not installed
             property var login: [] // desktop ids of what opens after a login
         }
         property JsonObject display: JsonObject {

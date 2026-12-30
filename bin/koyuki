@@ -112,6 +112,7 @@ ffmpeg:ffmpeg:stills of moving wallpapers
 hyprsunset:hyprsunset:night light
 powerprofilesctl:power-profiles-daemon:power modes
 fastfetch:fastfetch:koyuki_fetch
+kitty:kitty:a terminal that can show your picture
 notify-send:libnotify:notices from scripts
 LIST
     [ -n "$(fc-list 'JetBrainsMono Nerd Font' 2> /dev/null)" ] || { lacking=1; echo "  ttf-jetbrains-mono-nerd: the font"; }
@@ -231,7 +232,7 @@ begin() {
         grep -E 'ERROR|caused by|rror' "$log" | tail -n 15
     } > "$log.help"
     hyprctl notify 3 15000 'rgb(ecc3ca)' "Koyuki Shell did not start" > /dev/null
-    for terminal in foot kitty alacritty xterm; do
+    for terminal in kitty foot alacritty xterm; do
         command -v $terminal > /dev/null || continue
         case $terminal in foot | kitty) flag= ;; *) flag=-e ;; esac
         setsid -f $terminal $flag sh -c 'cat "$1"; printf "\nEnter goes on to a command line. "; read -r _; exec "${SHELL:-sh}"' sh "$log.help" > /dev/null 2>&1
