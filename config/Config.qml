@@ -11,6 +11,7 @@ Singleton {
     readonly property alias notifications: adapter.notifications
     readonly property alias display: adapter.display
     readonly property alias apps: adapter.apps
+    readonly property alias pictures: adapter.pictures
 
     function save(): void {
         file.writeAdapter();
@@ -57,6 +58,10 @@ Singleton {
             }
             property JsonObject notifications: JsonObject {
                 property bool quiet: false
+            }
+            property JsonObject pictures: JsonObject {
+                property string sort: "favorites" // favorites, relevance, toplist, date_added
+                property string kind: "all" // all, anime, general
             }
             property JsonObject apps: JsonObject {
                 property string terminal: "foot"

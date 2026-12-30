@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.config
 
 // Searches wallhaven.cc, which needs no account for safe pictures. Nothing is
 // sent until something is typed, and then only the words.
@@ -19,6 +20,14 @@ Singleton {
     property int page: 0
     property int pages: 0
     property var request: null
+    // By relevance alone, little-liked pictures come first, so that is not the default.
+    readonly property list<var> sorts: [{ id: "favorites", name: "Popular" }, { id: "toplist", name: "Top this year" }, { id: "date_added", name: "New" }, { id: "relevance", name: "Relevant" }]
+    readonly property list<var> kinds: [{ id: "all", name: "All" }, { id: "anime", name: "Anime" }, { id: "general", name: "General" }]
+    readonly property string filters: {
+        const kind = ({ anime: "010", general: "100" })[Config.pictures.kind] ?? "110";
+        const sort = sorts.some(s => s.id === Config.pictures.sort) ? Config.pictures.sort : "favorites";
+        return `categories=${kind}&purity=100&sorting=${sort}&topRange=1y&atleast=1920x1080&ratios=landscape`;
+    }
 
     function search(text: string): void {
         const wanted = text.trim();
@@ -35,6 +44,18 @@ Singleton {
             pause.restart();
         else
             pause.stop();
+    }
+
+    // The old pictures stay up until the new ones are here.
+    function choose(key: string, value: string): void {
+        if (Config.pictures[key] === value)
+            return;
+        Config.pictures[key] = value;
+        Config.save();
+        if (query.length > 1) {
+            page = pages = 0;
+            load(1);
+        }
     }
 
     function more(): void {
@@ -62,10 +83,11 @@ Singleton {
             pages = answer.meta.last_page;
             total = answer.meta.total;
             // Pages shift while people upload, so the same picture can come twice.
-            const known = new Set(pictures.map(p => p.key));
-            pictures = [...pictures, ...answer.data.filter(d => !known.has(d.id)).map(d => ({ key: d.id, name: d.resolution.replace("x", " × "), thumb: d.thumbs.small, tone: d.colors[0] ?? "", path: d.path }))];
+            const before = number === 1 ? [] : pictures;
+            const known = new Set(before.map(p => p.key));
+            pictures = [...before, ...answer.data.filter(d => !known.has(d.id)).map(d => ({ key: d.id, name: d.resolution.replace("x", " × "), thumb: d.thumbs.small, tone: d.colors[0] ?? "", path: d.path }))];
         };
-        job.open("GET", `https://wallhaven.cc/api/v1/search?q=${encodeURIComponent(asked)}&categories=110&purity=100&sorting=relevance&atleast=1920x1080&ratios=landscape&page=${number}`);
+        job.open("GET", `https://wallhaven.cc/api/v1/search?q=${encodeURIComponent(asked)}&${filters}&page=${number}`);
         job.send();
     }
 

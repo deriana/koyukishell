@@ -102,8 +102,34 @@ CenterPanel {
             }
         }
 
+        RowLayout {
+            visible: root.searching
+            Layout.fillWidth: true
+            Layout.bottomMargin: Theme.px(6)
+            spacing: Theme.px(8)
+
+            Segments {
+                options: Wallhaven.sorts
+                current: Config.pictures.sort
+                onPicked: id => {
+                    Wallhaven.choose("sort", id);
+                    mine.positionViewAtBeginning();
+                }
+            }
+            Item {
+                Layout.fillWidth: true
+            }
+            Segments {
+                options: Wallhaven.kinds
+                current: Config.pictures.kind
+                onPicked: id => {
+                    Wallhaven.choose("kind", id);
+                    mine.positionViewAtBeginning();
+                }
+            }
+        }
         Label {
-            visible: root.searching && root.status !== ""
+            visible: root.searching && text !== ""
             Layout.leftMargin: Theme.px(6)
             text: root.status
             size: 14
@@ -118,6 +144,7 @@ CenterPanel {
             cellHeight: Theme.px(133)
             implicitHeight: Theme.px(root.searching ? 420 : 290)
             busy: Wallhaven.busy
+            opacity: root.searching && Wallhaven.loading && Wallhaven.page === 0 ? 0.45 : 1
             onNearEnd: if (root.searching)
                 Wallhaven.more()
             current: Wallpapers.current
