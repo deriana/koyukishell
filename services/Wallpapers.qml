@@ -30,6 +30,11 @@ Singleton {
         return "file://" + path.split("/").map(encodeURIComponent).join("/");
     }
 
+    function search(text: string): list<var> {
+        const wanted = text.trim().toLowerCase();
+        return wanted ? all.filter(w => w.name.toLowerCase().includes(wanted)) : all;
+    }
+
     function apply(id: string): void {
         Config.theme.wallpaper = id;
         Config.save();

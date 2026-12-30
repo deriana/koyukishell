@@ -57,6 +57,7 @@ bind("R", hl.dsp.exec_cmd("qs kill -c green-hour; qs -c green-hour"))
 hl.bind("CTRL + SPACE", hl.dsp.global("quickshell:launcher"))
 bind("SPACE", hl.dsp.global("quickshell:launcher"))
 bind("V", hl.dsp.global("quickshell:clipboard"))
+bind("W", hl.dsp.global("quickshell:wallpaper"))
 bind("Q", hl.dsp.window.close())
 bind("F", hl.dsp.window.fullscreen({ action = "toggle" }))
 for i = 1, 10 do

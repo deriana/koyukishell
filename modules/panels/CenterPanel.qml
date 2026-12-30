@@ -11,6 +11,8 @@ PanelWindow {
     required property string name
     property real cardWidth: 520
     property real cardHeight: 512
+    property bool dimmed: true
+    property bool low: false // near the bottom instead of in the middle
     readonly property bool shown: Panels.open === name
     property real reveal: shown ? 1 : 0
     default property alias content: card.data
@@ -44,18 +46,18 @@ PanelWindow {
     Rectangle {
         anchors.fill: parent
         color: Qt.alpha(Theme.shade, 0.26)
-        opacity: root.reveal
-
-        MouseArea {
-            anchors.fill: parent
-            onClicked: Panels.close()
-        }
+        opacity: root.dimmed ? root.reveal : 0
+    }
+    MouseArea {
+        anchors.fill: parent
+        onClicked: Panels.close()
     }
 
     Rectangle {
         id: card
 
-        anchors.centerIn: parent
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: root.low ? root.height - height - Theme.px(40) : (root.height - height) / 2
         width: Theme.px(root.cardWidth)
         height: Math.min(Theme.px(root.cardHeight), root.height - Theme.px(40))
         radius: Theme.radius(26)

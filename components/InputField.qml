@@ -14,6 +14,7 @@ Rectangle {
     property bool revealed: false
 
     signal accepted
+    signal edited // typed, not set from code
 
     function focusField(): void {
         input.forceActiveFocus();
@@ -58,6 +59,7 @@ Rectangle {
             echoMode: root.secret && !root.revealed ? TextInput.Password : TextInput.Normal
             inputMethodHints: root.secret ? Qt.ImhSensitiveData | Qt.ImhNoPredictiveText : Qt.ImhNone
             onAccepted: root.accepted()
+            onTextEdited: root.edited()
 
             Label {
                 visible: input.text === ""
