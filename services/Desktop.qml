@@ -72,7 +72,8 @@ Singleton {
             parts.push(`if not koyuki_own then dofile(${lua(Quickshell.shellPath("hypr/desktop.lua"))}) end`);
         parts.push(`koyuki_pace = ${({ slow: 1.7, fast: 0.55 })[Config.hyprland.pace] ?? 1}`);
         parts.push(`dofile(${lua(Quickshell.shellPath("hypr/motion.lua"))})`);
-        parts.push(`hl.config({ general = { col = { active_border = "${hex(Theme.homePalette.accent)}", inactive_border = "${hex(Theme.homePalette.edge)}" } }, decoration = { rounding = ${Math.round(22 * Config.theme.rounding)} } })`);
+        const edge = Config.hyprland.gradient ? `{ colors = { "${hex(Theme.homePalette.accent)}", "${hex(Theme.second)}" }, angle = 60 }` : `"${hex(Theme.homePalette.accent)}"`;
+        parts.push(`hl.config({ general = { col = { active_border = ${edge}, inactive_border = "${hex(Theme.homePalette.edge)}" } }, decoration = { rounding = ${Math.round(22 * Config.theme.rounding)} } })`);
         parts.push(`koyuki_floating = ${Config.hyprland.floating}`);
         parts.push(`dofile(${lua(Quickshell.shellPath("hypr/floating.lua"))})`);
         const own = Object.entries(Config.hyprland.options).filter(([key]) => known.includes(key));
@@ -189,6 +190,9 @@ Singleton {
     Connections {
         target: Config.hyprland
         function onFloatingChanged(): void {
+            soon.restart();
+        }
+        function onGradientChanged(): void {
             soon.restart();
         }
         function onOptionsChanged(): void {

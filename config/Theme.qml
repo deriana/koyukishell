@@ -81,6 +81,11 @@ Singleton {
         return ready ?? (colour ? (dark ? Palette.darkFrom(colour) : Palette.lightFrom(colour)) : (dark ? darkPalettes : lightPalettes).Sky);
     }
 
+    // The accent's neighbour on the colour wheel, for a border that runs between the two.
+    readonly property color second: {
+        const c = Qt.color(homePalette.accent);
+        return Qt.hsla((c.hslHue + 0.2) % 1, Math.max(c.hslSaturation, 0.45), c.hslLightness, 1);
+    }
     readonly property var terminal: Palette.terminalFrom(homePalette, dark) // red, bright_red, ...
 
     readonly property string font: Config.theme.font

@@ -144,6 +144,7 @@ Singleton {
                 range("Gap between windows", hypr("general.gaps_in"), 0, 20, " px"),
                 range("Gap to screen edge", hypr("general.gaps_out"), 0, 40, " px"),
                 range("Border", hypr("general.border_size"), 0, 6, " px"),
+                pick("Border colour", own("hyprland", "gradient"), [[true, "Gradient"], [false, "One colour"]], { words: "gradasi" }),
                 head("Focus"),
                 flip("Focus follows pointer", hypr("input.follow_mouse", v => v > 0, v => v ? 1 : 0)),
                 flip("Dim inactive windows", hypr("decoration.dim_inactive")),
