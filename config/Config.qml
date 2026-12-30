@@ -32,8 +32,11 @@ Singleton {
             id: adapter
 
             property JsonObject theme: JsonObject {
-                property string palette: "Auto" // Auto, Sky, Moss, Plum, Amber
-                property string wallpaper: "stairs" // file name in assets/wallpapers, or a full path
+                property string palette: "Auto" // Auto, Sky, Moss, Plum, Amber, Custom
+                property string custom: "#b3bee2" // the colour behind Custom
+                property string wallpaper: "stairs" // a bundled one by name, or a full path
+                property string tone: "" // the main colour of a picture from a path, found by itself
+                property string folder: "" // more pictures; empty is Wallpapers in the pictures folder
                 property bool dark: true
                 property real scale: 1 // grows text, icons and the bar together
                 property real rounding: 1 // 0 is square

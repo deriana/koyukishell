@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import "palette.js" as Palette
 
 // Colours and sizes from the Green Hour spec sheet.
 Singleton {
@@ -27,21 +28,44 @@ Singleton {
         })
 
     readonly property bool dark: Config.theme.dark
-    readonly property string paletteName: darkPalettes[Config.theme.palette] ? Config.theme.palette : (wallpaperPalettes[Config.theme.wallpaper] ?? "Sky")
-    readonly property var palette: (dark ? darkPalettes : lightPalettes)[paletteName]
+    readonly property string choice: Config.theme.palette === "Auto" ? wallpaperPalettes[Config.theme.wallpaper] ?? "Matched" : Config.theme.palette
+    readonly property var palette: paletteFor(choice, dark)
 
-    readonly property color solid: palette.solid
-    readonly property color field: palette.field
-    readonly property color accent: palette.accent
-    readonly property color ink: palette.ink
-    readonly property color ink2: palette.ink2
-    readonly property color edge: palette.edge
-    readonly property color text: palette.text
-    readonly property color sub: palette.sub
-    readonly property color dim: palette.dim
-    readonly property color alert: palette.alert
-    readonly property color base: palette.base
-    readonly property color shade: darkPalettes[paletteName].ink // dims the screen in both modes
+    property color solid: palette.solid
+    property color field: palette.field
+    property color accent: palette.accent
+    property color ink: palette.ink
+    property color ink2: palette.ink2
+    property color edge: palette.edge
+    property color text: palette.text
+    property color sub: palette.sub
+    property color dim: palette.dim
+    property color alert: palette.alert
+    property color base: palette.base
+    readonly property color shade: paletteFor(choice, true).ink // dims the screen in both modes
+
+    Behavior on solid { Fade {} }
+    Behavior on field { Fade {} }
+    Behavior on accent { Fade {} }
+    Behavior on ink { Fade {} }
+    Behavior on ink2 { Fade {} }
+    Behavior on edge { Fade {} }
+    Behavior on text { Fade {} }
+    Behavior on sub { Fade {} }
+    Behavior on dim { Fade {} }
+    Behavior on alert { Fade {} }
+    Behavior on base { Fade {} }
+
+    component Fade: ColorAnimation {
+        duration: 260
+    }
+
+    // One of the four, or one made from the picture's or the picked colour.
+    function paletteFor(name: string, dark: bool): var {
+        const ready = (dark ? darkPalettes : lightPalettes)[name];
+        const colour = Palette.readHex(name === "Custom" ? Config.theme.custom : Config.theme.tone);
+        return ready ?? (colour ? (dark ? Palette.darkFrom(colour) : Palette.lightFrom(colour)) : (dark ? darkPalettes : lightPalettes).Sky);
+    }
 
     readonly property string font: Config.theme.font
     readonly property int quick: 180 // popups and moving parts
