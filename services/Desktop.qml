@@ -69,7 +69,7 @@ Singleton {
     function apply(anew = false): void {
         const parts = [];
         if (anew && whole)
-            parts.push(`dofile(${lua(Quickshell.shellPath("hypr/desktop.lua"))})`);
+            parts.push(`if not koyuki_own then dofile(${lua(Quickshell.shellPath("hypr/desktop.lua"))}) end`);
         parts.push(`koyuki_pace = ${({ slow: 1.7, fast: 0.55 })[Config.hyprland.pace] ?? 1}`);
         parts.push(`dofile(${lua(Quickshell.shellPath("hypr/motion.lua"))})`);
         parts.push(`hl.config({ general = { col = { active_border = "${hex(Theme.palette.accent)}", inactive_border = "${hex(Theme.palette.edge)}" } }, decoration = { rounding = ${Math.round(22 * Config.theme.rounding)} } })`);

@@ -1,10 +1,10 @@
--- Turns the running Hyprland session into Koyuki Shell's. This is laid over the
--- everyday config, which is not changed: `hyprctl reload` takes all of it away.
+-- The shell's own part of the Hyprland config. hyprland.lua loads it, and "koyuki on"
+-- lays it over another config, which is not changed: `hyprctl reload` takes it away.
 -- Keys for windows, workspaces and apps stay as that config has them. Only the
 -- ones that talk to its shell are taken over. Loaded by bin/koyuki, and by the
 -- shell again whenever Hyprland reads its config anew.
 
-local koyuki = os.getenv("HOME") .. "/.config/quickshell/koyuki/bin/koyuki"
+local koyuki = (os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")) .. "/quickshell/koyuki/bin/koyuki"
 
 local function shell(name)
     return hl.dsp.global("quickshell:" .. name)
@@ -66,7 +66,9 @@ bind({ "XF86AudioStop", "CTRL + SUPER + Backspace" }, shell("mediaStop"), locked
 
 -- Restart the shell; a locked screen stays locked. And back to the everyday one.
 bind({ "CTRL + SUPER + ALT + R", "SUPER + ALT + L" }, hl.dsp.exec_cmd(koyuki .. " restart"), locked)
-bind("CTRL + SUPER + SHIFT + R", hl.dsp.exec_cmd(koyuki .. " off"))
+if not koyuki_own then
+    bind("CTRL + SUPER + SHIFT + R", hl.dsp.exec_cmd(koyuki .. " off"))
+end
 
 -- For what to do when the lid closes, if that is not to sleep.
 hl.bind("switch:on:Lid Switch", shell("lidClosed"), locked)
@@ -77,7 +79,9 @@ bind("SUPER + I", shell("settings"))
 -- Four fingers up shows all workspaces. Down leaves them again, and otherwise
 -- puts the computer to sleep. The rest is as the everyday config has it.
 hl.gesture({ fingers = 4, direction = "up", action = function() hl.dispatch(shell("overviewOpen")) end })
-hl.gesture({ fingers = 4, direction = "down", action = "unset" }) -- the everyday one
+if not koyuki_own then
+    hl.gesture({ fingers = 4, direction = "down", action = "unset" }) -- the everyday one
+end
 hl.gesture({ fingers = 4, direction = "down", action = function() hl.dispatch(shell("swipeDown")) end })
 
 ---- Looks. The shell adds the border colours, the movements and what was changed
