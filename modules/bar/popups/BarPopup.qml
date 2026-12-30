@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Widgets
 import qs.config
 
 // A card that hangs off the bar. It knows which side the bar is on, leaves the
@@ -21,6 +22,7 @@ PopupWindow {
     property real reserve: 0
     property real reveal: shown ? 1 : 0
     default property alias content: holder.data
+    property alias backdrop: behind.data // fills the card, under the content
 
     readonly property alias hovered: hover.hovered
     readonly property bool vertical: position === "left" || position === "right"
@@ -99,6 +101,16 @@ PopupWindow {
         bottomLeftRadius: root.corner(false, true)
         bottomRightRadius: root.corner(false, false)
 
+        ClippingRectangle {
+            id: behind
+
+            anchors.fill: parent
+            color: "transparent"
+            topLeftRadius: card.topLeftRadius
+            topRightRadius: card.topRightRadius
+            bottomLeftRadius: card.bottomLeftRadius
+            bottomRightRadius: card.bottomRightRadius
+        }
         Item {
             id: holder
 
