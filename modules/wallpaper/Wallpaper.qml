@@ -77,6 +77,12 @@ PanelWindow {
         playing: Wallpapers.awake && !root.covered && !Lock.locked
     }
 
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.RightButton
+        onClicked: event => Panels.menu(root.screen, event.x, event.y)
+    }
+
     Loader {
         anchors.fill: parent
         active: Config.home.clock

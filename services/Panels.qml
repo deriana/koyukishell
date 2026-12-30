@@ -10,9 +10,17 @@ Singleton {
     property string open: ""
     property ShellScreen screen: Quickshell.screens[0] ?? null
 
+    property point at // of the pointer, for the menu of the desktop
+
     function show(name: string): void {
         screen = Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0];
         open = name;
+    }
+
+    function menu(on: ShellScreen, x: real, y: real): void {
+        screen = on;
+        at = Qt.point(x, y);
+        open = "desktop";
     }
 
     function close(): void {

@@ -41,6 +41,7 @@ ShellRoot {
     Launcher {}
     ClipboardPanel {}
     WallpaperPanel {}
+    DesktopMenu {}
     Overview {}
     SwitcherPanel {}
     Toasts {}

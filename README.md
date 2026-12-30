@@ -103,6 +103,7 @@ work on them, does not disturb the desktop.
 | `CTRL+ALT+R`, `SUPER+SHIFT+C` | record, pick a colour |
 | `SUPER+I`, `SUPER+SHIFT+W` | settings, wallpapers |
 | `SUPER+L`, `CTRL+ALT+Delete` | lock, power menu |
+| right click on the wallpaper | menu with apps, wallpaper, settings |
 | four fingers sideways | next workspace |
 | three fingers any way | move the window that way |
 | four fingers down | leave all workspaces, or lock |
