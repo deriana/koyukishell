@@ -2,6 +2,34 @@
 
 A Quickshell desktop shell for Hyprland.
 
+## On the real desktop
+
+    koyuki on      # Koyuki Shell instead of Caelestia, in the running session
+    koyuki off     # back to Caelestia, also CTRL+SUPER+SHIFT+R
+
+`koyuki` is `bin/koyuki`, linked from `~/.local/bin`. Windows stay open, and `~/.config/hypr` is
+not changed: `hypr/desktop.lua` is laid over it until `off` or the next login, which starts
+Caelestia as always. If Koyuki Shell does not start, Caelestia comes back by itself.
+
+Keys for windows, workspaces and apps stay the same. These are Koyuki Shell's:
+
+| Keys | |
+| --- | --- |
+| `SUPER` alone | launcher |
+| `SUPER+TAB`, four fingers up | all workspaces |
+| `ALT+TAB` | switch windows |
+| `SUPER+N`, `SUPER+K` | notifications, quick settings |
+| `SUPER+V`, `SUPER+.` | clipboard, emoji |
+| `Print`, `SUPER+SHIFT+S` | screenshot |
+| `CTRL+ALT+R`, `SUPER+SHIFT+C` | record, pick a colour |
+| `SUPER+L`, `CTRL+ALT+Delete` | lock, power menu |
+| four fingers down | leave all workspaces, or sleep |
+| `CTRL+SUPER+ALT+R` | restart the shell |
+
+Closing the lid sleeps, as logind does it, and the screen is locked first.
+
+## Test window
+
 Try it without touching the running desktop:
 
     ~/.config/quickshell/koyuki/dev/nested.sh
