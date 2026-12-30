@@ -15,6 +15,7 @@ PanelWindow {
     readonly property int margin: Theme.px(11)
 
     property string open: "" // the popup that is showing
+    onOpenChanged: Osd.quiet = open === "volume" || open === "quick"
 
     // Takes a popup name, or a quick settings page: wifi, bluetooth, sound.
     function toggle(name: string): void {

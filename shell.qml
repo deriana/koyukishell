@@ -3,10 +3,12 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
+import qs.config
 import qs.services
 import qs.modules.bar
 import qs.modules.lock
 import qs.modules.notifications
+import qs.modules.osd
 import qs.modules.panels
 import qs.modules.wallpaper
 
@@ -43,6 +45,7 @@ ShellRoot {
     Toasts {}
     LockScreen {}
     DimVeil {}
+    OsdCard {}
     Component.onCompleted: Idle.begin()
     ScreenshotPanel {}
     ScreenshotCard {}
@@ -142,6 +145,54 @@ ShellRoot {
         onPressed: Screenshot.start()
     }
 
+    GlobalShortcut {
+        name: "volumeUp"
+        description: "Turn the volume up"
+        onPressed: {
+            Audio.nudge(Config.sound.step);
+            Osd.show("volume");
+        }
+    }
+    GlobalShortcut {
+        name: "volumeDown"
+        description: "Turn the volume down"
+        onPressed: {
+            Audio.nudge(-Config.sound.step);
+            Osd.show("volume");
+        }
+    }
+    GlobalShortcut {
+        name: "mute"
+        description: "Turn the sound off or on"
+        onPressed: {
+            Audio.toggleMute();
+            Osd.show("volume");
+        }
+    }
+    GlobalShortcut {
+        name: "micMute"
+        description: "Turn the microphone off or on"
+        onPressed: {
+            Audio.toggleMic();
+            Osd.show("mic");
+        }
+    }
+    GlobalShortcut {
+        name: "brightnessUp"
+        description: "Make the screen brighter"
+        onPressed: {
+            Brightness.nudge(Config.display.step);
+            Osd.show("brightness");
+        }
+    }
+    GlobalShortcut {
+        name: "brightnessDown"
+        description: "Make the screen darker"
+        onPressed: {
+            Brightness.nudge(-Config.display.step);
+            Osd.show("brightness");
+        }
+    }
     GlobalShortcut {
         name: "lock"
         description: "Lock the screen"

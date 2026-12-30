@@ -61,6 +61,11 @@ Singleton {
             sink.audio.muted = !sink.audio.muted;
     }
 
+    function toggleMic(): void {
+        if (source?.audio)
+            source.audio.muted = !source.audio.muted;
+    }
+
     PwObjectTracker {
         objects: Pipewire.nodes.values.filter(n => n.audio)
     }

@@ -85,6 +85,15 @@ for _, held in ipairs({ "", "CAPS + ", "SUPER + ", "SUPER + CAPS + " }) do
     hl.bind(held .. mod .. " + M", hl.dsp.global("quickshell:notifications"))
     hl.bind(held .. mod .. " + SHIFT + M", hl.dsp.global("quickshell:notificationsTest"))
 end
+-- Volume, and with SHIFT brightness. The laptop's own keys go to the real desktop,
+-- which changes the same volume and brightness, so those show here too.
+for _, held in ipairs({ "", "CAPS + ", "SUPER + ", "SUPER + CAPS + " }) do
+    for key, way in pairs({ Up = "Up", Down = "Down" }) do
+        hl.bind(held .. mod .. " + " .. key, hl.dsp.global("quickshell:volume" .. way), { repeating = true })
+        hl.bind(held .. mod .. " + SHIFT + " .. key, hl.dsp.global("quickshell:brightness" .. way), { repeating = true })
+    end
+end
+bind("U", hl.dsp.global("quickshell:mute"))
 bind("L", hl.dsp.global("quickshell:lock"))
 bind("O", hl.dsp.global("quickshell:overview"))
 bind("Q", hl.dsp.window.close())

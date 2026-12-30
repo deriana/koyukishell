@@ -11,6 +11,7 @@ Singleton {
     readonly property alias notifications: adapter.notifications
     readonly property alias display: adapter.display
     readonly property alias apps: adapter.apps
+    readonly property alias sound: adapter.sound
     readonly property alias pictures: adapter.pictures
     readonly property alias lock: adapter.lock
     readonly property alias idle: adapter.idle
@@ -84,10 +85,14 @@ Singleton {
                 property string least: "1920x1080" // smallest size, or any
                 property string colour: "" // one of Wallhaven's own, like 0066cc
             }
+            property JsonObject sound: JsonObject {
+                property int step: 10 // percent for one press of a volume key
+            }
             property JsonObject apps: JsonObject {
                 property string terminal: "foot"
             }
             property JsonObject display: JsonObject {
+                property int step: 10 // percent for one press of a brightness key
                 property int nightTemperature: 4200 // kelvin, lower is warmer
             }
         }

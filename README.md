@@ -8,7 +8,7 @@ Try it without touching the running desktop:
 
 Inside the test window the mod key is `ALT`: `ALT+T` terminal, `ALT+Q` close,
 `ALT+1..0` workspaces, `ALT` alone or `ALT+SPACE` launcher, `ALT+V` clipboard, `ALT+W` wallpaper,
-`ALT+S` screenshot, `ALT+L` lock, `ALT+M` notifications (`SHIFT` sends a trial one), `SUPER+TAB` or `ALT+O` all workspaces, `ALT+N` switch windows (`SHIFT` goes back), `ALT+R` restart the shell. Saved changes load by themselves,
+`ALT+Up`/`ALT+Down` volume (with `SHIFT` brightness), `ALT+U` mute, `ALT+S` screenshot, `ALT+L` lock, `ALT+M` notifications (`SHIFT` sends a trial one), `SUPER+TAB` or `ALT+O` all workspaces, `ALT+N` switch windows (`SHIFT` goes back), `ALT+R` restart the shell. Saved changes load by themselves,
 but a new file or type sometimes needs that restart.
 
 On a touchpad, hold `ALT` and move two fingers: up and down for all workspaces,
