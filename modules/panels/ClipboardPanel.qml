@@ -25,10 +25,19 @@ SearchPanel {
         Clipboard.refresh();
     }
     // Items copied since last time arrive above the selection; start at the newest.
-    onResultsChanged: {
-        if (loading)
-            Qt.callLater(toTop);
-        loading = false;
+    Connections {
+        target: Clipboard
+        function onRead(): void {
+            if (root.loading)
+                Qt.callLater(root.toTop);
+            root.loading = false;
+        }
+    }
+    // Read once ahead, so that the first time opens as fast as the rest.
+    Timer {
+        running: true
+        interval: 4000
+        onTriggered: Clipboard.refresh()
     }
     onPicked: entry => {
         Clipboard.copy(entry, false);

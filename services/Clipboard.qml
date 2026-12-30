@@ -16,10 +16,13 @@ Singleton {
     readonly property var pins: store.pins
     readonly property int loose: history.filter(e => !pinFor(e)).length
     // Pinned first, then newest first.
-    readonly property list<var> all: [...pins.map(p => describe(p.id, p.preview, p.file)), ...history.filter(e => !pinFor(e))]
-    readonly property list<var> history: listed.map(l => describe(l.id, l.preview, ""))
-    property list<var> listed: []
-    property list<string> existing: [] // paths in the history that are there now
+    readonly property var all: [...pins.map(p => describe(p.id, p.preview, p.file)), ...history.filter(e => !pinFor(e))]
+    readonly property var history: listed.map(l => describe(l.id, l.preview, ""))
+    property var listed: []
+    property string raw: "" // what those were read from
+    property var existing: [] // paths in the history that are there now
+
+    signal read
 
     // The files an item stands for: file managers copy them as paths, one a line.
     function pathsIn(preview: string): list<string> {
@@ -59,7 +62,7 @@ Singleton {
         return pins.find(p => p.id === entry.id || whole && p.preview === entry.preview);
     }
 
-    function search(text: string): list<var> {
+    function search(text: string): var {
         const wanted = text.trim().toLowerCase();
         return wanted ? all.filter(e => `${e.text} ${e.note} ${e.preview}`.toLowerCase().includes(wanted)) : all;
     }
@@ -134,6 +137,12 @@ Singleton {
         command: ["cliphist", "-preview-width", "400", "list"]
         stdout: StdioCollector {
             onStreamFinished: {
+                // Mostly nothing was copied since, and hundreds of items take a while.
+                if (text === root.raw) {
+                    root.read();
+                    return;
+                }
+                root.raw = text;
                 root.listed = text.split("\n").filter(l => l.includes("\t")).map(l => {
                     const at = l.indexOf("\t");
                     return { id: l.slice(0, at), preview: l.slice(at + 1) };
@@ -141,6 +150,7 @@ Singleton {
                 const paths = new Set([].concat(...[...root.listed, ...root.pins].map(e => root.pathsIn(e.preview))));
                 looker.command = ["sh", "-c", 'for p; do [ -e "$p" ] && printf "%s\\n" "$p"; done; :', "sh", ...paths];
                 looker.running = true;
+                root.read();
             }
         }
     }
@@ -149,7 +159,11 @@ Singleton {
         id: looker
 
         stdout: StdioCollector {
-            onStreamFinished: root.existing = text.split("\n").filter(p => p)
+            onStreamFinished: {
+                const there = text.split("\n").filter(p => p);
+                if (there.join("\n") !== root.existing.join("\n"))
+                    root.existing = there;
+            }
         }
     }
 

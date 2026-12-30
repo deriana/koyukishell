@@ -14,7 +14,8 @@ CenterPanel {
     property alias delegate: list.delegate
     // What makes two entries the same one, for plain objects.
     property alias entryKey: entries.objectProp
-    property list<var> results: []
+    property var results: []
+    property int most: 60 // rows made so far; more come while scrolling
     property bool footed: false
     property string emptyText: "Nothing found"
     default property alias footer: foot.data
@@ -38,6 +39,7 @@ CenterPanel {
     }
 
     onOpened: {
+        most = 60;
         search.text = "";
         toTop();
         list.pointing = false;
@@ -104,7 +106,11 @@ CenterPanel {
             model: ScriptModel {
                 id: entries
 
-                values: root.results
+                values: root.results.slice(0, root.most)
+            }
+            onContentYChanged: {
+                if (count < root.results.length && contentY + 2 * height > contentHeight)
+                    root.most = count + 60;
             }
             onCountChanged: {
                 if (count > 0 && currentIndex < 0)
