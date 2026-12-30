@@ -275,7 +275,7 @@ BarPopup {
             }
             Rectangle {
                 anchors.fill: parent
-                radius: parent.radius
+                radius: picker.radius
                 color: Theme.tint(0.12)
                 border.width: root.choosing ? Theme.px(2) : 0
                 border.color: Theme.edge
