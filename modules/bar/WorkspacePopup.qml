@@ -110,7 +110,8 @@ PopupWindow {
 
                     required property var modelData
                     readonly property string appId: modelData.wayland?.appId ?? ""
-                    readonly property DesktopEntry entry: DesktopEntries.heuristicLookup(appId)
+                    // Reading the list makes this look again once the app entries have loaded.
+                    readonly property DesktopEntry entry: DesktopEntries.applications.values.length > 0 ? DesktopEntries.heuristicLookup(appId) : null
 
                     Layout.fillWidth: true
                     implicitHeight: Theme.px(54)
