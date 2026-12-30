@@ -1,0 +1,54 @@
+pragma Singleton
+
+import Quickshell
+import Quickshell.Io
+
+// User settings, stored in config.json. Saving the file applies it at once.
+Singleton {
+    readonly property alias theme: adapter.theme
+    readonly property alias bar: adapter.bar
+    readonly property alias workspaces: adapter.workspaces
+
+    function save(): void {
+        file.writeAdapter();
+    }
+
+    FileView {
+        id: file
+
+        path: Quickshell.shellPath("config.json")
+        blockLoading: true
+        watchChanges: true
+        onFileChanged: reload()
+        onLoadFailed: error => {
+            if (error === FileViewError.FileNotFound)
+                writeAdapter();
+        }
+
+        JsonAdapter {
+            id: adapter
+
+            property JsonObject theme: JsonObject {
+                property string palette: "Auto" // Auto, Sky, Moss, Plum, Amber
+                property string wallpaper: "stairs" // file name in assets/wallpapers, or a full path
+                property bool dark: true
+                property real scale: 1 // grows text, icons and the bar together
+                property real rounding: 1 // 0 is square
+                property string font: "JetBrainsMono Nerd Font"
+            }
+            property JsonObject bar: JsonObject {
+                property string position: "top" // top, bottom, left, right
+                property bool visualizer: true
+                property string clock: "24h" // 24h, 12h, seconds
+                property string date: "day" // day, short, long
+                property bool cpu: true
+                property bool memory: true
+            }
+            property JsonObject workspaces: JsonObject {
+                property int count: 5
+                property string marks: "numbers" // numbers, kanji, dots
+                property bool showEmpty: true
+            }
+        }
+    }
+}

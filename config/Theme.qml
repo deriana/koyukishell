@@ -1,0 +1,61 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+
+// Colours and sizes from the Green Hour spec sheet.
+Singleton {
+    id: root
+
+    readonly property var wallpaperPalettes: ({
+            "stairs": "Sky",
+            "torii-lake": "Moss",
+            "sea-at-dusk": "Plum",
+            "autumn-field": "Amber"
+        })
+    readonly property var darkPalettes: ({
+            Sky: { solid: "#2a3c4d", field: "#22313f", accent: "#b3bee2", ink: "#263746", ink2: "#33475a", edge: "#596880", text: "#f7e6da", sub: "#ccd6e0", dim: "#a0b1c2", alert: "#ecc3ca", base: "#3f576b" },
+            Moss: { solid: "#1d3a33", field: "#162d28", accent: "#a9d8a8", ink: "#17332c", ink2: "#2a4a41", edge: "#4d705b", text: "#f5efd8", sub: "#c5dccf", dim: "#97b8a8", alert: "#f0b3a8", base: "#2f6b5a" },
+            Plum: { solid: "#3d2c45", field: "#312338", accent: "#eeb4c4", ink: "#352440", ink2: "#4b3856", edge: "#795a70", text: "#fbeae6", sub: "#dccbdc", dim: "#b8a4bd", alert: "#f3c892", base: "#54405f" },
+            Amber: { solid: "#3f2d29", field: "#332420", accent: "#efb57c", ink: "#3a2722", ink2: "#523a33", edge: "#7b5b45", text: "#fbecd9", sub: "#dfcdbd", dim: "#bca597", alert: "#f2a59c", base: "#5b3d36" }
+        })
+    readonly property var lightPalettes: ({
+            Sky: { solid: "#edf4fc", field: "#d8e5f1", accent: "#526198", ink: "#f8fafd", ink2: "#f8fafd", edge: "#b8c2da", text: "#1a2d3f", sub: "#384d60", dim: "#455a6f", alert: "#a8353e", base: "#a5c1dd" },
+            Moss: { solid: "#ebf6f3", field: "#d5e8e2", accent: "#2d7430", ink: "#f5fcfa", ink2: "#f5fcfa", edge: "#aacab1", text: "#10322b", sub: "#30524a", dim: "#3e6057", alert: "#a8353e", base: "#9cc9bd" },
+            Plum: { solid: "#f7f1fa", field: "#e8dfed", accent: "#984c65", ink: "#fcf9fe", ink2: "#fcf9fe", edge: "#d7b9c7", text: "#33253a", sub: "#53445a", dim: "#615169", alert: "#8c5007", base: "#cab5d5" },
+            Amber: { solid: "#fcf1ee", field: "#f1deda", accent: "#8f5400", ink: "#fdf9f8", ink2: "#fdf9f8", edge: "#d7bc9d", text: "#3e231e", sub: "#5f423c", dim: "#6e5049", alert: "#a8353e", base: "#dcb3a9" }
+        })
+
+    readonly property bool dark: Config.theme.dark
+    readonly property string paletteName: darkPalettes[Config.theme.palette] ? Config.theme.palette : (wallpaperPalettes[Config.theme.wallpaper] ?? "Sky")
+    readonly property var palette: (dark ? darkPalettes : lightPalettes)[paletteName]
+
+    readonly property color solid: palette.solid
+    readonly property color field: palette.field
+    readonly property color accent: palette.accent
+    readonly property color ink: palette.ink
+    readonly property color ink2: palette.ink2
+    readonly property color edge: palette.edge
+    readonly property color text: palette.text
+    readonly property color sub: palette.sub
+    readonly property color dim: palette.dim
+    readonly property color alert: palette.alert
+    readonly property color base: palette.base
+
+    readonly property string font: Config.theme.font
+    readonly property int quick: 180
+
+    // Design pixels to screen pixels.
+    function px(v: real): int {
+        return Math.round(v * Config.theme.scale);
+    }
+
+    function radius(v: real): real {
+        return v * Config.theme.scale * Config.theme.rounding;
+    }
+
+    // The text colour at a given strength, for hover and tile backgrounds.
+    function tint(strength: real): color {
+        return Qt.alpha(text, strength);
+    }
+}
