@@ -13,7 +13,6 @@ BarPopup {
     property bool choosing: false // the player list is unfolded
     readonly property real length: player?.lengthSupported ? player.length : 0
 
-    reserve: 520
     onShownChanged: choosing = false
 
     // Players only report the position when asked.
@@ -31,188 +30,225 @@ BarPopup {
         color: Theme.sub
     }
 
-    ColumnLayout {
+    Item {
         visible: root.player !== null
         width: parent.width
-        spacing: 0
+        height: controls.implicitHeight
 
-        // Which app this controls. With one player it is only a label.
+        ColumnLayout {
+            id: controls
+
+            width: parent.width
+            spacing: 0
+
+            // The app picker floats over this space, so opening it moves nothing.
+            Item {
+                Layout.fillWidth: true
+                Layout.bottomMargin: Theme.px(12)
+                implicitHeight: Theme.px(40)
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: Theme.px(14)
+
+                ClippingRectangle {
+                    implicitWidth: Theme.px(84)
+                    implicitHeight: Theme.px(84)
+                    radius: Theme.radius(20)
+                    bottomLeftRadius: Theme.radius(6)
+                    color: Theme.tint(0.12)
+
+                    Icon {
+                        anchors.centerIn: parent
+                        visible: art.status !== Image.Ready
+                        name: "music"
+                        size: 34
+                        color: Theme.dim
+                    }
+                    Image {
+                        id: art
+
+                        anchors.fill: parent
+                        source: root.player?.trackArtUrl ?? ""
+                        fillMode: Image.PreserveAspectCrop
+                        sourceSize.width: Theme.px(168)
+                        asynchronous: true
+                    }
+                }
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: Theme.px(3)
+
+                    Label {
+                        Layout.fillWidth: true
+                        text: root.player?.trackTitle || root.player?.identity || ""
+                        size: 16
+                        wrapMode: Text.Wrap
+                        maximumLineCount: 2
+                        elide: Text.ElideRight
+                    }
+                    Label {
+                        Layout.fillWidth: true
+                        text: root.player?.trackArtist ?? ""
+                        size: 14
+                        color: Theme.sub
+                        elide: Text.ElideRight
+                    }
+                }
+            }
+
+            SliderBar {
+                id: seek
+
+                Layout.fillWidth: true
+                Layout.topMargin: Theme.px(13)
+                enabled: root.length > 0 && (root.player?.canSeek ?? false)
+                value: root.length > 0 ? root.player.position / root.length : 0
+                step: root.length > 0 ? 5 / root.length : 0
+                onReleased: value => root.player.position = value * root.length
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.topMargin: Theme.px(2)
+
+                Label {
+                    text: Players.clock(seek.shown * root.length)
+                    size: 14
+                    color: Theme.sub
+                }
+                Item {
+                    Layout.fillWidth: true
+                }
+                Label {
+                    text: root.length > 0 ? Players.clock(root.length) : "Live"
+                    size: 14
+                    color: Theme.sub
+                }
+            }
+
+            RowLayout {
+                Layout.alignment: Qt.AlignHCenter
+                Layout.topMargin: Theme.px(6)
+                spacing: Theme.px(14)
+
+                IconButton {
+                    icon: "previous"
+                    iconSize: 22
+                    iconWeight: 2
+                    side: 44
+                    round: 15
+                    enabled: root.player?.canGoPrevious ?? false
+                    onClicked: root.player.previous()
+                }
+                Cut {
+                    implicitWidth: Theme.px(64)
+                    implicitHeight: Theme.px(46)
+                    round: 18
+                    tight: 6
+                    color: playArea.containsMouse ? Qt.tint(Theme.accent, Theme.tint(0.16)) : Theme.accent
+
+                    Icon {
+                        anchors.centerIn: parent
+                        name: root.player?.isPlaying ? "pause" : "play"
+                        size: 24
+                        weight: 3
+                        color: Theme.ink
+                    }
+                    MouseArea {
+                        id: playArea
+
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: Players.toggle(root.player)
+                    }
+                }
+                IconButton {
+                    icon: "next"
+                    iconSize: 22
+                    iconWeight: 2
+                    side: 44
+                    round: 15
+                    enabled: root.player?.canGoNext ?? false
+                    onClicked: root.player.next()
+                }
+            }
+        }
+
+        // A click beside the open picker only closes it.
+        MouseArea {
+            anchors.fill: parent
+            enabled: root.choosing
+            onClicked: root.choosing = false
+        }
+
+        // Which app this controls. The others unfold below it.
         Rectangle {
-            Layout.fillWidth: true
-            Layout.bottomMargin: Theme.px(12)
-            implicitHeight: picker.implicitHeight + Theme.px(6)
+            width: parent.width
+            height: Theme.px(40) + (root.choosing ? others.implicitHeight + Theme.px(3) : 0)
+            radius: Theme.radius(16)
+            color: Theme.field
+            border.width: Theme.px(2)
+            border.color: root.choosing ? Theme.edge : Theme.field
             clip: true
 
-            Behavior on implicitHeight {
-                enabled: root.visible
+            Behavior on height {
                 NumberAnimation {
                     duration: Theme.quick
                     easing.type: Easing.OutCubic
                 }
             }
+            Behavior on border.color {
+                ColorAnimation {
+                    duration: Theme.quick
+                }
+            }
 
-            radius: Theme.radius(16)
-            color: Theme.field
-
-            ColumnLayout {
-                id: picker
-
+            PlayerRow {
                 x: Theme.px(3)
                 y: Theme.px(3)
                 width: parent.width - Theme.px(6)
-                spacing: Theme.px(2)
+                player: root.player
+                clickable: Players.all.length > 1
+                unfolds: clickable
+                unfolded: root.choosing
+                onClicked: root.choosing = !root.choosing
+            }
 
-                PlayerRow {
-                    player: root.player
-                    clickable: Players.all.length > 1
-                    unfolds: clickable
-                    unfolded: root.choosing
-                    onClicked: root.choosing = !root.choosing
+            Column {
+                id: others
+
+                x: Theme.px(3)
+                y: Theme.px(40)
+                width: parent.width - Theme.px(6)
+                spacing: Theme.px(2)
+                enabled: root.choosing
+                opacity: root.choosing ? 1 : 0
+
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: Theme.quick
+                    }
                 }
+
                 Repeater {
-                    model: root.choosing ? Players.all : []
+                    model: Players.all.filter(p => p !== root.player)
 
                     PlayerRow {
                         required property MprisPlayer modelData
 
+                        width: others.width
                         player: modelData
-                        current: modelData === root.player
                         detailed: true
                         onClicked: {
-                            Players.choose(modelData);
                             root.choosing = false;
+                            Players.choose(modelData);
                         }
                     }
                 }
-            }
-        }
-
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: Theme.px(14)
-
-            ClippingRectangle {
-                implicitWidth: Theme.px(84)
-                implicitHeight: Theme.px(84)
-                radius: Theme.radius(20)
-                bottomLeftRadius: Theme.radius(6)
-                color: Theme.tint(0.12)
-
-                Icon {
-                    anchors.centerIn: parent
-                    visible: art.status !== Image.Ready
-                    name: "music"
-                    size: 34
-                    color: Theme.dim
-                }
-                Image {
-                    id: art
-
-                    anchors.fill: parent
-                    source: root.player?.trackArtUrl ?? ""
-                    fillMode: Image.PreserveAspectCrop
-                    sourceSize.width: Theme.px(168)
-                    asynchronous: true
-                }
-            }
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: Theme.px(3)
-
-                Label {
-                    Layout.fillWidth: true
-                    text: root.player?.trackTitle || root.player?.identity || ""
-                    size: 16
-                    wrapMode: Text.Wrap
-                    maximumLineCount: 2
-                    elide: Text.ElideRight
-                }
-                Label {
-                    Layout.fillWidth: true
-                    text: root.player?.trackArtist ?? ""
-                    size: 14
-                    color: Theme.sub
-                    elide: Text.ElideRight
-                }
-            }
-        }
-
-        SliderBar {
-            id: seek
-
-            Layout.fillWidth: true
-            Layout.topMargin: Theme.px(13)
-            enabled: root.length > 0 && (root.player?.canSeek ?? false)
-            value: root.length > 0 ? root.player.position / root.length : 0
-            step: root.length > 0 ? 5 / root.length : 0
-            onReleased: value => root.player.position = value * root.length
-        }
-
-        RowLayout {
-            Layout.fillWidth: true
-            Layout.topMargin: Theme.px(2)
-
-            Label {
-                text: Players.clock(seek.shown * root.length)
-                size: 14
-                color: Theme.sub
-            }
-            Item {
-                Layout.fillWidth: true
-            }
-            Label {
-                text: root.length > 0 ? Players.clock(root.length) : "Live"
-                size: 14
-                color: Theme.sub
-            }
-        }
-
-        RowLayout {
-            Layout.alignment: Qt.AlignHCenter
-            Layout.topMargin: Theme.px(6)
-            spacing: Theme.px(14)
-
-            IconButton {
-                icon: "previous"
-                iconSize: 22
-                iconWeight: 2
-                side: 44
-                round: 15
-                enabled: root.player?.canGoPrevious ?? false
-                onClicked: root.player.previous()
-            }
-            Cut {
-                implicitWidth: Theme.px(64)
-                implicitHeight: Theme.px(46)
-                round: 18
-                tight: 6
-                color: playArea.containsMouse ? Qt.tint(Theme.accent, Theme.tint(0.16)) : Theme.accent
-
-                Icon {
-                    anchors.centerIn: parent
-                    name: root.player?.isPlaying ? "pause" : "play"
-                    size: 24
-                    weight: 3
-                    color: Theme.ink
-                }
-                MouseArea {
-                    id: playArea
-
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: Players.toggle(root.player)
-                }
-            }
-            IconButton {
-                icon: "next"
-                iconSize: 22
-                iconWeight: 2
-                side: 44
-                round: 15
-                enabled: root.player?.canGoNext ?? false
-                onClicked: root.player.next()
             }
         }
     }

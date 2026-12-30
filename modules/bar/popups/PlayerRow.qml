@@ -6,25 +6,22 @@ import qs.config
 import qs.components
 import qs.services
 
-// One music app: the head of the player list, or a choice in it.
+// One music app: the head of the player picker, or a choice in it.
 Cut {
     id: root
 
     required property MprisPlayer player
     property bool clickable: true
-    property bool current: false
     property bool detailed: false // also name the track
     property bool unfolds: false
     property bool unfolded: false
-    readonly property color ink: current ? Theme.ink : Theme.text
 
     signal clicked
 
-    Layout.fillWidth: true
     implicitHeight: Theme.px(detailed ? 48 : 34)
     round: 13
     tight: 4
-    color: current ? Theme.accent : area.containsMouse ? Theme.tint(0.1) : Theme.tint(0)
+    color: area.containsMouse ? Theme.tint(0.1) : Theme.tint(0)
 
     Behavior on color {
         ColorAnimation {
@@ -49,7 +46,6 @@ Cut {
             visible: !appIcon.visible
             name: "music"
             size: 20
-            color: root.ink
         }
         ColumnLayout {
             Layout.fillWidth: true
@@ -58,7 +54,6 @@ Cut {
             Label {
                 Layout.fillWidth: true
                 text: root.player?.identity ?? ""
-                color: root.ink
                 elide: Text.ElideRight
             }
             Label {
@@ -66,7 +61,7 @@ Cut {
                 Layout.fillWidth: true
                 text: root.player?.trackTitle ?? ""
                 size: 14
-                color: root.current ? Theme.ink2 : Theme.sub
+                color: Theme.sub
                 elide: Text.ElideRight
             }
         }
@@ -74,7 +69,6 @@ Cut {
             visible: root.detailed && (root.player?.isPlaying ?? false)
             name: "speaker"
             size: 17
-            color: root.ink
         }
         Icon {
             visible: root.unfolds
