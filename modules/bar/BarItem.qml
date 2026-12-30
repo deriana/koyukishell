@@ -15,6 +15,7 @@ Item {
     default property alias content: grid.data
 
     signal clicked
+    signal menuAsked // the right button
     signal scrolled(int step)
 
     Layout.alignment: Qt.AlignCenter
@@ -57,7 +58,8 @@ Item {
         enabled: root.button
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: root.clicked()
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onClicked: event => event.button === Qt.RightButton ? root.menuAsked() : root.clicked()
         onWheel: wheel => {
             if (Touch.lifted(wheel.angleDelta))
                 return;

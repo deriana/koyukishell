@@ -5,12 +5,14 @@ import Quickshell.Wayland
 import qs.config
 import qs.components
 import qs.services
+import Quickshell.Widgets
 
 Pill {
     id: root
 
     property string open: ""
     property alias volumeItem: volume
+    property alias trayItem: tray
     readonly property bool chatOpen: ToplevelManager.toplevels.values.some(t => /discord|vesktop|telegram|slack|whatsapp/i.test(t.appId))
     readonly property UPowerDevice battery: UPower.displayDevice
 
@@ -23,7 +25,7 @@ Pill {
         const wanted = ["cpu", "temperature", "memory", "swap", "storage", "fan", "graphics", "network"].filter(k => Config.bar[k]);
         if (!vertical)
             return wanted;
-        const sizes = { weather: 60, volume: 60, battery: 60, mic: 28, chat: 28, wifi: 28, bluetooth: 28, bell: 34, power: 34 };
+        const sizes = { weather: 60, volume: 60, battery: 60, mic: 28, chat: 28, tray: 28, wifi: 28, bluetooth: 28, bell: 34, power: 34 };
         const rest = Object.entries(sizes).reduce((sum, [k, v]) => sum + (Config.bar[k] ? v : 0), 20);
         return wanted.slice(0, Math.max(0, Math.floor((room - Theme.px(rest)) / Theme.px(60))));
     }
@@ -199,6 +201,79 @@ Pill {
             name: "coffee"
             size: 18
             color: Theme.accent
+        }
+    }
+
+    BarItem {
+        id: tray
+
+        visible: Config.bar.tray && Tray.items.length > 0 && !icons.used
+        vertical: root.vertical
+        button: true
+        active: root.open === "tray"
+        onClicked: root.toggled("tray")
+
+        Icon {
+            id: drawer
+
+            Layout.alignment: Qt.AlignCenter
+            name: "tray"
+            size: 18
+
+            Rectangle {
+                visible: Tray.calls
+                x: drawer.width - width + Theme.px(1)
+                width: Theme.px(8)
+                height: width
+                radius: width / 2
+                color: Theme.alert
+            }
+        }
+    }
+    Repeater {
+        id: icons
+
+        readonly property bool used: Config.bar.tray && Config.bar.trayAs === "icons"
+
+        model: used ? Tray.items : []
+
+        BarItem {
+            id: resident
+
+            required property var modelData
+
+            vertical: root.vertical
+            button: true
+            pad: 5
+            onClicked: {
+                if (modelData.onlyMenu)
+                    menuAsked();
+                else
+                    modelData.activate();
+            }
+            onMenuAsked: {
+                const closed = root.open !== "tray";
+                Tray.asked = modelData; // an open one answers at once
+                if (closed)
+                    root.toggled("tray");
+            }
+
+            IconImage {
+                id: face
+
+                Layout.alignment: Qt.AlignCenter
+                implicitSize: Theme.px(18)
+                source: resident.modelData.icon
+
+                Rectangle {
+                    visible: Tray.calling(resident.modelData)
+                    x: face.width - width + Theme.px(1)
+                    width: Theme.px(8)
+                    height: width
+                    radius: width / 2
+                    color: Theme.alert
+                }
+            }
         }
     }
 

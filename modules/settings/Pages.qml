@@ -189,6 +189,7 @@ Singleton {
                 Object.assign(wid("Fan", "fan"), { words: "kipas" }),
                 wid("Graphics speed", "graphics"),
                 wid("Network speed", "network"),
+                Object.assign(wid("Background apps", "tray", "trayAs", [["button", "One button"], ["icons", "Icons"]]), { words: "tray discord steam latar" }),
                 wid("Volume", "volume", "volumeAs", [["both", "Both"], ["icon", "Icon"], ["number", "Number"]]),
                 wid("Microphone", "mic"),
                 wid("Chat", "chat"),

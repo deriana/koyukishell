@@ -142,7 +142,7 @@ PanelWindow {
     // A click anywhere else closes the popup.
     HyprlandFocusGrab {
         active: root.open !== ""
-        windows: [root, calendar, music, volume, quick, notifications, power, battery, system]
+        windows: [root, calendar, tray, music, volume, quick, notifications, power, battery, system]
         onCleared: root.open = ""
     }
 
@@ -158,6 +158,8 @@ PanelWindow {
             context: Qt.ApplicationShortcut
             enabled: root.open !== ""
             onActivated: {
+                if (root.open === "tray" && tray.back())
+                    return;
                 if (quick.page)
                     quick.page = "";
                 else
@@ -180,6 +182,22 @@ PanelWindow {
         position: root.position
         target: middle
         shown: root.open === "music"
+    }
+
+    TrayPopup {
+        id: tray
+
+        position: root.position
+        target: end
+        shown: root.open === "tray"
+        onDone: root.open = ""
+    }
+    Connections {
+        target: Tray
+        function onItemsChanged(): void {
+            if (Tray.items.length === 0 && root.open === "tray")
+                root.open = "";
+        }
     }
 
     VolumePopup {

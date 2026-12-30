@@ -97,6 +97,8 @@ Singleton {
             property string date: "day" // day, short, long
             property bool dateOn: true
             property bool weather: false
+            property bool tray: true // apps in the background, while there are any
+            property string trayAs: "button" // button, icons
             property bool cpu: true
             property string cpuAs: "percent" // percent, meter, speed
             property bool temperature: true
