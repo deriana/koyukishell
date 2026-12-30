@@ -92,8 +92,8 @@ hl.config({
     general = { gaps_in = 5, gaps_out = 10, border_size = 2 },
     decoration = { rounding = 22, rounding_power = 2, shadow = { enabled = false } },
 })
--- Its settings are a window like any other, so it floats.
-hl.window_rule({ match = { class = "org.quickshell", title = "Settings" }, float = true, center = true, size = "880 720" })
+-- Its settings are a window like any other, so it floats, and comes along to other workspaces.
+hl.window_rule({ match = { class = "org.quickshell", title = "Settings" }, float = true, pin = true, center = true, size = "880 720" })
 -- The shell turns blur on, and this off when its settings want it for panels only.
 koyuki_plain = hl.window_rule({ name = "koyuki-plain", match = { class = ".*" }, no_blur = true })
 -- The shell's own surfaces already move by themselves.
