@@ -26,6 +26,10 @@ Singleton {
         file.writeAdapter();
     }
 
+    // The first reader waits for the file. Otherwise everything is drawn once with the
+    // defaults, and the bundled wallpaper flashes by at every start.
+    Component.onCompleted: file.waitForJob()
+
     // For sliders, which change many times a second.
     function saveSoon(): void {
         later.restart();
