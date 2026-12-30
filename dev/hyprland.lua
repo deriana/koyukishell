@@ -33,6 +33,8 @@ hl.config({
 hl.curve("pop", { type = "bezier", points = { { 0, 0 }, { 0.58, 1 } } })
 hl.animation({ leaf = "windowsIn", enabled = true, speed = 1.8, bezier = "pop", style = "popin 97%" })
 
+hl.window_rule({ match = { class = "org.quickshell", title = "Settings" }, float = true, center = true, size = "880 720" })
+
 -- This writes to the everyday clipboard history. When a copied-from app closes,
 -- cliphist drops the newest item, which here could be one from the real desktop,
 -- so that event is left out. Set CLIPHIST_DB_PATH to use a separate history.
@@ -95,6 +97,7 @@ for _, held in ipairs({ "", "CAPS + ", "SUPER + ", "SUPER + CAPS + " }) do
 end
 bind("U", hl.dsp.global("quickshell:mute"))
 bind("L", hl.dsp.global("quickshell:lock"))
+bind("I", hl.dsp.global("quickshell:settings"))
 bind("O", hl.dsp.global("quickshell:overview"))
 bind("Q", hl.dsp.window.close())
 bind("F", hl.dsp.window.fullscreen({ action = "toggle" }))

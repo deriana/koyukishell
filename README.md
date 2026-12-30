@@ -22,6 +22,7 @@ Keys for windows, workspaces and apps stay the same. These are Koyuki Shell's:
 | `SUPER+V`, `SUPER+.` | clipboard, emoji |
 | `Print`, `SUPER+SHIFT+S` | screenshot |
 | `CTRL+ALT+R`, `SUPER+SHIFT+C` | record, pick a colour |
+| `SUPER+I` | settings |
 | `SUPER+L`, `CTRL+ALT+Delete` | lock, power menu |
 | four fingers down | leave all workspaces, or sleep |
 | `CTRL+SUPER+ALT+R` | restart the shell |
@@ -36,7 +37,7 @@ Try it without touching the running desktop:
 
 Inside the test window the mod key is `ALT`: `ALT+T` terminal, `ALT+Q` close,
 `ALT+1..0` workspaces, `ALT` alone or `ALT+SPACE` launcher, `ALT+V` clipboard, `ALT+W` wallpaper,
-`ALT+Up`/`ALT+Down` volume (with `SHIFT` brightness), `ALT+U` mute, `ALT+S` screenshot, `ALT+L` lock, `ALT+M` notifications (`SHIFT` sends a trial one), `SUPER+TAB` or `ALT+O` all workspaces, `ALT+N` switch windows (`SHIFT` goes back), `ALT+R` restart the shell. Saved changes load by themselves,
+`ALT+Up`/`ALT+Down` volume (with `SHIFT` brightness), `ALT+U` mute, `ALT+S` screenshot, `ALT+L` lock, `ALT+I` settings, `ALT+M` notifications (`SHIFT` sends a trial one), `SUPER+TAB` or `ALT+O` all workspaces, `ALT+N` switch windows (`SHIFT` goes back), `ALT+R` restart the shell. Saved changes load by themselves,
 but a new file or type sometimes needs that restart.
 
 On a touchpad, hold `ALT` and move two fingers: up and down for all workspaces,
@@ -54,7 +55,14 @@ shows whatever is on that part of the real screen, so keep the window in view.
 Only one program can receive notifications, and that stays the real desktop. To
 try them here with real apps, start the window with `dev/nested.sh notifications`.
 
-Settings live in `config.json` and reload when saved.
+## Settings
+
+`SUPER+I`, the button beside the brightness slider, or "settings" in the launcher. They live in
+`config.json`, which also reloads when it is edited by hand.
+
+Keyboard, touchpad and window options show what the Hyprland config says. Only what is changed
+here goes over it, and Reset gives it back. A new screen scale goes back by itself after 12
+seconds unless it is kept. From a script: `qs -c koyuki ipc call settings open Bar`.
 
 ## Bar popups
 
