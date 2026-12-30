@@ -9,9 +9,9 @@ import qs.services
 BarPopup {
     id: root
 
+    property bool more: false // the lesser figures are unfolded
     property string by: "cpu" // what the programs are sorted by: cpu, memory
-    readonly property list<var> top: [...SystemUsage.busy].sort((a, b) => b[by] - a[by]).slice(0, 5)
-    readonly property real most: Math.max(by === "cpu" ? 0.05 : 1, top[0]?.[by] ?? 0)
+    readonly property list<var> top: [...SystemUsage.busy].sort((a, b) => b[by] - a[by]).slice(0, 3)
 
     function gb(v: real): string {
         return v.toFixed(1);
@@ -23,32 +23,15 @@ BarPopup {
     }
 
     align: "end"
+    cardWidth: 340
+    reserve: 460
 
-    onShownChanged: SystemUsage.watch(shown)
+    onShownChanged: {
+        SystemUsage.watch(shown);
+        more = false;
+    }
     Component.onDestruction: if (shown)
         SystemUsage.watch(false)
-
-    component Track: Rectangle {
-        property real level: 0
-        property color fill: Theme.accent
-
-        implicitHeight: Theme.px(6)
-        radius: Theme.radius(3)
-        color: Theme.tint(0.22)
-
-        Rectangle {
-            width: parent.width * Math.max(0, Math.min(1, parent.level))
-            height: parent.height
-            radius: parent.radius
-            color: parent.fill
-
-            Behavior on width {
-                NumberAnimation {
-                    duration: Theme.quick
-                }
-            }
-        }
-    }
 
     component Arc: ShapePath {
         id: arc
@@ -78,9 +61,10 @@ BarPopup {
         required property string icon
         required property string name
         required property string value
-        property string more: ""
+        property string detail: ""
         property real level: 0
         property bool alarm: false
+        property string sorts: "" // what a click sorts the programs by
         readonly property color ink: alarm ? Theme.alert : Theme.accent
         property real shownLevel: Math.max(0, Math.min(1, level))
 
@@ -123,6 +107,12 @@ BarPopup {
                 size: 18
                 color: ring.ink
             }
+            MouseArea {
+                anchors.fill: parent
+                enabled: ring.sorts !== ""
+                cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                onClicked: root.by = ring.sorts
+            }
         }
         Label {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -132,7 +122,7 @@ BarPopup {
         }
         Label {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: ring.more
+            text: ring.detail
             size: 13
             color: Theme.sub
         }
@@ -169,26 +159,26 @@ BarPopup {
         }
     }
 
-    // The three that matter.
-    Item {
+    ColumnLayout {
         width: parent.width
-        height: Theme.px(204)
+        spacing: Theme.px(12)
 
         Row {
             id: rings
 
             readonly property int count: SystemUsage.hasHeat ? 3 : 2
 
-            anchors.verticalCenter: parent.verticalCenter
-            width: parent.width
+            Layout.fillWidth: true
+            Layout.topMargin: Theme.px(4)
 
             Ring {
                 width: rings.width / rings.count
                 icon: "cpu"
                 name: "Processor"
                 value: `${Math.round(SystemUsage.cpu * 100)}%`
-                more: `${SystemUsage.speed.toFixed(1)} GHz`
+                detail: `${SystemUsage.speed.toFixed(1)} GHz`
                 level: SystemUsage.cpu
+                sorts: "cpu"
             }
             Ring {
                 visible: SystemUsage.hasHeat
@@ -196,7 +186,7 @@ BarPopup {
                 icon: "heat"
                 name: "Heat"
                 value: `${Math.round(SystemUsage.heat)}°`
-                more: SystemUsage.hot ? "Too hot" : SystemUsage.heat >= 80 ? "Warm" : "Fine"
+                detail: SystemUsage.hot ? "Too hot" : SystemUsage.heat >= 80 ? "Warm" : "Fine"
                 level: (SystemUsage.heat - 30) / 70
                 alarm: SystemUsage.hot
             }
@@ -205,112 +195,123 @@ BarPopup {
                 icon: "memory"
                 name: "Memory"
                 value: `${Math.round(SystemUsage.memory * 100)}%`
-                more: `${root.gb(SystemUsage.usedGb)} of ${Math.round(SystemUsage.totalGb)} GB`
+                detail: `${root.gb(SystemUsage.usedGb)} of ${Math.round(SystemUsage.totalGb)} GB`
                 level: SystemUsage.memory
                 alarm: level >= 0.9
+                sorts: "memory"
             }
         }
-    }
 
-    // What uses it.
-    sideWidth: 264
-    beforeShown: true
-    before: ColumnLayout {
-        anchors.fill: parent
-        spacing: 0
+        // What uses it most. A click on a ring sorts by that.
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: list.implicitHeight + Theme.px(20)
+            radius: Theme.radius(16)
+            color: Theme.field
 
-        Segments {
-            Layout.alignment: Qt.AlignHCenter
-            options: [{ id: "cpu", name: "Processor" }, { id: "memory", name: "Memory" }]
-            current: root.by
-            onPicked: id => root.by = id
+            Column {
+                id: list
+
+                x: Theme.px(12)
+                y: Theme.px(10)
+                width: parent.width - x * 2
+                spacing: Theme.px(4)
+
+                Label {
+                    text: root.by === "cpu" ? "Most processor" : "Most memory"
+                    size: 13
+                    color: Theme.accent
+                }
+                Repeater {
+                    // A fixed count, so nothing moves while the first look is on its way.
+                    model: 3
+
+                    RowLayout {
+                        id: program
+
+                        required property int index
+                        readonly property var info: root.top[index] ?? null
+
+                        width: list.width
+                        height: Theme.px(22)
+
+                        Label {
+                            Layout.fillWidth: true
+                            text: program.info?.name ?? ""
+                            size: 14
+                            elide: Text.ElideRight
+                        }
+                        Label {
+                            text: program.info ? root.amount(program.info) : ""
+                            size: 14
+                            color: Theme.sub
+                        }
+                    }
+                }
+            }
         }
-        Item {
-            Layout.fillHeight: true
-        }
-        Repeater {
-            // A fixed count, so nothing moves while the first look is on its way.
-            model: 5
 
-            ColumnLayout {
-                id: program
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.leftMargin: Theme.px(4)
+            spacing: Theme.px(8)
 
-                required property int index
-                readonly property var info: root.top[index] ?? null
-
+            Icon {
+                name: "disk"
+                size: 18
+                color: SystemUsage.disk >= 0.95 ? Theme.alert : Theme.accent
+            }
+            Label {
                 Layout.fillWidth: true
-                Layout.preferredHeight: Theme.px(31)
-                spacing: Theme.px(3)
+                text: `${Math.round(SystemUsage.diskFreeGb)} GB free`
+                size: 14
+                color: SystemUsage.disk >= 0.95 ? Theme.alert : Theme.text
+            }
+            IconButton {
+                icon: "down"
+                iconSize: 18
+                side: 30
+                rotation: root.more ? 180 : 0
+                onClicked: root.more = !root.more
 
-                RowLayout {
-                    Layout.fillWidth: true
-
-                    Label {
-                        Layout.fillWidth: true
-                        text: program.info?.name ?? ""
-                        size: 14
-                        elide: Text.ElideRight
+                Behavior on rotation {
+                    NumberAnimation {
+                        duration: Theme.quick
                     }
-                    Label {
-                        text: program.info ? root.amount(program.info) : ""
-                        size: 13
-                        color: Theme.sub
-                    }
-                }
-                Track {
-                    Layout.fillWidth: true
-                    implicitHeight: Theme.px(4)
-                    opacity: program.info ? 1 : 0.4
-                    level: program.info ? program.info[root.by] / root.most : 0
                 }
             }
         }
-    }
 
-    // The rest.
-    sideShown: true
-    side: Column {
-        anchors.fill: parent
-        spacing: Theme.px(8)
+        Column {
+            Layout.fillWidth: true
+            Layout.leftMargin: Theme.px(4)
+            Layout.rightMargin: Theme.px(4)
+            visible: root.more
+            spacing: Theme.px(4)
 
-        Fact {
-            icon: "disk"
-            name: "Storage"
-            value: `${Math.round(SystemUsage.diskFreeGb)} GB free`
-            alarm: SystemUsage.disk >= 0.95
-        }
-        Track {
-            width: parent.width
-            level: SystemUsage.disk
-            fill: SystemUsage.disk >= 0.95 ? Theme.alert : Theme.accent
-        }
-        Fact {
-            visible: SystemUsage.swapGb >= 0.05
-            icon: "swap"
-            name: "Swap"
-            value: `${root.gb(SystemUsage.swapGb)} GB`
-        }
-        Fact {
-            visible: SystemUsage.hasFan
-            icon: "fan"
-            name: "Fan"
-            value: SystemUsage.fan > 0 ? `${SystemUsage.fan} rpm` : "Off"
-        }
-        Fact {
-            visible: SystemUsage.hasGraphics
-            icon: "graphics"
-            name: "Graphics"
-            value: SystemUsage.graphics > 0 ? `${SystemUsage.graphics} MHz` : "Resting"
-        }
-        Fact {
-            icon: "traffic"
-            name: "Down"
-            value: `${SystemUsage.rate(SystemUsage.down)}B/s`
-        }
-        Fact {
-            icon: "traffic"
-            name: "Up"
-            value: `${SystemUsage.rate(SystemUsage.up)}B/s`
+            Fact {
+                icon: "traffic"
+                name: "Network"
+                value: `${SystemUsage.rate(SystemUsage.down)}B/s down, ${SystemUsage.rate(SystemUsage.up)}B/s up`
+            }
+            Fact {
+                visible: SystemUsage.hasFan
+                icon: "fan"
+                name: "Fan"
+                value: SystemUsage.fan > 0 ? `${SystemUsage.fan} rpm` : "Off"
+            }
+            Fact {
+                visible: SystemUsage.hasGraphics
+                icon: "graphics"
+                name: "Graphics"
+                value: SystemUsage.graphics > 0 ? `${SystemUsage.graphics} MHz` : "Resting"
+            }
+            Fact {
+                visible: SystemUsage.swapTotalGb > 0
+                icon: "swap"
+                name: "Swap"
+                value: `${root.gb(SystemUsage.swapGb)} of ${root.gb(SystemUsage.swapTotalGb)} GB`
+            }
         }
     }
 }

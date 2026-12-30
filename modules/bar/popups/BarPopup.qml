@@ -50,7 +50,7 @@ PopupWindow {
     function corner(top: bool, left: bool): real {
         const facing = position === "top" ? top : position === "bottom" ? !top : position === "left" ? left : !left;
         const atStart = vertical ? top : left;
-        return Theme.radius(facing && (align === "center" || sideShown || beforeShown || (align === "start") === atStart) ? tight : round);
+        return Theme.radius(facing && (align === "center" || (align === "start") === atStart) ? tight : round);
     }
 
     Behavior on reveal {
