@@ -10,6 +10,7 @@ screen and settings, in colours taken from the wallpaper.
 | ![Launcher](docs/launcher.webp) Launcher | ![Quick settings](docs/quick-settings.webp) Quick settings |
 | ![Wallpaper](docs/wallpaper.webp) Wallpapers, still or moving | ![Settings](docs/settings.webp) Settings |
 | ![Workspaces](docs/workspaces.webp) All workspaces | ![Lock screen](docs/lock.webp) Lock screen |
+| ![Music](docs/music.webp) Music, with lyrics | ![Calendar](docs/calendar.webp) Calendar |
 
 ## What is in it
 
@@ -22,7 +23,8 @@ screen and settings, in colours taken from the wallpaper.
   Qt, btop, Zed and Spotify
 - **Screenshots** and screen recording, of the screen, a window or an area
 - **Wi-Fi, Bluetooth, VPN, hotspot**, sound, night light and power modes
-- **Lock screen** with password or fingerprint, and a **login screen** that follows it
+- **Music** with the cover as a turning record, timed lyrics, and the volume of the app
+- **Lock screen** with password or fingerprint, the song that plays and its lyrics, and a **login screen** that follows it
 - **Settings** in a window, so there is no need to edit files
 
 ## Install
@@ -97,6 +99,10 @@ and the screen is locked first.
 
 `SUPER+I`, the button beside the brightness slider, or "settings" in the launcher. They live in
 `config.json`, which also reloads when it is edited by hand.
+
+`config.json` is not in git. Settings, About keeps a copy of it, and of what is yours in
+`~/.config/koyuki`, in Documents and brings one back. So do `koyuki backup` and `koyuki restore
+file`. Pictures are not in the copy. Settings, Apps chooses what opens after a login.
 
 Keyboard, touchpad and window options show what the Hyprland config says. Only what is changed
 here goes over it, and Reset gives it back. Screens are the exception: on the real desktop they
