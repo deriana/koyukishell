@@ -216,6 +216,17 @@ Singleton {
             ]
         },
         {
+            name: "Home screen", icon: "clock", rows: [
+                flip("Clock on the wallpaper", own("home", "clock"), { words: "widget jam desktop" }),
+                pick("Place", own("home", "place"), [["top-left", "Top left"], ["top-right", "Top right"], ["center", "Middle"], ["bottom-left", "Bottom left"], ["bottom-right", "Bottom right"]], { needs: () => Config.home.clock, words: "position posisi kiri kanan tengah" }),
+                pick("Size", own("home", "size"), [["small", "Small"], ["medium", "Medium"], ["large", "Large"]], { needs: () => Config.home.clock }),
+                flip("Date", own("home", "date"), { needs: () => Config.home.clock }),
+                flip("Weather", own("home", "weather"), { needs: () => Config.home.clock, words: "cuaca" }),
+                flip("Days off", own("home", "holidays"), { needs: () => Config.home.clock, words: "libur holiday" }),
+                { kind: "note", label: "A day off shows in the week before it. The weather and the country are set under Widgets." }
+            ]
+        },
+        {
             name: "Lock screen", icon: "lock", rows: [
                 { kind: "part", part: "lock", label: "Lock now" },
                 pick("Position", own("lock", "place"), [["center", "Middle"], ["left", "Left"]], { words: "center tengah kiri" }),

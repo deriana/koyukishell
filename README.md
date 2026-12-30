@@ -29,6 +29,7 @@ screen and settings, in colours taken from the wallpaper.
 - **Lock screen** with password or fingerprint, the weather, what came in, the song that plays and its
   lyrics, and a **login screen** that follows it
 - **Background apps** such as Discord or Steam behind one button in the bar, with their menus
+- **Home screen** with the time, the weather and the next day off on the wallpaper
 - **Public holidays** in the calendar, by your time zone or for a country you pick, from
   [Nager.Date](https://date.nager.at)
 - **Weather** in the calendar, from [Open-Meteo](https://open-meteo.com), for where your connection

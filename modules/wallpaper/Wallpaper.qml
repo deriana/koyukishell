@@ -73,4 +73,10 @@ PanelWindow {
         source: Wallpapers.video
         playing: Wallpapers.awake && !root.covered && !Lock.locked
     }
+
+    Loader {
+        anchors.fill: parent
+        active: Config.home.clock
+        sourceComponent: HomeClock {}
+    }
 }
