@@ -41,6 +41,7 @@ Singleton {
     readonly property color dim: palette.dim
     readonly property color alert: palette.alert
     readonly property color base: palette.base
+    readonly property color shade: darkPalettes[paletteName].ink // dims the screen in both modes
 
     readonly property string font: Config.theme.font
     readonly property int quick: 180 // popups and moving parts

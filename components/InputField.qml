@@ -9,6 +9,7 @@ Rectangle {
     property alias text: input.text
     property string placeholder: ""
     property string icon: ""
+    property real size: 16
     property bool secret: false
     property bool revealed: false
 
@@ -52,7 +53,7 @@ Rectangle {
             selectionColor: Theme.accent
             selectedTextColor: Theme.ink
             font.family: Theme.font
-            font.pixelSize: Theme.px(16)
+            font.pixelSize: Theme.px(root.size)
             font.weight: Font.Bold
             echoMode: root.secret && !root.revealed ? TextInput.Password : TextInput.Normal
             inputMethodHints: root.secret ? Qt.ImhSensitiveData | Qt.ImhNoPredictiveText : Qt.ImhNone
@@ -61,7 +62,7 @@ Rectangle {
             Label {
                 visible: input.text === ""
                 text: root.placeholder
-                size: 16
+                size: root.size
                 color: Theme.dim
             }
         }

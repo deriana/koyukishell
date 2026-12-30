@@ -19,6 +19,10 @@ Pill {
         Layout.rightMargin: root.vertical ? 0 : Theme.px(2)
         implicitWidth: Theme.px(28)
         implicitHeight: Theme.px(root.vertical ? 28 : 22)
+        button: true
+        pad: 0
+        active: Panels.open === "launcher"
+        onClicked: Panels.toggle("launcher")
 
         Icon {
             name: "apps"

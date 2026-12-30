@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.config
+import qs.services
 import qs.modules.bar.popups
 
 PanelWindow {
@@ -88,6 +89,15 @@ PanelWindow {
     WorkspacePopup {
         pill: start
         position: root.position
+    }
+
+    // A panel takes over the screen, so nothing stays open behind it.
+    Connections {
+        target: Panels
+        function onOpenChanged(): void {
+            if (Panels.open)
+                root.open = "";
+        }
     }
 
     // A click anywhere else closes the popup.

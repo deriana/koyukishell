@@ -3,7 +3,9 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
+import qs.services
 import qs.modules.bar
+import qs.modules.panels
 import qs.modules.wallpaper
 
 ShellRoot {
@@ -26,6 +28,24 @@ ShellRoot {
 
                 screen: perScreen.modelData
             }
+        }
+    }
+
+    Launcher {}
+
+    // For key binds: hl.dsp.global("quickshell:launcher")
+    GlobalShortcut {
+        name: "launcher"
+        description: "Open the app launcher"
+        onPressed: Panels.toggle("launcher")
+    }
+
+    // Opens a panel: qs -c green-hour ipc call panels toggle launcher
+    IpcHandler {
+        target: "panels"
+
+        function toggle(name: string): void {
+            Panels.toggle(name);
         }
     }
 

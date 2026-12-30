@@ -10,6 +10,7 @@ Singleton {
     readonly property alias workspaces: adapter.workspaces
     readonly property alias notifications: adapter.notifications
     readonly property alias display: adapter.display
+    readonly property alias apps: adapter.apps
 
     function save(): void {
         file.writeAdapter();
@@ -53,6 +54,9 @@ Singleton {
             }
             property JsonObject notifications: JsonObject {
                 property bool quiet: false
+            }
+            property JsonObject apps: JsonObject {
+                property string terminal: "foot"
             }
             property JsonObject display: JsonObject {
                 property int nightTemperature: 4200 // kelvin, lower is warmer

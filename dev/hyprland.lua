@@ -38,6 +38,8 @@ end)
 hl.bind(mod .. " + T", hl.dsp.exec_cmd("foot"))
 -- Start the shell again, for when a live reload did not take.
 hl.bind(mod .. " + R", hl.dsp.exec_cmd("qs kill -c green-hour; qs -c green-hour"))
+hl.bind("CTRL + SPACE", hl.dsp.global("quickshell:launcher"))
+hl.bind(mod .. " + SPACE", hl.dsp.global("quickshell:launcher"))
 hl.bind(mod .. " + Q", hl.dsp.window.close())
 hl.bind(mod .. " + F", hl.dsp.window.fullscreen({ action = "toggle" }))
 for i = 1, 7 do
