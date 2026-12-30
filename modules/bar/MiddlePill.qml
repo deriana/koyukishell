@@ -66,8 +66,6 @@ Pill {
         Item {
             id: viz
 
-            // Heights from the design, shown small and still while nothing plays.
-            readonly property list<real> rest: [4, 7, 11, 8, 5, 9, 14, 10, 6, 4, 8, 13, 16, 11, 7, 5, 9, 12, 7, 4]
             readonly property int count: root.vertical ? 7 : 20
 
             Layout.alignment: Qt.AlignCenter
@@ -79,7 +77,7 @@ Pill {
 
                 Rectangle {
                     required property int index
-                    readonly property real level: Visualizer.levels[index] ?? viz.rest[index] / 64
+                    readonly property real level: Visualizer.level(index)
 
                     readonly property bool dot: Config.bar.visualizerAs === "dots"
 
