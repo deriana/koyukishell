@@ -71,6 +71,7 @@ Singleton {
             property bool motionOnBattery: true
             property bool motionAtLogin: false // SDDM shows a still unless this is on
             property string tone: "" // the main colour of a picture from a path, found by itself
+            property string lockTone: "" // the same for the lock screen's, if that is another
             property string folder: "" // more pictures; empty is Wallpapers in the pictures folder
             property bool dark: true
             property real scale: 1 // grows text, icons and the bar together

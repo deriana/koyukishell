@@ -29,7 +29,16 @@ Singleton {
 
     readonly property bool dark: Config.theme.dark
     readonly property string choice: Config.theme.palette === "Auto" ? wallpaperPalettes[Config.theme.wallpaper] ?? "Matched" : Config.theme.palette
-    readonly property var palette: paletteFor(choice, dark)
+    readonly property var homePalette: paletteFor(choice, dark)
+
+    // The lock screen has the colours of its own picture. It covers everything, so the
+    // whole shell simply takes them for as long.
+    property bool locked: false // set by Lock
+    readonly property string lockPicture: Config.theme.lockWallpaper || Config.theme.wallpaper
+    readonly property string lockChoice: Config.theme.palette === "Auto" ? wallpaperPalettes[lockPicture] ?? "Matched" : Config.theme.palette
+    readonly property string lockTone: Config.theme.lockWallpaper ? Config.theme.lockTone || Config.theme.tone : Config.theme.tone
+    readonly property var lockPalette: paletteFor(lockChoice, dark, lockTone)
+    readonly property var palette: locked ? lockPalette : homePalette
 
     property color solid: palette.solid
     property color field: palette.field
@@ -47,7 +56,7 @@ Singleton {
     readonly property bool frosted: Config.theme.blur && opacity < 1
     readonly property color panel: Qt.alpha(solid, opacity)
     readonly property color bar: Qt.alpha(solid, opacity < 1 ? opacity * 0.96 : 1)
-    readonly property color shade: paletteFor(choice, true).ink // dims the screen in both modes
+    readonly property color shade: (locked ? paletteFor(lockChoice, true, lockTone) : paletteFor(choice, true)).ink // dims the screen in both modes
 
     Behavior on solid { Fade {} }
     Behavior on field { Fade {} }
@@ -66,13 +75,13 @@ Singleton {
     }
 
     // One of the four, or one made from the picture's or the picked colour.
-    function paletteFor(name: string, dark: bool): var {
+    function paletteFor(name: string, dark: bool, tone = Config.theme.tone): var {
         const ready = (dark ? darkPalettes : lightPalettes)[name];
-        const colour = Palette.readHex(name === "Custom" ? Config.theme.custom : Config.theme.tone);
+        const colour = Palette.readHex(name === "Custom" ? Config.theme.custom : tone);
         return ready ?? (colour ? (dark ? Palette.darkFrom(colour) : Palette.lightFrom(colour)) : (dark ? darkPalettes : lightPalettes).Sky);
     }
 
-    readonly property var terminal: Palette.terminalFrom(palette, dark) // red, bright_red, ...
+    readonly property var terminal: Palette.terminalFrom(homePalette, dark) // red, bright_red, ...
 
     readonly property string font: Config.theme.font
     readonly property int quick: 180 // popups and moving parts

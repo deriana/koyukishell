@@ -20,6 +20,13 @@ Singleton {
     property string note: ""
     property bool finger: false // the reader is waiting for one
     property int fingerMisses: 0
+    // Back to the desktop's colours while it fades out.
+    Binding {
+        target: Theme
+        property: "locked"
+        value: root.locked && !root.leaving
+    }
+
     // Outlives a crash, so that the next start locks again.
     readonly property string mark: `${Quickshell.env("XDG_RUNTIME_DIR")}/koyuki-locked-${Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")}`
 

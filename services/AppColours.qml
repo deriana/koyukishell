@@ -13,7 +13,7 @@ Singleton {
     readonly property bool own: Quickshell.env("KOYUKI_OWN") === "1"
     readonly property bool on: own && Config.theme.apps
     readonly property list<string> colours: {
-        const all = Object.assign({}, Theme.palette, Theme.terminal, { mode: Theme.dark ? "dark" : "light" });
+        const all = Object.assign({}, Theme.homePalette, Theme.terminal, { mode: Theme.dark ? "dark" : "light" });
         return Object.entries(all).map(([name, value]) => `${name}=${value}`);
     }
 

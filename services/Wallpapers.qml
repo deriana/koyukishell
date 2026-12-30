@@ -122,16 +122,27 @@ Singleton {
     }
 
     // Finds the colour that stands for a picture without a palette of its own.
-    ColorQuantizer {
-        source: root.bundled.some(w => w.id === root.current) ? "" : root.source
+    component Toner: ColorQuantizer {
+        property string picture: ""
+        property string key: "tone" // where it is kept
+
+        source: picture === "" || root.bundled.some(w => w.id === picture) ? "" : root.stillOf(picture)
         depth: 4
         rescaleSize: 96
         onColorsChanged: {
             const tone = Palette.toneOf(colors.map(c => c.toString().replace(/^#ff(?=.{6}$)/i, "#")));
-            if (tone && tone !== Config.theme.tone) {
-                Config.theme.tone = tone;
+            if (tone && tone !== Config.theme[key]) {
+                Config.theme[key] = tone;
                 Config.save();
             }
         }
+    }
+
+    Toner {
+        picture: root.current
+    }
+    Toner {
+        picture: Config.theme.lockWallpaper
+        key: "lockTone"
     }
 }

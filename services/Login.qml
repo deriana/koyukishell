@@ -15,7 +15,7 @@ Singleton {
     readonly property string look: {
         const values = { rounding: Config.theme.rounding, font: Theme.font, clock: Config.bar.clock === "12h" ? "h:mm" : "HH:mm" };
         for (const name of ["solid", "field", "accent", "ink", "text", "sub", "alert", "base"])
-            values[name] = Theme.palette[name];
+            values[name] = Theme.lockPalette[name];
         return "[General]\n" + Object.entries(values).map(([k, v]) => `${k}="${v}"`).join("\n");
     }
     readonly property string picture: decodeURIComponent(Wallpapers.lockSource.replace(/^file:\/\//, ""))
