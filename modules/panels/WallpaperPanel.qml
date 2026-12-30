@@ -266,14 +266,22 @@ CenterPanel {
                     cellHeight: Theme.px(133)
                     implicitHeight: Theme.px(root.searching ? 420 : 290)
                     busy: Wallhaven.busy
-                    opacity: root.searching && Wallhaven.loading && Wallhaven.page === 0 ? 0.45 : 1
+                    coming: !root.searching || !Wallhaven.loading ? 0 : Wallhaven.page === 0 ? 12 : 4
+                    // Later, since what comes changes the list that is being laid out.
                     onNearEnd: if (root.searching)
-                        Wallhaven.more()
+                        Qt.callLater(Wallhaven.more)
                     current: Wallpapers.current
                     locked: Wallpapers.locked
                     pictures: root.pictures
                     onPicked: picture => root.show(picture)
 
+                    TextButton {
+                        visible: root.searching && Wallhaven.failed && !Wallhaven.loading && root.pictures.length === 0
+                        x: Theme.px(6)
+                        y: Theme.px(10)
+                        text: "Try again"
+                        onClicked: Wallhaven.again()
+                    }
                     ColumnLayout {
                         visible: root.searching && root.pictures.length === 0 && !Wallhaven.loading && !Wallhaven.failed
                         x: Theme.px(6)

@@ -14,6 +14,7 @@ GridView {
     property string current: "" // on the desktop
     property string locked: "" // on the lock screen
     property string busy: "" // the one being fetched
+    property int coming: 0 // places to hold for pictures on their way
     readonly property int columns: 4
 
     signal picked(picture: var)
@@ -49,6 +50,40 @@ GridView {
         view: root
     }
 
+    footer: Item {
+        width: root.width
+        height: Math.ceil(root.coming / root.columns) * root.cellHeight
+
+        Repeater {
+            model: root.coming
+
+            Item {
+                id: place
+
+                required property int index
+
+                x: index % root.columns * root.cellWidth
+                y: Math.floor(index / root.columns) * root.cellHeight
+
+                Skeleton {
+                    x: Theme.px(6)
+                    y: Theme.px(6)
+                    width: root.cellWidth - Theme.px(24)
+                    height: Theme.px(82)
+                    radius: Theme.radius(12)
+                    bottomLeftRadius: Theme.radius(3)
+                }
+                Skeleton {
+                    x: Theme.px(6)
+                    y: Theme.px(103)
+                    width: Theme.px(84)
+                    height: Theme.px(12)
+                    radius: Theme.radius(6)
+                }
+            }
+        }
+    }
+
     delegate: Item {
         id: cell
 
@@ -77,7 +112,14 @@ GridView {
                 bottomLeftRadius: Theme.radius(3)
                 color: cell.modelData.tone ?? Theme.field
 
+                Skeleton {
+                    anchors.fill: parent
+                    tone: Theme.tint(0)
+                    on: thumb.status === Image.Loading
+                }
                 Image {
+                    id: thumb
+
                     anchors.fill: parent
                     source: cell.modelData.thumb ?? Wallpapers.stillOf(cell.modelData.id)
                     fillMode: Image.PreserveAspectCrop

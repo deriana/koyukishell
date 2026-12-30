@@ -103,7 +103,15 @@ Item {
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
             }
+            // The small one is there already; the light says that the sharp one is coming.
+            Skeleton {
+                anchors.fill: parent
+                tone: Theme.tint(0)
+                on: sharp.status === Image.Loading
+            }
             Image {
+                id: sharp
+
                 anchors.fill: parent
                 source: !root.picture ? "" : root.online ? root.picture.path : Wallpapers.stillOf(root.picture.id)
                 fillMode: Image.PreserveAspectCrop

@@ -23,6 +23,7 @@ Singleton {
     property int page: 0
     property int pages: 0
     property var request: null
+    property real tried: 0
     // By relevance alone, little-liked pictures come first, so that is not the default.
     // Without words nothing is relevant, but chance is.
     readonly property list<var> sorts: [{ id: "favorites", name: "Popular" }, { id: "toplist", name: "Top this year" }, { id: "date_added", name: "New" }, browsing && query === "" ? { id: "random", name: "Random" } : { id: "relevance", name: "Relevant" }]
@@ -71,7 +72,6 @@ Singleton {
         loading = wants;
     }
 
-    // The old pictures stay up until the new ones are here.
     function choose(key: string, value: string): void {
         // Asking for chance again shuffles again.
         if (Config.pictures[key] === value && value !== "random")
@@ -89,12 +89,14 @@ Singleton {
         Config.save();
         if (wants) {
             page = pages = 0;
+            pictures = [];
             load(1);
         }
     }
 
     function more(): void {
-        if (!loading && !failed && page > 0 && page < pages)
+        // After a failure, scrolling on tries again, but not at once.
+        if (!loading && !(failed && Date.now() - tried < 3000) && page > 0 && page < pages)
             load(page + 1);
     }
 
@@ -115,6 +117,7 @@ Singleton {
                 answer = job.status === 200 ? JSON.parse(job.responseText) : null;
             } catch (error) {}
             failed = !answer;
+            tried = Date.now();
             if (!answer || asked !== query)
                 return;
             page = number;
