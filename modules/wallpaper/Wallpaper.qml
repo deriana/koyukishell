@@ -2,17 +2,22 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import qs.config
+import qs.services
 
 PanelWindow {
     id: root
 
-    readonly property string choice: Config.theme.wallpaper
-    readonly property var files: ({
-            "stairs": "stairs.png",
-            "torii-lake": "torii-lake.webp",
-            "sea-at-dusk": "sea-at-dusk.webp",
-            "autumn-field": "autumn-field.webp"
-        })
+    // Two pictures take turns: the new one loads out of sight, then fades over.
+    readonly property string wanted: Wallpapers.source
+    property bool upperShown: false
+
+    function turn(): void {
+        const next = upperShown ? lower : upper;
+        if (next.source.toString() === wanted && next.status === Image.Ready)
+            upperShown = !upperShown;
+        else
+            next.source = wanted;
+    }
 
     WlrLayershell.namespace: "green-hour-wallpaper"
     WlrLayershell.layer: WlrLayer.Background
@@ -25,13 +30,37 @@ PanelWindow {
         right: true
     }
 
-    Image {
+    onWantedChanged: turn()
+    Component.onCompleted: lower.source = wanted
+
+    component Picture: Image {
         anchors.fill: parent
-        source: root.files[root.choice] ? Qt.resolvedUrl("../../assets/wallpapers/" + root.files[root.choice]) : "file://" + root.choice
         fillMode: Image.PreserveAspectCrop
         // The design keeps the top of this tall picture in view.
-        verticalAlignment: root.choice === "stairs" ? Image.AlignTop : Image.AlignVCenter
+        verticalAlignment: source.toString().endsWith("/stairs.png") ? Image.AlignTop : Image.AlignVCenter
         sourceSize.width: root.width * root.devicePixelRatio
         asynchronous: true
+        cache: false
+    }
+
+    Picture {
+        id: lower
+
+        onStatusChanged: if (status === Image.Ready && root.upperShown && source.toString() === root.wanted)
+            root.upperShown = false
+    }
+    Picture {
+        id: upper
+
+        opacity: root.upperShown ? 1 : 0
+        onStatusChanged: if (status === Image.Ready && !root.upperShown && source.toString() === root.wanted)
+            root.upperShown = true
+
+        Behavior on opacity {
+            NumberAnimation {
+                duration: 420
+                easing.type: Easing.InOutQuad
+            }
+        }
     }
 }
