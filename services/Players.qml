@@ -7,13 +7,25 @@ import Quickshell.Services.Mpris
 Singleton {
     id: root
 
-    // The one that is playing, or the last one that was.
+    // Picked by hand in the music popup; kept until that player closes.
+    property MprisPlayer chosen: null
+    // Otherwise the one that is playing, or the last one that was.
     property MprisPlayer last: null
-    readonly property list<MprisPlayer> all: Mpris.players.values
-    readonly property MprisPlayer active: all.find(p => p.isPlaying) ?? (all.includes(last) ? last : all[0] ?? null)
+    // playerctld only repeats the other players.
+    readonly property var all: Mpris.players.values.filter(p => !p.dbusName.endsWith(".playerctld"))
+    readonly property MprisPlayer active: all.includes(chosen) ? chosen : all.find(p => p.isPlaying) ?? (all.includes(last) ? last : all[0] ?? null)
 
     onActiveChanged: if (active)
         last = active
+
+    function choose(player: MprisPlayer): void {
+        chosen = player;
+    }
+
+    function iconFor(player: MprisPlayer): string {
+        const entry = DesktopEntries.applications.values.length > 0 && player ? DesktopEntries.heuristicLookup(player.desktopEntry || player.identity) : null;
+        return entry?.icon ? Quickshell.iconPath(entry.icon, true) : "";
+    }
 
     function clock(seconds: real): string {
         const s = Math.max(0, Math.floor(seconds));

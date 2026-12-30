@@ -10,7 +10,10 @@ BarPopup {
     id: root
 
     readonly property MprisPlayer player: Players.active
+    property bool choosing: false // the player list is unfolded
     readonly property real length: player?.lengthSupported ? player.length : 0
+
+    onShownChanged: choosing = false
 
     // Players only report the position when asked.
     Timer {
@@ -31,6 +34,47 @@ BarPopup {
         visible: root.player !== null
         width: parent.width
         spacing: 0
+
+        // Which app this controls. With one player it is only a label.
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.bottomMargin: Theme.px(12)
+            implicitHeight: picker.implicitHeight + Theme.px(6)
+            radius: Theme.radius(16)
+            color: Theme.field
+
+            ColumnLayout {
+                id: picker
+
+                x: Theme.px(3)
+                y: Theme.px(3)
+                width: parent.width - Theme.px(6)
+                spacing: Theme.px(2)
+
+                PlayerRow {
+                    player: root.player
+                    clickable: Players.all.length > 1
+                    unfolds: clickable
+                    unfolded: root.choosing
+                    onClicked: root.choosing = !root.choosing
+                }
+                Repeater {
+                    model: root.choosing ? Players.all : []
+
+                    PlayerRow {
+                        required property MprisPlayer modelData
+
+                        player: modelData
+                        current: modelData === root.player
+                        detailed: true
+                        onClicked: {
+                            Players.choose(modelData);
+                            root.choosing = false;
+                        }
+                    }
+                }
+            }
+        }
 
         RowLayout {
             Layout.fillWidth: true
