@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.config
+import qs.components
 import qs.services
 
 // New notifications, in a corner of the screen in use.
@@ -21,6 +22,9 @@ PanelWindow {
     visible: waiting
     color: "transparent"
     WlrLayershell.namespace: "green-hour-toasts"
+    BackgroundEffect.blurRegion: Region {
+        regions: glasses.instances
+    }
     WlrLayershell.layer: WlrLayer.Overlay
     anchors {
         top: !root.low
@@ -55,12 +59,20 @@ PanelWindow {
         }
 
         Repeater {
+            id: cards
+
+            property int changes: 0 // itemAt does not tell when it would answer anew
+
+            onItemAdded: changes++
+            onItemRemoved: changes++
             model: ScriptModel {
                 values: Notifications.toasts
             }
 
             Item {
                 id: toast
+
+                readonly property alias face: card
 
                 required property var modelData
                 property real reveal: 0
@@ -120,7 +132,7 @@ PanelWindow {
                     opacity: toast.reveal
                     radius: Theme.radius(22)
                     bottomLeftRadius: Theme.radius(7)
-                    color: Theme.solid
+                    color: Theme.panel
                     border.width: Theme.px(2)
                     border.color: toast.modelData?.urgent ? Theme.alert : row.hovered ? Theme.accent : Theme.edge
 
@@ -135,6 +147,21 @@ PanelWindow {
                     }
                 }
             }
+        }
+    }
+
+    // One for each card; a few more than four, for those on their way out.
+    Variants {
+        id: glasses
+
+        model: [0, 1, 2, 3, 4, 5]
+
+        GlassRegion {
+            required property int modelData
+            readonly property var toast: cards.changes >= 0 ? cards.itemAt(modelData) : null
+
+            card: toast?.face ?? null
+            on: (toast?.reveal ?? 0) > 0.5
         }
     }
 

@@ -19,6 +19,10 @@ PanelWindow {
     visible: shown || reveal > 0
     color: "transparent"
     WlrLayershell.namespace: "green-hour-card"
+    BackgroundEffect.blurRegion: GlassRegion {
+        card: card
+        on: root.reveal > 0.5
+    }
     WlrLayershell.layer: WlrLayer.Overlay
     anchors {
         right: true
@@ -62,13 +66,15 @@ PanelWindow {
     }
 
     Rectangle {
+        id: card
+
         width: parent.width
         height: parent.height
         x: Theme.px(24) * (1 - root.reveal)
         opacity: root.reveal
         radius: Theme.radius(24)
         bottomLeftRadius: Theme.radius(8)
-        color: Theme.solid
+        color: Theme.panel
         border.width: Theme.px(2)
         border.color: area.containsMouse ? Theme.accent : Theme.edge
 

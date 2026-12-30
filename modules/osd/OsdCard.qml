@@ -28,6 +28,10 @@ PanelWindow {
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.namespace: "green-hour-osd"
+    BackgroundEffect.blurRegion: GlassRegion {
+        card: card
+        on: root.reveal > 0.5
+    }
     WlrLayershell.layer: WlrLayer.Overlay
     anchors.bottom: true
     margins.bottom: Theme.px(64)
@@ -44,7 +48,7 @@ PanelWindow {
         width: parent.width
         height: Theme.px(60)
         opacity: root.reveal
-        color: Theme.solid
+        color: Theme.panel
         border.width: Theme.dark ? 0 : 1
         border.color: Theme.tint(0.16)
         radius: Theme.radius(24)

@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import qs.config
+import qs.components
 import qs.services
 
 // A card in the middle of a dimmed screen, with the keyboard to itself.
@@ -24,6 +25,10 @@ PanelWindow {
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.namespace: "green-hour-panel"
+    BackgroundEffect.blurRegion: GlassRegion {
+        card: card
+        on: root.reveal > 0.5
+    }
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: shown ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     anchors {
@@ -61,7 +66,7 @@ PanelWindow {
         width: Theme.px(root.cardWidth)
         height: Math.min(Theme.px(root.cardHeight), root.height - Theme.px(40))
         radius: Theme.radius(26)
-        color: Theme.solid
+        color: Theme.panel
         border.width: Theme.dark ? 0 : 1
         border.color: Theme.tint(0.16)
         opacity: root.reveal

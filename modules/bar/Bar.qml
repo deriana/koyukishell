@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.config
+import qs.components
 import qs.services
 import qs.modules.bar.popups
 
@@ -28,6 +29,17 @@ PanelWindow {
     }
 
     WlrLayershell.namespace: "green-hour-bar"
+    BackgroundEffect.blurRegion: Region {
+        GlassRegion {
+            card: start
+        }
+        GlassRegion {
+            card: middle
+        }
+        GlassRegion {
+            card: end
+        }
+    }
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     color: "transparent"
     implicitWidth: thickness + margin

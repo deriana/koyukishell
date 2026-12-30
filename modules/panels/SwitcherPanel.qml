@@ -26,6 +26,9 @@ PanelWindow {
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.namespace: "green-hour-switcher"
+    BackgroundEffect.blurRegion: GlassRegion {
+        card: board
+    }
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: shown ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     anchors {
@@ -64,11 +67,13 @@ PanelWindow {
     }
 
     Rectangle {
+        id: board
+
         anchors.centerIn: parent
         width: grid.width + Theme.px(28)
         height: grid.height + Theme.px(28)
         radius: Theme.radius(26)
-        color: Theme.solid
+        color: Theme.panel
         border.width: Theme.dark ? 0 : 1
         border.color: Theme.tint(0.16)
 

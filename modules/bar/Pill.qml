@@ -14,7 +14,7 @@ Rectangle {
     implicitWidth: vertical ? Theme.px(38) : grid.implicitWidth + Theme.px(inset) * 2
     implicitHeight: vertical ? grid.implicitHeight + Theme.px(10) * 2 : Theme.px(30)
     radius: Theme.radius(vertical ? 19 : 15)
-    color: Theme.solid
+    color: Theme.bar
     border.width: Theme.dark ? 0 : 1
     border.color: Theme.tint(0.16)
 

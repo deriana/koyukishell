@@ -42,6 +42,11 @@ Singleton {
     property color dim: palette.dim
     property color alert: palette.alert
     property color base: palette.base
+    // Glass: cards let a little of what is behind them through.
+    readonly property real opacity: Math.max(0.8, Math.min(1, Config.theme.opacity))
+    readonly property bool frosted: Config.theme.blur && opacity < 1
+    readonly property color panel: Qt.alpha(solid, opacity)
+    readonly property color bar: Qt.alpha(solid, opacity < 1 ? opacity * 0.96 : 1)
     readonly property color shade: paletteFor(choice, true).ink // dims the screen in both modes
 
     Behavior on solid { Fade {} }

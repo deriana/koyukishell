@@ -91,7 +91,7 @@ PopupWindow {
         scale: 0.97 + 0.03 * root.reveal
         width: Theme.px(root.cardWidth)
         height: holder.childrenRect.height + Theme.px(root.padding) * 2
-        color: Theme.solid
+        color: Theme.panel
         border.width: Theme.dark ? 0 : 1
         border.color: Theme.tint(0.16)
         topLeftRadius: root.corner(true, true)
