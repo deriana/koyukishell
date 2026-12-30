@@ -4,6 +4,7 @@ import Quickshell
 import qs.config
 import qs.components
 import qs.services
+import qs.modules.notifications
 
 BarPopup {
     id: root
@@ -11,6 +12,12 @@ BarPopup {
     align: "end"
     cardWidth: 364
     padding: 10
+    onShownChanged: {
+        Notifications.listOpen = shown;
+        if (shown)
+            for (const note of [...Notifications.toasts])
+                note.popped = false;
+    }
 
     SystemClock {
         id: clock
@@ -66,79 +73,42 @@ BarPopup {
             color: Theme.sub
         }
 
-        Repeater {
-            model: Notifications.items.slice(0, 8)
+        ListView {
+            id: list
 
-            Cut {
-                id: note
+            Layout.fillWidth: true
+            implicitHeight: Math.min(contentHeight, Theme.px(460))
+            visible: count > 0
+            clip: true
+            spacing: Theme.px(2)
+            interactive: false
+            pixelAligned: true
+            model: ScriptModel {
+                values: Notifications.items
+            }
+
+            WheelScroll {
+                view: list
+            }
+
+            delegate: Cut {
+                id: cell
 
                 required property var modelData
 
-                Layout.fillWidth: true
-                implicitHeight: Theme.px(62)
+                width: list.width
+                height: row.implicitHeight
                 round: 18
                 tight: 6
-                color: over.hovered ? Theme.tint(0.1) : "transparent"
+                color: Theme.tint(row.hovered ? 0.1 : 0)
 
-                HoverHandler {
-                    id: over
-                }
+                NoteRow {
+                    id: row
 
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: Theme.px(10)
-                    anchors.rightMargin: Theme.px(4)
-                    spacing: Theme.px(12)
-
-                    Cut {
-                        implicitWidth: Theme.px(40)
-                        implicitHeight: Theme.px(40)
-                        round: 13
-                        tight: 4
-                        color: Theme.tint(0.12)
-
-                        Icon {
-                            anchors.centerIn: parent
-                            name: note.modelData.icon
-                            size: 22
-                        }
-                    }
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: 0
-
-                        RowLayout {
-                            Layout.fillWidth: true
-                            spacing: Theme.px(8)
-
-                            Label {
-                                Layout.fillWidth: true
-                                text: note.modelData.title
-                                size: 16
-                                elide: Text.ElideRight
-                            }
-                            Label {
-                                text: Notifications.ago(note.modelData.time, clock.date.getTime())
-                                size: 14
-                                color: Theme.sub
-                            }
-                        }
-                        Label {
-                            Layout.fillWidth: true
-                            text: note.modelData.body
-                            size: 14
-                            color: Theme.sub
-                            elide: Text.ElideRight
-                        }
-                    }
-                    IconButton {
-                        icon: "close"
-                        iconSize: 17
-                        iconColor: Theme.dim
-                        side: 34
-                        round: 12
-                        onClicked: Notifications.dismiss(note.modelData)
-                    }
+                    width: parent.width
+                    note: cell.modelData
+                    lines: 2
+                    age: Notifications.ago(cell.modelData?.time ?? 0, clock.date.getTime())
                 }
             }
         }

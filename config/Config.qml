@@ -57,7 +57,11 @@ Singleton {
                 property bool showEmpty: true
             }
             property JsonObject notifications: JsonObject {
-                property bool quiet: false
+                property bool quiet: false // nothing pops up, except what is urgent
+                property bool bodies: true // show what a message says
+                property bool chime: true
+                property string position: "top-right" // top-right, top, bottom-right
+                property int stay: 5 // seconds
             }
             property JsonObject pictures: JsonObject {
                 property string sort: "favorites" // favorites, relevance, toplist, date_added

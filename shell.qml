@@ -5,6 +5,7 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import qs.services
 import qs.modules.bar
+import qs.modules.notifications
 import qs.modules.panels
 import qs.modules.wallpaper
 
@@ -36,6 +37,7 @@ ShellRoot {
     WallpaperPanel {}
     Overview {}
     SwitcherPanel {}
+    Toasts {}
     ScreenshotPanel {}
     ScreenshotCard {}
 
