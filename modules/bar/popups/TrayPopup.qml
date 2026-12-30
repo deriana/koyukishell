@@ -33,11 +33,11 @@ BarPopup {
     }
 
     function start(app: var): void {
-        if (app.onlyMenu) {
+        if (app.onlyMenu && !Tray.windowOf(app) && !Tray.entryOf(app)) {
             openMenu(app);
             return;
         }
-        app.activate();
+        Tray.start(app);
         done();
     }
 

@@ -246,10 +246,10 @@ Pill {
             button: true
             pad: 5
             onClicked: {
-                if (modelData.onlyMenu)
+                if (modelData.onlyMenu && !Tray.windowOf(modelData) && !Tray.entryOf(modelData))
                     menuAsked();
                 else
-                    modelData.activate();
+                    Tray.start(modelData);
             }
             onMenuAsked: {
                 const closed = root.open !== "tray";
