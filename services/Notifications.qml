@@ -11,7 +11,7 @@ Singleton {
     property list<var> items: []
 
     function dismiss(item: var): void {
-        items = items.filter(n => n !== item);
+        items = items.filter(n => n.id !== item.id);
     }
 
     function clear(): void {
@@ -26,9 +26,9 @@ Singleton {
     function addSamples(): void {
         const now = Date.now();
         items = [
-            { title: "Rin", body: "New wallpaper looks great", time: now - 2 * 60000, icon: "chat" },
-            { title: "Screenshot saved", body: "~/Pictures/1824.png", time: now - 12 * 60000, icon: "picture" },
-            { title: "28 updates", body: "Packages are ready", time: now - 60 * 60000, icon: "package" }
+            { id: 1, title: "Rin", body: "New wallpaper looks great", time: now - 2 * 60000, icon: "chat" },
+            { id: 2, title: "Screenshot saved", body: "~/Pictures/1824.png", time: now - 12 * 60000, icon: "picture" },
+            { id: 3, title: "28 updates", body: "Packages are ready", time: now - 60 * 60000, icon: "package" }
         ];
     }
 
