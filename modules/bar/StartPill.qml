@@ -29,7 +29,8 @@ Pill {
         onClicked: Panels.toggle("launcher")
 
         Icon {
-            name: "apps"
+            name: Config.bar.launcherAs === "grid" ? "apps" : "koyuki"
+            size: Config.bar.launcherAs === "grid" ? 17 : 19
             color: Theme.accent
         }
     }

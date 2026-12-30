@@ -1,3 +1,5 @@
+<img src="assets/logo/koyuki.svg" width="96" alt="">
+
 # Koyuki Shell
 
 A desktop for Hyprland, made with Quickshell: bar, launcher, notifications, lock screen, login
@@ -24,7 +26,10 @@ screen and settings, in colours taken from the wallpaper.
 - **Screenshots** and screen recording, of the screen, a window or an area
 - **Wi-Fi, Bluetooth, VPN, hotspot**, sound, night light and power modes
 - **Music** with the cover as a turning record, timed lyrics, and the volume of the app
-- **Lock screen** with password or fingerprint, the song that plays and its lyrics, and a **login screen** that follows it
+- **Lock screen** with password or fingerprint, the weather, what came in, the song that plays and its
+  lyrics, and a **login screen** that follows it
+- **Weather** in the calendar, from [Open-Meteo](https://open-meteo.com), once you set a city under
+  Settings, Widgets
 - **Settings** in a window, so there is no need to edit files
 
 ## Install

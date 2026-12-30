@@ -415,6 +415,17 @@ Loader {
                 SystemInfo.refresh();
                 Backup.refresh();
             }
+
+            Rectangle {
+                anchors.fill: parent
+                color: Qt.alpha(Theme.shade, 0.4)
+            }
+            Icon {
+                anchors.centerIn: parent
+                name: "koyuki"
+                size: 72
+                color: "#ffffff"
+            }
         }
     }
 }
