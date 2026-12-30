@@ -28,6 +28,8 @@ CenterPanel {
         search.text = "";
         list.currentIndex = 0;
         list.positionViewAtBeginning();
+        list.pointing = false;
+        list.pointer = Qt.point(-1, -1);
         search.focusField();
     }
     onResultsChanged: {
@@ -53,6 +55,7 @@ CenterPanel {
                 list.currentIndex = Math.max(0, list.currentIndex - 6);
             else
                 return;
+            list.pointing = false;
             event.accepted = true;
         }
 
@@ -70,8 +73,10 @@ CenterPanel {
         ListView {
             id: list
 
-            // Scrolling under a still pointer must not change the selection.
+            // The mouse only tints a row; the keyboard owns the selection. The tint
+            // waits for a real movement, and goes away while the arrows are in use.
             property point pointer: Qt.point(-1, -1)
+            property bool pointing: false
 
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -80,7 +85,7 @@ CenterPanel {
             bottomMargin: Theme.px(12)
             boundsBehavior: Flickable.StopAtBounds
             keyNavigationEnabled: false
-            highlightMoveDuration: Theme.hover
+            highlightMoveDuration: 0
             highlightResizeDuration: 0
             preferredHighlightBegin: 0
             preferredHighlightEnd: height - Theme.px(12)
@@ -98,11 +103,18 @@ CenterPanel {
                 id: row
 
                 required property DesktopEntry modelData
-                required property int index
                 readonly property bool current: ListView.isCurrentItem
 
                 width: list.width
                 height: Theme.px(56)
+
+                Cut {
+                    anchors.fill: parent
+                    visible: area.containsMouse && list.pointing && !row.current
+                    round: 18
+                    tight: 6
+                    color: Theme.tint(0.07)
+                }
 
                 RowLayout {
                     anchors.fill: parent
@@ -150,15 +162,16 @@ CenterPanel {
                 }
 
                 MouseArea {
+                    id: area
+
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onPositionChanged: event => {
                         const at = mapToItem(null, event.x, event.y);
-                        const moved = list.pointer.x >= 0 && (at.x !== list.pointer.x || at.y !== list.pointer.y);
+                        if (list.pointer.x >= 0 && (at.x !== list.pointer.x || at.y !== list.pointer.y))
+                            list.pointing = true;
                         list.pointer = Qt.point(at.x, at.y);
-                        if (moved)
-                            list.currentIndex = row.index;
                     }
                     onClicked: root.start(row.modelData)
                 }
