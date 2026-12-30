@@ -23,7 +23,7 @@ Pill {
         const wanted = ["cpu", "temperature", "memory", "swap", "storage", "fan", "graphics", "network"].filter(k => Config.bar[k]);
         if (!vertical)
             return wanted;
-        const sizes = { volume: 60, battery: 60, mic: 28, chat: 28, wifi: 28, bluetooth: 28, bell: 34, power: 34 };
+        const sizes = { weather: 60, volume: 60, battery: 60, mic: 28, chat: 28, wifi: 28, bluetooth: 28, bell: 34, power: 34 };
         const rest = Object.entries(sizes).reduce((sum, [k, v]) => sum + (Config.bar[k] ? v : 0), 20);
         return wanted.slice(0, Math.max(0, Math.floor((room - Theme.px(rest)) / Theme.px(60))));
     }
@@ -96,6 +96,7 @@ Pill {
         id: reading
 
         required property string icon
+        property string opens: "system"
         property string value: ""
         property real level: -1 // a meter instead of the number, from 0
         property bool alarm: false
@@ -103,7 +104,7 @@ Pill {
 
         vertical: root.vertical
         button: true
-        onClicked: root.toggled("system")
+        onClicked: root.toggled(opens)
 
         Icon {
             Layout.alignment: Qt.AlignCenter
@@ -123,6 +124,12 @@ Pill {
         }
     }
 
+    Reading {
+        visible: Config.bar.weather && Weather.ready
+        icon: Weather.icon
+        value: Weather.temperature
+        opens: "calendar"
+    }
     Reading {
         visible: root.readings.includes("cpu")
         icon: "cpu"

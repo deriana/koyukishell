@@ -16,7 +16,7 @@ Loader {
     property string part: ""
     property bool shown: false
 
-    sourceComponent: ({ screens: screens, picture: picture, colours: colours, tiles: tiles, lock: lock, noteApps: noteApps, sound: sound, wifi: wifi, vpn: vpn, hotspot: hotspot, bluetooth: bluetooth, loginApps: loginApps, me: me })[part] ?? null
+    sourceComponent: ({ screens: screens, picture: picture, colours: colours, tiles: tiles, lock: lock, noteApps: noteApps, sound: sound, wifi: wifi, vpn: vpn, hotspot: hotspot, bluetooth: bluetooth, loginApps: loginApps, weather: weather, me: me })[part] ?? null
 
     // A small picture of the wallpaper with words beside it.
     component Hero: RowLayout {
@@ -269,15 +269,19 @@ Loader {
                 color: Qt.alpha(Theme.shade, 0.34)
             }
             Column {
-                x: parent.width * 0.09
-                y: parent.height * 0.12
+                readonly property bool middle: Config.lock.place !== "left"
+
+                x: middle ? (parent.width - width) / 2 : parent.width * 0.09
+                y: parent.height * (middle ? 0.07 : 0.12)
 
                 Label {
+                    anchors.horizontalCenter: parent.horizontalCenter
                     text: Qt.formatDateTime(clock.date, "HH:mm")
                     size: ({ small: 14, medium: 19 })[Config.lock.size] ?? 25
                     color: "#ffffff"
                 }
                 Label {
+                    anchors.horizontalCenter: parent.horizontalCenter
                     visible: Config.lock.date
                     text: Qt.formatDateTime(clock.date, "dddd d MMMM")
                     size: 6
@@ -389,6 +393,11 @@ Loader {
         }
     }
 
+    Component {
+        id: weather
+
+        WeatherPlace {}
+    }
     Component {
         id: loginApps
 

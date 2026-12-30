@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Quickshell
 import qs.config
 import qs.components
+import qs.services
 
 BarPopup {
     id: root
@@ -123,6 +124,99 @@ BarPopup {
                     }
                 }
             }
+        }
+
+        // The weather, once a place is set.
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.topMargin: Theme.px(10)
+            Layout.bottomMargin: Theme.px(10)
+            visible: Weather.ready
+            implicitHeight: Math.max(1, Theme.px(1))
+            color: Theme.tint(0.14)
+        }
+        RowLayout {
+            Layout.fillWidth: true
+            visible: Weather.ready
+            spacing: Theme.px(12)
+
+            Icon {
+                name: Weather.icon
+                size: 34
+                color: Theme.accent
+            }
+            Label {
+                text: Weather.temperature
+                size: 26
+            }
+            Column {
+                Layout.fillWidth: true
+
+                Label {
+                    width: parent.width
+                    text: Weather.summary
+                    elide: Text.ElideRight
+                }
+                Label {
+                    width: parent.width
+                    text: Weather.ready ? `Feels ${Weather.degrees(Weather.now.feels)}, ${Config.weather.place}` : ""
+                    size: 14
+                    color: Theme.sub
+                    elide: Text.ElideRight
+                }
+            }
+        }
+        Row {
+            id: ahead
+
+            Layout.fillWidth: true
+            Layout.topMargin: Theme.px(10)
+            visible: Weather.ready
+
+            Repeater {
+                model: Weather.ready ? Weather.days : []
+
+                Column {
+                    required property var modelData
+                    required property int index
+
+                    width: ahead.width / 5
+                    spacing: Theme.px(3)
+
+                    Label {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: index === 0 ? "Today" : Qt.formatDate(new Date(modelData.date + "T12:00"), "ddd")
+                        size: 13
+                        color: Theme.sub
+                    }
+                    Icon {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        name: Weather.iconOf(modelData.code)
+                        size: 22
+                    }
+                    Label {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: Weather.degrees(modelData.most)
+                        size: 14
+                    }
+                    Label {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: Weather.degrees(modelData.least)
+                        size: 13
+                        color: Theme.sub
+                    }
+                }
+            }
+        }
+        // How likely rain is today, when that is worth knowing.
+        Label {
+            Layout.fillWidth: true
+            Layout.topMargin: Theme.px(6)
+            visible: Weather.ready && (Weather.days[0]?.rain ?? 0) >= 40
+            text: `${Weather.days[0]?.rain ?? 0}% chance of rain today`
+            size: 14
+            color: Theme.sub
+            horizontalAlignment: Text.AlignHCenter
         }
     }
 }

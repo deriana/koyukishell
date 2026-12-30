@@ -19,6 +19,7 @@ Singleton {
     readonly property alias pictures: adapter.pictures
     readonly property alias lock: adapter.lock
     readonly property alias idle: adapter.idle
+    readonly property alias weather: adapter.weather
     readonly property alias hyprland: adapter.hyprland
     readonly property Options defaults: Options {} // never loaded, so as written below
 
@@ -93,6 +94,7 @@ Singleton {
             property string clock: "24h" // 24h, 12h, seconds
             property string date: "day" // day, short, long
             property bool dateOn: true
+            property bool weather: false
             property bool cpu: true
             property string cpuAs: "percent" // percent, meter, speed
             property bool temperature: true
@@ -136,10 +138,18 @@ Singleton {
         }
         property JsonObject lock: JsonObject {
             property string size: "large" // the clock: small, medium, large
+            property string place: "center" // center, left
             property bool date: true
             property bool blur: false
             property bool music: true // what plays, with its buttons
             property bool lyrics: true // there too, if they are on for the player
+        }
+        property JsonObject weather: JsonObject {
+            property string place: "" // its name; empty for no weather
+            property real latitude: 0
+            property real longitude: 0
+            property string unit: "c" // c, f
+            property bool lock: true // on the lock screen
         }
         property JsonObject idle: JsonObject {
             property bool dim: true // darken for 15 seconds first

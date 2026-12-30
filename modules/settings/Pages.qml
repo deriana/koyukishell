@@ -195,12 +195,19 @@ Singleton {
                 wid("Bluetooth", "bluetooth", "bluetoothAs", [["icon", "Icon"], ["name", "Name"]]),
                 wid("Battery", "battery", "batteryAs", [["percent", "Percent"], ["icon", "Icon"], ["time", "Time left"]]),
                 wid("Notifications", "bell", "bellAs", [["dot", "Dot"], ["count", "Count"]]),
-                wid("Power button", "power")
+                wid("Power button", "power"),
+                head("Weather"),
+                { kind: "part", part: "weather", label: "Weather", words: "cuaca city kota temperature forecast rain" },
+                { kind: "note", label: "It shows in the calendar. Open-Meteo is asked for it, and only gets the place.", when: () => !Weather.set },
+                pick("Degrees", own("weather", "unit"), [["c", "Celsius"], ["f", "Fahrenheit"]], { when: () => Weather.set }),
+                flip("On the lock screen", own("weather", "lock"), { when: () => Weather.set, words: "weather cuaca" }),
+                flip("In the bar", own("bar", "weather"), { when: () => Weather.set, words: "weather cuaca" })
             ]
         },
         {
             name: "Lock screen", icon: "lock", rows: [
                 { kind: "part", part: "lock", label: "Lock now" },
+                pick("Position", own("lock", "place"), [["center", "Middle"], ["left", "Left"]], { words: "center tengah kiri" }),
                 pick("Clock size", own("lock", "size"), [["small", "Small"], ["medium", "Medium"], ["large", "Large"]]),
                 flip("Date", own("lock", "date")),
                 flip("Blur the wallpaper", own("lock", "blur")),

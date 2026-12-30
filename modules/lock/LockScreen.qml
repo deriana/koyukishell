@@ -42,8 +42,10 @@ WlSessionLock {
     WlSessionLockSurface {
         id: surface
 
-        // These pictures have quiet sky at the top; others get a veil, and the clock at the left.
+        // These pictures have quiet sky at the top; others get a veil.
         readonly property bool open: ["stairs", "sea-at-dusk", "autumn-field"].includes(Wallpapers.locked)
+
+        readonly property bool middle: Config.lock.place !== "left"
 
         color: Theme.base
 
@@ -96,8 +98,8 @@ WlSessionLock {
 
             property real reveal: 0
 
-            x: surface.open ? (surface.width - width) / 2 : Theme.px(160)
-            y: Theme.px(surface.open ? 44 : 96) - Theme.px(14) * (1 - opacity)
+            x: surface.middle ? (surface.width - width) / 2 : Theme.px(160)
+            y: Theme.px(surface.middle ? 44 : 96) - Theme.px(14) * (1 - opacity)
             width: Theme.px(340)
             opacity: Lock.leaving ? 0 : reveal
             Component.onCompleted: {
@@ -125,6 +127,26 @@ WlSessionLock {
                 text: clock.date.toLocaleDateString(Qt.locale("en_US"), "dddd d MMMM")
                 size: 20
                 color: "#ffffff"
+            }
+            Row {
+                anchors.horizontalCenter: parent.horizontalCenter
+                visible: Config.weather.lock && Weather.ready
+                topPadding: Theme.px(6)
+                spacing: Theme.px(8)
+
+                Icon {
+                    anchors.verticalCenter: words.verticalCenter
+                    name: Weather.icon
+                    size: 20
+                    color: "#ffffff"
+                }
+                Label {
+                    id: words
+
+                    text: `${Weather.temperature} ${Weather.summary}`
+                    size: 17
+                    color: "#ffffff"
+                }
             }
             Item {
                 width: 1
@@ -250,7 +272,7 @@ WlSessionLock {
         }
 
         Loader {
-            x: surface.open ? (surface.width - width) / 2 : column.x + (column.width - width) / 2
+            x: surface.middle ? (surface.width - width) / 2 : column.x + (column.width - width) / 2
             y: surface.height - height - Theme.px(44) + Theme.px(14) * (1 - column.opacity)
             width: Theme.px(460)
             opacity: column.opacity
