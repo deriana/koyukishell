@@ -18,6 +18,24 @@ ColumnLayout {
         color: Theme.sub
     }
 
+    RowLayout {
+        Layout.fillWidth: true
+        Layout.preferredHeight: Theme.px(44)
+
+        Label {
+            Layout.fillWidth: true
+            text: "Remind me"
+            size: 16
+        }
+        Toggle {
+            on: root.options.ring
+            onFlipped: {
+                root.options.ring = !root.options.ring;
+                root.plugin.save();
+                root.plugin.plan();
+            }
+        }
+    }
     Head {
         text: "Sound of reminders"
     }

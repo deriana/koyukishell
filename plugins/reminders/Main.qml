@@ -142,7 +142,7 @@ Scope {
     function plan(): void {
         const time = Date.now();
         now = time;
-        const due = items.filter(i => i.on && !i.done && i.next > 0 && i.next <= time);
+        const due = !store.ring ? [] : items.filter(i => i.on && !i.done && i.next > 0 && i.next <= time);
         if (due.length > 0) {
             const changed = {}, ringing = [];
             for (const item of due) {
@@ -305,6 +305,7 @@ Scope {
             property string sound: "chime" // one of the four, a path, or off
             property string breakSound: "bell"
             property int volume: 70
+            property bool ring: true // off, only the list and the timer stay
             property bool quietToo: true // ring in quiet mode as well
         }
     }

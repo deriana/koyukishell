@@ -207,6 +207,13 @@ Singleton {
                 wid("Bluetooth", "bluetooth", "bluetoothAs", [["icon", "Icon"], ["name", "Name"]]),
                 wid("Battery", "battery", "batteryAs", [["percent", "Percent"], ["icon", "Icon"], ["time", "Time left"]]),
                 wid("Notifications", "bell", "bellAs", [["dot", "Dot"], ["count", "Count"]]),
+                {
+                    kind: "wid", label: "Reminders", look: null, options: [], words: "pengingat todo pomodoro focus water plugin",
+                    get: () => Plugins.isOn("reminders"),
+                    set: v => Plugins.set("reminders", v),
+                    changed: () => !Plugins.isOn("reminders"),
+                    reset: () => Plugins.set("reminders", true)
+                },
                 wid("Power button", "power"),
                 head("Weather"),
                 { kind: "part", part: "weather", label: "Weather", words: "cuaca city kota temperature forecast rain" },
