@@ -7,7 +7,7 @@ import Quickshell.Io
 import Quickshell.Services.UPower
 import qs.config
 
-// Says so on the small card when something is plugged in, connected, or gone.
+// Says so, on the small card or for USB as a notification, when something is plugged in, connected, or gone.
 Singleton {
     id: root
 
@@ -24,6 +24,12 @@ Singleton {
             Osd.say(text, "", icon);
     }
 
+    // A notification, so that it can be read later too.
+    function note(title: string, text: string): void {
+        if (ready && Config.notifications.devices)
+            Quickshell.execDetached(["notify-send", "-a", "Devices", "-i", "drive-removable-media-usb", "--", title, text]);
+    }
+
     function iconFor(kind: string): string {
         return /head|audio/.test(kind) ? "headphones" : /keyboard/.test(kind) ? "keyboard" : /mouse|tablet/.test(kind) ? "mouse" : /gaming/.test(kind) ? "gamepad" : /phone/.test(kind) ? "phone" : "bluetooth";
     }
@@ -35,9 +41,9 @@ Singleton {
             return;
         const name = (event.ID_MODEL || event.ID_MODEL_FROM_DATABASE || "USB device").replace(/_/g, " ").trim();
         if (event.ACTION === "add")
-            tell("usb", `${name} connected`);
+            note(name, "USB device connected");
         else if (event.ACTION === "remove")
-            tell("usb", `${name} removed`);
+            note(name, "USB device removed");
     }
 
     Timer {
