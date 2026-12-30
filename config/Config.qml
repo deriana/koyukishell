@@ -12,6 +12,7 @@ Singleton {
     readonly property alias display: adapter.display
     readonly property alias apps: adapter.apps
     readonly property alias sound: adapter.sound
+    readonly property alias battery: adapter.battery
     readonly property alias pictures: adapter.pictures
     readonly property alias lock: adapter.lock
     readonly property alias idle: adapter.idle
@@ -84,6 +85,9 @@ Singleton {
                 property string shape: "landscape" // landscape, 16x9, 16x10, 21x9, any
                 property string least: "1920x1080" // smallest size, or any
                 property string colour: "" // one of Wallhaven's own, like 0066cc
+            }
+            property JsonObject battery: JsonObject {
+                property int low: 20 // percent; warns again at 10 and 5
             }
             property JsonObject sound: JsonObject {
                 property int step: 5 // percent for one press of a volume key

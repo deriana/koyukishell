@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Quickshell.Services.UPower
 import qs.config
 import qs.components
+import qs.services
 
 // Charge, time left, and the power mode.
 BarPopup {
@@ -12,7 +13,7 @@ BarPopup {
     // The combined device does not know its health; the battery itself does.
     readonly property UPowerDevice cell: UPower.devices.values.find(d => d.isLaptopBattery && d.healthSupported) ?? null
     readonly property int percent: Math.round((battery?.percentage ?? 0) * 100)
-    readonly property bool low: percent <= 15 && UPower.onBattery
+    readonly property bool low: Battery.low
     readonly property var modes: [
         { name: "Saver", icon: "leaf", profile: PowerProfile.PowerSaver },
         { name: "Balanced", icon: "balance", profile: PowerProfile.Balanced },
@@ -36,6 +37,9 @@ BarPopup {
             return "Fully charged";
         return battery.timeToFull > 0 ? duration(battery.timeToFull) + " until full" : "Plugged in";
     }
+
+    onShownChanged: if (shown)
+        Battery.refresh()
 
     align: "end"
     cardWidth: 364
@@ -204,6 +208,23 @@ BarPopup {
                         onClicked: PowerProfiles.profile = mode.modelData.profile
                     }
                 }
+            }
+        }
+
+        RowLayout {
+            visible: Battery.limitable
+            Layout.fillWidth: true
+            Layout.leftMargin: Theme.px(8)
+            Layout.rightMargin: Theme.px(8)
+            Layout.preferredHeight: Theme.px(40)
+
+            Label {
+                Layout.fillWidth: true
+                text: `Stop charging at ${Battery.limit}%`
+            }
+            Toggle {
+                on: Battery.limited
+                onFlipped: Battery.setLimited(!Battery.limited)
             }
         }
     }

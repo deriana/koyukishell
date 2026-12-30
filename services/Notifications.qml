@@ -83,8 +83,15 @@ Singleton {
             lower(note);
     }
 
+    // One of the shell's own. Actions are { identifier, text, invoke }.
+    function say(what: var): var {
+        const note = maker.createObject(root, Object.assign({ time: Date.now() }, what));
+        add(note);
+        return note;
+    }
+
     function test(): void {
-        add(maker.createObject(root, { title: "Rin", body: "New wallpaper looks great", symbol: "chat", time: Date.now() }));
+        say({ title: "Rin", body: "New wallpaper looks great", symbol: "chat" });
     }
 
     function ago(time: real, now: real): string {
