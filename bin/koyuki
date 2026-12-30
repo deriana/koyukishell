@@ -1,0 +1,57 @@
+#!/bin/sh
+# Switches this Hyprland session between the everyday shell and Koyuki Shell.
+#   koyuki on       Koyuki Shell, until "off" or the next login
+#   koyuki off      back to Caelestia
+#   koyuki restart  start Koyuki Shell again
+#   koyuki status
+# Open windows stay. ~/.config/hypr is never changed.
+here=$(dirname "$(dirname "$(readlink -f "$0")")")
+[ -n "$HYPRLAND_INSTANCE_SIGNATURE" ] || { echo "koyuki: only works inside Hyprland" >&2; exit 1; }
+[ -z "$KOYUKI_NESTED" ] || { echo "koyuki: this is the test window; use ALT+R there" >&2; exit 1; }
+
+running() { qs ipc -c koyuki show > /dev/null 2>&1; }
+
+# After a crash Quickshell brings a copy back, so until none is left.
+stop() {
+    i=0
+    while qs kill -c koyuki > /dev/null 2>&1 && [ $i -lt 15 ]; do sleep 0.3; i=$((i + 1)); done
+}
+
+start() {
+    KOYUKI_DESKTOP=1 setsid -f qs -c koyuki > /dev/null 2>&1 < /dev/null
+    i=0
+    until running; do
+        i=$((i + 1))
+        [ $i -lt 40 ] || return 1
+        sleep 0.25
+    done
+}
+
+overlay() {
+    out=$(hyprctl eval "dofile('$here/hypr/desktop.lua')")
+    [ "$out" = ok ] || { echo "koyuki: $out" >&2; return 1; }
+}
+
+everyday() {
+    stop
+    hyprctl reload config-only > /dev/null
+    caelestia shell -d > /dev/null 2>&1
+}
+
+case $1 in
+on)
+    if running; then echo "Koyuki Shell is already on"; exit 0; fi
+    caelestia shell -k > /dev/null 2>&1
+    sleep 0.5 # until it has let go of notifications
+    if overlay && start; then
+        echo "Koyuki Shell is on. Back: koyuki off, or CTRL+SUPER+SHIFT+R"
+    else
+        everyday
+        echo "koyuki: did not start, so this is Caelestia again" >&2
+        exit 1
+    fi ;;
+off) everyday; echo "Caelestia is on" ;;
+restart) stop; hyprctl reload config-only > /dev/null; overlay; start ;;
+status) running && echo "Koyuki Shell" || echo "Not Koyuki Shell" ;;
+*) sed -n '3,6s/^# *//p' "$0"; exit 2 ;;
+esac
