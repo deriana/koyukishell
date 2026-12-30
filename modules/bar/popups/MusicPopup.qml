@@ -191,7 +191,7 @@ BarPopup {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: root.player.togglePlaying()
+                    onClicked: Players.toggle(root.player)
                 }
             }
             IconButton {

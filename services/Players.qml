@@ -22,6 +22,13 @@ Singleton {
         chosen = player;
     }
 
+    // Starting one player pauses the others, so only one is heard.
+    function toggle(player: MprisPlayer): void {
+        if (!player.isPlaying)
+            all.filter(p => p !== player && p.isPlaying && p.canPause).forEach(p => p.pause());
+        player.togglePlaying();
+    }
+
     function iconFor(player: MprisPlayer): string {
         const entry = DesktopEntries.applications.values.length > 0 && player ? DesktopEntries.heuristicLookup(player.desktopEntry || player.identity) : null;
         return entry?.icon ? Quickshell.iconPath(entry.icon, true) : "";
