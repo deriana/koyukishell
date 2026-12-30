@@ -11,6 +11,7 @@ Singleton {
     readonly property alias theme: adapter.theme
     readonly property alias profile: adapter.profile
     readonly property alias bar: adapter.bar
+    readonly property alias plugins: adapter.plugins
     readonly property alias workspaces: adapter.workspaces
     readonly property alias notifications: adapter.notifications
     readonly property alias display: adapter.display
@@ -93,6 +94,9 @@ Singleton {
             property string name: "" // empty for the one you log in with; the picture is ~/.face
             property string banner: "wallpaper" // wallpaper, none, or the path of a picture
             property bool card: true // on top of quick settings
+        }
+        property JsonObject plugins: JsonObject {
+            property list<string> on: ["reminders"] // the folder names of those in use
         }
         property JsonObject bar: JsonObject {
             property string position: "top" // top, bottom, left, right

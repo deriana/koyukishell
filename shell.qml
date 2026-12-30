@@ -61,6 +61,7 @@ ShellRoot {
         Quickshell.watchFiles = !AppColours.own;
         AppColours.begin();
         Startup.begin();
+        Plugins.begin();
     }
     ScreenshotPanel {}
     EmojiPanel {}
@@ -249,6 +250,14 @@ ShellRoot {
         name: "quick"
         description: "Open quick settings"
         onPressed: root.toggleBar("quick")
+    }
+    GlobalShortcut {
+        name: "reminders"
+        description: "Open the reminders"
+        onPressed: {
+            if (Plugins.running.reminders)
+                root.toggleBar("plugin:reminders");
+        }
     }
     GlobalShortcut {
         name: "power"

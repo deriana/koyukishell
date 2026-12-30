@@ -44,6 +44,7 @@ hl.bind("ALT + ALT_L", shell("switcherDone"), { release = true, transparent = tr
 bind("SUPER + N", shell("notifications"))
 bind("CTRL + ALT + C", shell("notificationsClear"), locked)
 bind("SUPER + K", shell("quick"))
+bind("SUPER + A", shell("reminders"))
 bind("CTRL + ALT + Delete", shell("power"))
 bind("SUPER + L", shell("lock"))
 

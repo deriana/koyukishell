@@ -17,7 +17,16 @@ PanelWindow {
     readonly property int margin: full ? 0 : Theme.px(11)
 
     property string open: "" // the popup that is showing
+    // The popups of plugins, by id. Made when first opened.
+    property var extras: ({})
+
     onOpenChanged: {
+        const id = open.startsWith("plugin:") ? open.slice(7) : "", plugin = Plugins.active.find(p => p.id === id);
+        if (plugin && !extras[id]) {
+            const made = Plugins.make(plugin, "Popup.qml", root, { plugin: Plugins.running[id], position: Qt.binding(() => root.position), target: end.pluginItem(id), shown: Qt.binding(() => root.open === "plugin:" + id) });
+            if (made)
+                extras = Object.assign({}, extras, { [id]: made });
+        }
         Osd.quiet = open === "volume" || open === "quick";
         if (open)
             keys.active = true;
@@ -130,6 +139,23 @@ PanelWindow {
         position: root.position
     }
 
+    Connections {
+        target: Plugins
+        function onActiveChanged(): void {
+            const kept = {};
+            for (const [id, popup] of Object.entries(root.extras)) {
+                if (Plugins.running[id]) {
+                    kept[id] = popup;
+                } else {
+                    if (root.open === "plugin:" + id)
+                        root.open = "";
+                    popup.destroy();
+                }
+            }
+            root.extras = kept;
+        }
+    }
+
     // A panel takes over the screen, so nothing stays open behind it.
     Connections {
         target: Panels
@@ -142,7 +168,7 @@ PanelWindow {
     // A click anywhere else closes the popup.
     HyprlandFocusGrab {
         active: root.open !== ""
-        windows: [root, calendar, tray, music, volume, quick, notifications, power, battery, system]
+        windows: [root, calendar, tray, music, volume, quick, notifications, power, battery, system, ...Object.values(root.extras)]
         onCleared: root.open = ""
     }
 

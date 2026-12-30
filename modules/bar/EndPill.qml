@@ -31,7 +31,7 @@ Pill {
         if (!vertical)
             return wanted;
         const sizes = { weather: 60, volume: 60, battery: 60, mic: 28, chat: 28, tray: 28, wifi: 28, bluetooth: 28, bell: 34, power: 34 };
-        const rest = Object.entries(sizes).reduce((sum, [k, v]) => sum + (Config.bar[k] ? v : 0), 20);
+        const rest = Object.entries(sizes).reduce((sum, [k, v]) => sum + (Config.bar[k] ? v : 0), 20 + Plugins.active.length * 44);
         return wanted.slice(0, Math.max(0, Math.floor((room - Theme.px(rest)) / Theme.px(60))));
     }
 
@@ -223,6 +223,48 @@ Pill {
             size: 18
             color: Theme.accent
         }
+    }
+
+    // One for each plugin with something to open.
+    Repeater {
+        id: extras
+
+        model: Plugins.active.filter(p => p.popup).map(p => p.id)
+
+        BarItem {
+            id: extra
+
+            required property string modelData
+            readonly property var main: Plugins.running[modelData] ?? null
+
+            vertical: root.vertical
+            button: true
+            pad: 6
+            active: root.open === "plugin:" + modelData
+            onClicked: root.toggled("plugin:" + modelData)
+
+            Icon {
+                Layout.alignment: Qt.AlignCenter
+                name: extra.main?.barIcon ?? "package"
+                size: 18
+                color: extra.main?.barLit ? Theme.accent : Theme.text
+            }
+            Label {
+                Layout.alignment: Qt.AlignCenter
+                visible: text !== ""
+                text: extra.main?.barText ?? ""
+                size: root.vertical ? 12 : 15
+                color: extra.main?.barLit ? Theme.accent : Theme.text
+            }
+        }
+    }
+    function pluginItem(id: string): Item {
+        for (let i = 0; i < extras.count; i++) {
+            const item = extras.itemAt(i);
+            if (item?.modelData === id)
+                return item;
+        }
+        return root;
     }
 
     BarItem {

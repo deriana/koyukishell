@@ -97,7 +97,7 @@ work on them, does not disturb the desktop.
 | `SUPER+M`, `D`, `CTRL+SHIFT+Escape` | music, chat, btop over the rest |
 | `SUPER+TAB`, four fingers up | all workspaces |
 | `ALT+TAB` | switch windows |
-| `SUPER+N`, `SUPER+K` | notifications, quick settings |
+| `SUPER+N`, `SUPER+K`, `SUPER+A` | notifications, quick settings, reminders |
 | `SUPER+V`, `SUPER+.` | clipboard, emoji |
 | `Print`, `SUPER+SHIFT+S` | screenshot |
 | `CTRL+ALT+R`, `SUPER+SHIFT+C` | record, pick a colour |
@@ -214,6 +214,42 @@ banner. A click on it opens Settings, Profile, where all of them can be changed.
 wallpaper, a picture or GIF of your own, or none. The picture is `~/.face`, which the login screen
 and new terminals show too; the one before is kept, so it can be brought back. Choosing a file needs
 `zenity`, and `imagemagick` cuts the picture to a square.
+
+## Reminders
+
+The alarm clock in the bar, or `SUPER+A`. Write what and when in one line, in English or Indonesian:
+
+    call home 19:00             rapat besok 9:00
+    tea in 10m                  angkat jemuran 2 jam lagi
+    gym every mon, fri 6pm      obat tiap hari jam 7 malam
+    drink water every 1h 08:00-21:00
+
+Without a time it is only a to-do. A click on one opens its sound, and lets it be changed or removed.
+When one is due, the notification can mark it done or ask again in ten minutes. What came due while
+the computer was off is said at the next start.
+
+Focus is a pomodoro timer, by itself or for one of the to-dos, with lengths and rounds to set. It
+counts down in the bar. Settings, Plugins has the sounds, which can be files of your own, and whether
+they also ring in quiet mode. Everything is in `~/.config/koyuki/reminders.json`. From a script:
+
+    qs ipc -c koyuki call reminders add "tea in 10m"
+
+## Plugins
+
+Reminders is a plugin: a folder that can be turned off under Settings, Plugins, and that the rest of
+the shell does without. Your own go in `~/.config/koyuki/plugins/name/`:
+
+- `plugin.json`: `{ "name": "Hello", "about": "Says hello", "icon": "leaf" }`, with an icon from
+  `components/Icon.qml`.
+- `Main.qml`: a `QtObject` or `Scope` that lives as long as the plugin is on. It has a `property string
+  folder`, and `barIcon`, `barText` and `barLit` for the bar.
+- `Popup.qml`, if it opens something: a `BarPopup` with a `required property var plugin`, which is the
+  object from `Main.qml`.
+- `Options.qml`, if it has settings: shown under its name, with the same `plugin`.
+
+They can import everything the shell has, such as `qs.config` and `qs.components`. One with a fault says
+so in the settings and is left out. A plugin can do whatever a program can, so turn on only those you
+trust.
 
 ## Wallpapers
 
