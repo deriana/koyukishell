@@ -1,0 +1,79 @@
+{
+    "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+    "display": {
+        "separator": " ",
+        "color": "white",
+        "constants": [
+            "\u001b[37m",
+            "\u001b[38;5;16m",
+            "\u001b[38;5;17m",
+            "\u001b[38;5;18m"
+        ]
+    },
+    "modules": [
+        {
+            "type": "custom",
+            "key": "╭────────────────────────────────────╮"
+        },
+        {
+            "type": "os",
+            "key": "│ {$2}{$1}  system  ",
+            "format": "{$2}{pretty-name>22}{$1} │"
+        },
+        {
+            "type": "kernel",
+            "key": "│   kernel  ",
+            "format": "{release>22} │"
+        },
+        {
+            "type": "command",
+            "key": "│ {$2}{$1}  desktop ",
+            "format": "{$2}{>22}{$1} │",
+            "text": "echo Koyuki Shell"
+        },
+        {
+            "type": "shell",
+            "key": "│   shell   ",
+            "format": "{pretty-name>22} │"
+        },
+        {
+            "type": "command",
+            "key": "│ {$3}{$1}  uptime  ",
+            "format": "{$3}{>22}{$1} │",
+            "text": "awk '{d=int($1/86400);h=int($1/3600)%24;m=int($1/60)%60; if(d)printf \"%d d \",d; if(d||h)printf \"%d h \",h; if(!d)printf \"%d min\",m}' /proc/uptime | sed 's/ *$//'"
+        },
+        {
+            "type": "command",
+            "key": "│ {$4}{$1}  memory  ",
+            "format": "{$4}{>22}{$1} │",
+            "text": "free -m | awk 'NR==2{printf \"%.1f of %.1f GB\",$3/1024,$2/1024}'"
+        },
+        {
+            "type": "command",
+            "key": "│   storage ",
+            "format": "{>22} │",
+            "text": "df -B1 --output=used,size / | awk 'NR==2{printf \"%.0f of %.0f GB\",$1/1e9,$2/1e9}'"
+        },
+        {
+            "type": "packages",
+            "key": "│   packages",
+            "format": "{all>22} │"
+        },
+        {
+            "type": "command",
+            "key": "│ {$3}{$1}  user    ",
+            "format": "{$3}{>22}{$1} │",
+            "text": "id -un"
+        },
+        {
+            "type": "command",
+            "key": "│   host    ",
+            "format": "{>22} │",
+            "text": "uname -n"
+        },
+        {
+            "type": "custom",
+            "key": "╰────────────────────────────────────╯"
+        }
+    ]
+}

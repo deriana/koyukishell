@@ -77,6 +77,15 @@ A theme for SDDM, with the wallpaper, colours and `~/.face` of the moment it is 
 It is copied to `/usr/share/sddm/themes/koyuki` and chosen in `/etc/sddm.conf.d/zz-koyuki.conf`.
 No other SDDM file is changed, so `off` brings the earlier theme back.
 
+## Terminal
+
+A greeting for fish, with a picture and the colours of the shell. It needs `fastfetch`. While
+another shell runs, fish greets as it did before.
+
+    ln -s ~/.config/quickshell/koyuki/terminal/koyuki.fish ~/.config/fish/conf.d/
+
+The picture is `terminal/art.txt`; any text will do.
+
 ## Bar popups
 
 Click the visualizer for music, the clock for the calendar, and the right pill
