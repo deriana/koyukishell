@@ -107,14 +107,14 @@ Pill {
             Layout.alignment: Qt.AlignCenter
             name: "wifi"
             size: 18
-            slashed: !Network.online
-            color: Network.online ? Theme.text : Theme.dim
+            slashed: !Connectivity.online
+            color: Connectivity.online ? Theme.text : Theme.dim
         }
         Icon {
             Layout.alignment: Qt.AlignCenter
             name: "bluetooth"
-            slashed: !Network.bluetoothOn
-            color: Network.bluetoothOn ? Theme.text : Theme.dim
+            slashed: !Connectivity.bluetoothOn
+            color: Connectivity.bluetoothOn ? Theme.text : Theme.dim
         }
         BarItem {
             visible: root.battery?.isLaptopBattery ?? false

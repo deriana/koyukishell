@@ -11,7 +11,7 @@ Singleton {
     readonly property var wifi: Networking.devices.values.find(d => d.type === DeviceType.Wifi) ?? null
     readonly property bool wifiOn: Networking.wifiEnabled
     readonly property string wifiName: wifi?.networks.values.find(n => n.connected)?.name ?? ""
-    readonly property bool online: Networking.devices.values.some(d => d.connected)
+    readonly property bool online: Networking.devices.values.some(d => d.connected && (d.type === DeviceType.Wifi || d.type === DeviceType.Wired))
 
     readonly property BluetoothAdapter adapter: Bluetooth.defaultAdapter
     readonly property bool bluetoothOn: adapter?.enabled ?? false

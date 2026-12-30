@@ -15,14 +15,17 @@ Singleton {
     readonly property bool micMuted: source?.audio?.muted ?? true
     readonly property bool headphones: /head(phone|set)|bluez/i.test((sink?.name ?? "") + " " + (sink?.description ?? "") + " " + (sink?.properties["device.icon-name"] ?? sink?.properties["device.icon_name"] ?? ""))
 
-    // Sinks with nothing plugged in, such as empty HDMI ports.
+    // Outputs and inputs with nothing plugged in, such as empty HDMI ports.
     property list<string> unplugged: []
     readonly property var sinks: Pipewire.nodes.values.filter(n => n.isSink && !n.isStream && n.audio && (n === sink || !unplugged.includes(n.name)))
+
+    readonly property var sources: Pipewire.nodes.values.filter(n => !n.isSink && !n.isStream && n.audio && (n === source || !unplugged.includes(n.name)))
+    readonly property var apps: Pipewire.nodes.values.filter(n => n.type === PwNodeType.AudioOutStream && n.audio)
 
     // Drops the words all outputs of a sound card share, leaving "Speaker".
     function shortName(node: PwNode): string {
         const name = node.description || node.nickname || node.name;
-        const others = Pipewire.nodes.values.filter(n => n.isSink && !n.isStream && n !== node).map(n => n.description);
+        const others = Pipewire.nodes.values.filter(n => n.audio && !n.isStream && n !== node).map(n => n.description);
         const words = name.split(" ");
         let shared = 0;
         while (shared < words.length - 1 && others.some(o => o.startsWith(words.slice(0, shared + 1).join(" ") + " ")))
@@ -32,6 +35,10 @@ Singleton {
 
     function use(node: PwNode): void {
         Pipewire.preferredDefaultAudioSink = node;
+    }
+
+    function useSource(node: PwNode): void {
+        Pipewire.preferredDefaultAudioSource = node;
     }
 
     function refreshPorts(): void {
@@ -55,18 +62,19 @@ Singleton {
     }
 
     PwObjectTracker {
-        objects: [root.sink, root.source]
+        objects: [root.sink, root.source, ...root.sinks, ...root.sources, ...root.apps].filter(n => n)
     }
 
     Process {
         id: ports
 
         running: true
-        command: ["pactl", "-f", "json", "list", "sinks"]
+        command: ["pactl", "-f", "json", "list"]
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
-                    root.unplugged = JSON.parse(text).filter(s => s.ports.length > 0 && s.ports.every(p => p.availability === "not available")).map(s => s.name);
+                    const all = JSON.parse(text);
+                    root.unplugged = [...all.sinks, ...all.sources].filter(s => s.ports.length > 0 && s.ports.every(p => p.availability === "not available")).map(s => s.name);
                 } catch (e) {
                     root.unplugged = [];
                 }

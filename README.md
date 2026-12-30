@@ -19,7 +19,8 @@ closes them. From a script or key bind:
 
     qs -c green-hour ipc call bar toggle quick
 
-Names: `music`, `calendar`, `volume`, `quick`, `notifications`, `power`.
+Names: `music`, `calendar`, `volume`, `quick`, `notifications`, `power`, and the
+quick settings pages `wifi`, `bluetooth` and `sound`.
 
 In the test window Lock, Sleep, Restart and Shut down do nothing. Wi-Fi,
 Bluetooth, volume and brightness are real.

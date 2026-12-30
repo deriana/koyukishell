@@ -15,8 +15,14 @@ PanelWindow {
 
     property string open: "" // the popup that is showing
 
+    // Takes a popup name, or a quick settings page: wifi, bluetooth, sound.
     function toggle(name: string): void {
-        open = open === name ? "" : name;
+        const page = ["wifi", "bluetooth", "sound"].includes(name) ? name : "";
+        const popup = page ? "quick" : name;
+        const same = open === popup && (popup !== "quick" || quick.page === page);
+        open = same ? "" : popup;
+        if (!same)
+            quick.page = page;
     }
 
     WlrLayershell.namespace: "green-hour-bar"
@@ -93,8 +99,14 @@ PanelWindow {
 
     Shortcut {
         sequence: "Escape"
+        context: Qt.ApplicationShortcut
         enabled: root.open !== ""
-        onActivated: root.open = ""
+        onActivated: {
+            if (quick.page)
+                quick.page = "";
+            else
+                root.open = "";
+        }
     }
 
     CalendarPopup {
