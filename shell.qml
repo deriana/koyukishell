@@ -34,6 +34,7 @@ ShellRoot {
     Launcher {}
     ClipboardPanel {}
     WallpaperPanel {}
+    Overview {}
     ScreenshotPanel {}
     ScreenshotCard {}
 
@@ -54,6 +55,11 @@ ShellRoot {
         onPressed: Panels.toggle("wallpaper")
     }
 
+    GlobalShortcut {
+        name: "overview"
+        description: "See all workspaces"
+        onPressed: Panels.toggle("overview")
+    }
     GlobalShortcut {
         name: "screenshot"
         description: "Take a screenshot"

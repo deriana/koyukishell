@@ -29,6 +29,20 @@ Singleton {
             Utility: "Utility"
         })
 
+    // Reading the list makes these look again once the app entries have loaded.
+    function entryOf(appId: string): DesktopEntry {
+        return DesktopEntries.applications.values.length > 0 ? DesktopEntries.heuristicLookup(appId) : null;
+    }
+
+    function nameOf(appId: string): string {
+        return entryOf(appId)?.name ?? appId;
+    }
+
+    function iconOf(appId: string): string {
+        const icon = entryOf(appId)?.icon;
+        return icon ? Quickshell.iconPath(icon, true) : "";
+    }
+
     function kind(app: DesktopEntry): string {
         const known = Object.keys(kinds).find(k => app.categories.includes(k));
         return known ? kinds[known] : app.genericName;

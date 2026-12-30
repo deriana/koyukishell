@@ -83,7 +83,7 @@ Pill {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: Workspaces.go(mark.modelData)
+                onClicked: mark.current ? Panels.show("overview") : Workspaces.go(mark.modelData)
                 onEntered: {
                     root.hoveredItem = mark;
                     root.hovered = mark.modelData;
