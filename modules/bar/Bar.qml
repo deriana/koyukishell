@@ -17,7 +17,11 @@ PanelWindow {
     readonly property int margin: full ? 0 : Theme.px(11)
 
     property string open: "" // the popup that is showing
-    onOpenChanged: Osd.quiet = open === "volume" || open === "quick"
+    onOpenChanged: {
+        Osd.quiet = open === "volume" || open === "quick";
+        if (open)
+            keys.active = true;
+    }
 
     // Takes a popup name, or a quick settings page: wifi, bluetooth, vpn, hotspot, sound.
     function toggle(name: string): void {
@@ -142,12 +146,14 @@ PanelWindow {
         onCleared: root.open = ""
     }
 
-    // Exists only while a popup is open: one left at exit crashes Qt on the way
-    // out, and Quickshell then starts itself again beside the new copy.
-    LazyLoader {
-        active: root.open !== ""
+    // Made with the first popup and kept: Qt goes on counting one that is gone, and
+    // then takes Escape for ambiguous and ignores it.
+    Loader {
+        id: keys
 
-        Shortcut {
+        active: false
+
+        sourceComponent: Shortcut {
             sequence: "Escape"
             context: Qt.ApplicationShortcut
             enabled: root.open !== ""
