@@ -34,6 +34,7 @@ ShellRoot {
     Launcher {}
     ClipboardPanel {}
     WallpaperPanel {}
+    ScreenshotPanel {}
 
     // For key binds: hl.dsp.global("quickshell:launcher")
     GlobalShortcut {
@@ -50,6 +51,21 @@ ShellRoot {
         name: "wallpaper"
         description: "Choose the wallpaper and colours"
         onPressed: Panels.toggle("wallpaper")
+    }
+
+    GlobalShortcut {
+        name: "screenshot"
+        description: "Take a screenshot"
+        onPressed: Screenshot.start()
+    }
+
+    // qs -c green-hour ipc call screenshot start
+    IpcHandler {
+        target: "screenshot"
+
+        function start(): void {
+            Screenshot.start();
+        }
     }
 
     // Opens a panel: qs -c green-hour ipc call panels toggle launcher

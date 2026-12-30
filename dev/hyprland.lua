@@ -58,6 +58,8 @@ hl.bind("CTRL + SPACE", hl.dsp.global("quickshell:launcher"))
 bind("SPACE", hl.dsp.global("quickshell:launcher"))
 bind("V", hl.dsp.global("quickshell:clipboard"))
 bind("W", hl.dsp.global("quickshell:wallpaper"))
+bind("S", hl.dsp.global("quickshell:screenshot"))
+hl.bind("Print", hl.dsp.global("quickshell:screenshot"))
 bind("Q", hl.dsp.window.close())
 bind("F", hl.dsp.window.fullscreen({ action = "toggle" }))
 for i = 1, 10 do
