@@ -8,7 +8,7 @@ Try it without touching the running desktop:
 
 Inside the test window the mod key is `ALT`: `ALT+T` terminal, `ALT+Q` close,
 `ALT+1..0` workspaces, `ALT` alone or `ALT+SPACE` launcher, `ALT+V` clipboard, `ALT+W` wallpaper,
-`ALT+S` screenshot, `ALT+M` notifications (`SHIFT` sends a trial one), `SUPER+TAB` or `ALT+O` all workspaces, `ALT+N` switch windows (`SHIFT` goes back), `ALT+R` restart the shell. Saved changes load by themselves,
+`ALT+S` screenshot, `ALT+L` lock, `ALT+M` notifications (`SHIFT` sends a trial one), `SUPER+TAB` or `ALT+O` all workspaces, `ALT+N` switch windows (`SHIFT` goes back), `ALT+R` restart the shell. Saved changes load by themselves,
 but a new file or type sometimes needs that restart.
 
 On a touchpad, hold `ALT` and move two fingers: up and down for all workspaces,
@@ -32,7 +32,7 @@ closes them. From a script or key bind:
 Names: `music`, `calendar`, `volume`, `quick`, `battery`, `notifications`, `power`, and the
 quick settings pages `wifi`, `bluetooth` and `sound`.
 
-In the test window Lock, Sleep, Restart and Shut down do nothing. Wi-Fi,
+In the test window Lock covers only that window, and Sleep, Restart and Shut down do nothing. Wi-Fi,
 Bluetooth, volume and brightness are real.
 
 Night light needs `hyprsunset`.

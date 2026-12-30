@@ -5,6 +5,7 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import qs.services
 import qs.modules.bar
+import qs.modules.lock
 import qs.modules.notifications
 import qs.modules.panels
 import qs.modules.wallpaper
@@ -40,6 +41,7 @@ ShellRoot {
     Overview {}
     SwitcherPanel {}
     Toasts {}
+    LockScreen {}
     ScreenshotPanel {}
     ScreenshotCard {}
 
@@ -138,6 +140,11 @@ ShellRoot {
         onPressed: Screenshot.start()
     }
 
+    GlobalShortcut {
+        name: "lock"
+        description: "Lock the screen"
+        onPressed: Lock.lock()
+    }
     GlobalShortcut {
         name: "notifications"
         description: "Open the notification list"

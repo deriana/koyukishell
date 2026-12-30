@@ -4,8 +4,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 
-// Power actions. In the nested test window only "log out" is real, and it ends
-// just that window; the rest would hit the whole computer, so they do nothing.
+// Power actions. In the nested test window only "lock" and "log out" are real, and
+// for just that window; the rest would hit the whole computer, so they do nothing.
 Singleton {
     id: root
 
@@ -19,7 +19,7 @@ Singleton {
     }
 
     function lock(): void {
-        run(["loginctl", "lock-session"]);
+        Lock.lock();
     }
 
     function sleep(): void {

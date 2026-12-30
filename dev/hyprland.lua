@@ -24,6 +24,7 @@ hl.config({
     binds = { scroll_event_delay = 500 }, -- one step for one swipe
     misc = {
         disable_hyprland_logo = true,
+        allow_session_lock_restore = true, -- lets a restarted shell show the lock screen again
         force_default_wallpaper = 0,
         disable_watchdog_warning = true,
     },
@@ -84,6 +85,7 @@ for _, held in ipairs({ "", "CAPS + ", "SUPER + ", "SUPER + CAPS + " }) do
     hl.bind(held .. mod .. " + M", hl.dsp.global("quickshell:notifications"))
     hl.bind(held .. mod .. " + SHIFT + M", hl.dsp.global("quickshell:notificationsTest"))
 end
+bind("L", hl.dsp.global("quickshell:lock"))
 bind("O", hl.dsp.global("quickshell:overview"))
 bind("Q", hl.dsp.window.close())
 bind("F", hl.dsp.window.fullscreen({ action = "toggle" }))

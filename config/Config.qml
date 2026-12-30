@@ -12,6 +12,7 @@ Singleton {
     readonly property alias display: adapter.display
     readonly property alias apps: adapter.apps
     readonly property alias pictures: adapter.pictures
+    readonly property alias lock: adapter.lock
 
     function save(): void {
         file.writeAdapter();
@@ -62,6 +63,11 @@ Singleton {
                 property bool chime: true
                 property string position: "top-right" // top-right, top, bottom-right
                 property int stay: 5 // seconds
+            }
+            property JsonObject lock: JsonObject {
+                property string size: "large" // the clock: small, medium, large
+                property bool date: true
+                property bool blur: false
             }
             property JsonObject pictures: JsonObject {
                 property string sort: "favorites" // favorites, relevance, toplist, date_added

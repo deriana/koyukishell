@@ -1,0 +1,3 @@
+#%PAM-1.0
+# Kept short: after a crash this waits on, and holds the old lock until it ends.
+auth    required    pam_fprintd.so  max-tries=1 timeout=10
