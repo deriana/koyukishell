@@ -7,6 +7,8 @@
 #   koyuki needs    what is not installed yet
 #   koyuki install    for good: its own Hyprland config, and it starts at login
 #   koyuki uninstall  the config from before again
+#   koyuki backup [folder]  keep a copy of the settings, in Documents if no folder is given
+#   koyuki restore file     bring one back
 #   koyuki login preview   the login screen in a window
 #   koyuki login on        use it; it follows the lock screen (asks for sudo once)
 #   koyuki login off       back to the login screen from before
@@ -116,7 +118,53 @@ LIST
     [ $lacking = 1 ] || echo "Everything is installed"
 }
 
+documents() { xdg-user-dir DOCUMENTS 2> /dev/null || echo "$HOME"; }
+
+# Prints where the copy went.
+pack() {
+    mkdir -p "$1" && tmp=$(mktemp -d) || return 1
+    for file in "$here/config.json" "$config/koyuki/settings.lua" "$config/koyuki/hyprland.lua"; do
+        [ ! -f "$file" ] || cp "$file" "$tmp/"
+    done
+    copy=$1/koyuki-$(date +%Y-%m-%d-%H%M%S).tar.gz
+    (umask 077 && tar -czf "$copy" -C "$tmp" .)
+    failed=$?
+    rm -rf "$tmp"
+    [ $failed = 0 ] && echo "$copy"
+}
+
+backup() {
+    copy=$(pack "${1:-$(documents)}") || { echo "koyuki: the copy could not be written" >&2; return 1; }
+    echo "Saved $copy. Pictures are not in it"
+}
+
+restore() {
+    [ -f "$1" ] || { echo "koyuki: which copy? koyuki restore file" >&2; return 2; }
+    tmp=$(mktemp -d) || return 1
+    # Only these, whatever else the file holds, and never outside this folder.
+    for file in config.json settings.lua hyprland.lua; do
+        tar -xzOf "$1" "./$file" > "$tmp/$file" 2> /dev/null || rm -f "$tmp/$file"
+    done
+    if ! jq -e 'type == "object" and (.theme | type) == "object"' "$tmp/config.json" > /dev/null 2>&1; then
+        rm -rf "$tmp"
+        echo "koyuki: that is not a copy of Koyuki's settings, so nothing was changed" >&2
+        return 1
+    fi
+    before=$(pack "$state/before-restore") || { rm -rf "$tmp"; echo "koyuki: the settings of now could not be kept, so nothing was changed" >&2; return 1; }
+    mkdir -p "$config/koyuki"
+    for file in settings.lua hyprland.lua; do
+        [ ! -f "$tmp/$file" ] || cp "$tmp/$file" "$config/koyuki/$file"
+    done
+    cp "$tmp/config.json" "$here/config.json"
+    rm -rf "$tmp"
+    if own && [ -n "$HYPRLAND_INSTANCE_SIGNATURE" ]; then hyprctl reload config-only > /dev/null; fi
+    echo "The settings are back. Those from before: $before"
+}
+
 case $1 in
+backup) backup "$2"; exit ;;
+restore) restore "$2"; exit ;;
+backups) find "$(documents)" -maxdepth 1 -name 'koyuki-*.tar.gz' 2> /dev/null | sort -r | head -n 8; exit ;;
 login) login "$2"; exit ;;
 needs) needs; exit ;;
 esac

@@ -45,7 +45,7 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.topMargin: Theme.px(4)
         Layout.bottomMargin: Theme.px(8)
-        text: root.row.label
+        text: root.row.says?.() ?? root.row.label
         size: 14
         color: Theme.sub
         wrapMode: Text.Wrap
@@ -308,7 +308,7 @@ ColumnLayout {
                 anchors.fill: parent
                 anchors.leftMargin: Theme.px(14)
                 anchors.rightMargin: Theme.px(36)
-                text: root.choices.find(c => c.value === root.value)?.name ?? "None"
+                text: root.choices.find(c => c.value === root.value)?.name ?? root.row.none ?? "None"
                 elide: Text.ElideRight
             }
             Icon {

@@ -166,6 +166,7 @@ Singleton {
         }
         property JsonObject apps: JsonObject {
             property string terminal: "foot"
+            property var login: [] // desktop ids of what opens after a login
         }
         property JsonObject display: JsonObject {
             property int step: 5 // percent for one press of a brightness key

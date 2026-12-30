@@ -59,6 +59,7 @@ ShellRoot {
         // they are being worked on.
         Quickshell.watchFiles = !AppColours.own;
         AppColours.begin();
+        Startup.begin();
     }
     ScreenshotPanel {}
     EmojiPanel {}

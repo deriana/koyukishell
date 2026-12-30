@@ -16,7 +16,7 @@ Loader {
     property string part: ""
     property bool shown: false
 
-    sourceComponent: ({ screens: screens, picture: picture, colours: colours, tiles: tiles, lock: lock, noteApps: noteApps, sound: sound, wifi: wifi, vpn: vpn, hotspot: hotspot, bluetooth: bluetooth, me: me })[part] ?? null
+    sourceComponent: ({ screens: screens, picture: picture, colours: colours, tiles: tiles, lock: lock, noteApps: noteApps, sound: sound, wifi: wifi, vpn: vpn, hotspot: hotspot, bluetooth: bluetooth, loginApps: loginApps, me: me })[part] ?? null
 
     // A small picture of the wallpaper with words beside it.
     component Hero: RowLayout {
@@ -390,13 +390,22 @@ Loader {
     }
 
     Component {
+        id: loginApps
+
+        LoginApps {}
+    }
+
+    Component {
         id: me
 
         Hero {
             wide: 126
             title: SystemInfo.facts.who ?? ""
             about: SystemInfo.facts.model ?? ""
-            Component.onCompleted: SystemInfo.refresh()
+            Component.onCompleted: {
+                SystemInfo.refresh();
+                Backup.refresh();
+            }
         }
     }
 }

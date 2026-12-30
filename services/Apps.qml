@@ -79,6 +79,10 @@ Singleton {
     function launch(app: DesktopEntry): void {
         store.uses = Object.assign({}, store.uses, { [app.id]: (store.uses[app.id] ?? 0) + 1 });
         file.writeAdapter();
+        run(app);
+    }
+
+    function run(app: DesktopEntry): void {
         if (app.runInTerminal)
             Quickshell.execDetached({ command: [Config.apps.terminal, "-e", ...app.command], workingDirectory: app.workingDirectory });
         else

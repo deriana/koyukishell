@@ -331,7 +331,10 @@ Singleton {
                 { kind: "drop", label: "Pictures", get: () => Defaults.now("pictures"), set: v => Defaults.set("pictures", v), options: () => Defaults.options("pictures").map(o => [o.id, o.name]) },
                 { kind: "note", label: "For links and files, in every app. Super + W, E and C keep opening what the Hyprland config says." },
                 head("Terminal"),
-                pick("For Super + T and terminal apps", own("apps", "terminal"), () => Defaults.terminals.map(t => [t, t]))
+                pick("For Super + T and terminal apps", own("apps", "terminal"), () => Defaults.terminals.map(t => [t, t])),
+                head("After a login"),
+                { kind: "part", part: "loginApps", label: "Open after a login", words: "autostart startup mulai otomatis" },
+                { kind: "note", label: "These open once Koyuki is the desktop for good.", when: () => !AppColours.own }
             ]
         },
         {
@@ -365,7 +368,11 @@ Singleton {
                         return used / size;
                     }, shown: () => (SystemInfo.facts.disk ?? "").split(/\s+/).map(b => Math.round(Number(b) / 1e9)).join(" / ") + " GB" },
                 { kind: "meter", label: "Memory", get: () => SystemUsage.memory, shown: () => `${SystemUsage.usedGb.toFixed(1)} / ${SystemUsage.totalGb.toFixed(1)} GB` },
-                { kind: "button", label: "Updates", shown: () => SystemInfo.checking ? "Checking…" : SystemInfo.updates || "Check for updates", act: () => SystemInfo.checkUpdates(), needs: () => !SystemInfo.checking }
+                { kind: "button", label: "Updates", shown: () => SystemInfo.checking ? "Checking…" : SystemInfo.updates || "Check for updates", act: () => SystemInfo.checkUpdates(), needs: () => !SystemInfo.checking },
+                head("Your settings"),
+                { kind: "button", label: "Keep a copy in Documents", shown: () => "Save a copy", act: () => Backup.save(), needs: () => !Backup.busy, words: "backup export cadangan ekspor" },
+                { kind: "drop", label: "Bring back a copy", none: "Choose", get: () => "", set: v => Backup.restore(v), options: () => Backup.copies.map(c => [c.path, c.name]), when: () => Backup.copies.length > 0, words: "restore import impor" },
+                { kind: "note", label: "", says: () => Backup.said, when: () => Backup.said !== "" }
             ]
         }
     ]
