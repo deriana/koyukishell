@@ -62,7 +62,7 @@ Singleton {
     }
 
     PwObjectTracker {
-        objects: [root.sink, root.source, ...root.sinks, ...root.sources, ...root.apps].filter(n => n)
+        objects: Pipewire.nodes.values.filter(n => n.audio)
     }
 
     Process {
