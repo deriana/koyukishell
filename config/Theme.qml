@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 import "palette.js" as Palette
 
-// Colours and sizes from the Green Hour spec sheet.
+// The colours and sizes of the shell.
 Singleton {
     id: root
 

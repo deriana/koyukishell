@@ -269,5 +269,3 @@ try them here with real apps, start the window with `dev/nested.sh notifications
 ## Credits
 
 Emoji names are from gemoji (MIT), © GitHub, Inc.
-
-The look follows the "Green Hour" design.
