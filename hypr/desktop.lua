@@ -71,8 +71,10 @@ if not koyuki_own then
     bind("CTRL + SUPER + SHIFT + R", hl.dsp.exec_cmd(koyuki .. " off"))
 end
 
--- For what to do when the lid closes, if that is not to sleep.
+-- For what to do when the lid closes, if that is not to sleep, and for the
+-- laptop's screen while another one is on.
 hl.bind("switch:on:Lid Switch", shell("lidClosed"), locked)
+hl.bind("switch:off:Lid Switch", shell("lidOpened"), locked)
 bind("SUPER + I", shell("settings"))
 
 ---- Touchpad

@@ -33,6 +33,7 @@ Singleton {
     // Told by a key bind for the lid switch. The computer itself would sleep, so
     // for anything else it is asked to leave the lid alone.
     function lidClosed(): void {
+        Desktop.place(); // with another screen, the laptop's own goes dark
         if (on && Config.idle.lid === "lock")
             Lock.lock();
     }

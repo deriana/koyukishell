@@ -15,8 +15,14 @@ Singleton {
     readonly property bool whole: Quickshell.env("KOYUKI_DESKTOP") === "1"
     readonly property list<string> known: ["general.layout", "general.gaps_in", "general.gaps_out", "general.border_size", "general.resize_on_border", "decoration.shadow.enabled", "decoration.dim_inactive", "decoration.dim_strength", "animations.enabled", "input.follow_mouse", "input.kb_layout", "input.kb_variant", "input.kb_options", "input.repeat_rate", "input.repeat_delay", "input.sensitivity", "input.accel_profile", "input.touchpad.natural_scroll", "input.touchpad.tap_to_click", "input.touchpad.disable_while_typing", "input.touchpad.scroll_factor"]
     property var live: ({}) // as Hyprland has them now
-    property list<var> screens: [] // { name, about, mode, modes, scale }
-    property var trial: null // a screen change to agree to: { name, before, left }
+    // Every connected one, the laptop's own first: { name, number, about, label, builtIn, off,
+    // mirror, x, y, w, h, turn, mode, modes, scale, width, height, rate }. w and h as windows count.
+    property list<var> screens: []
+    property var trial: null // a screen change to agree to: { wants, before }
+    property bool lidShut: false
+    property bool wasShut: false // the laptop's own screen may be off because of that
+    property string sent: ""
+    property var seen: null
 
     // Only here so that the shell starts it.
     function begin(): void {
@@ -61,9 +67,97 @@ Singleton {
         return typeof value === "string" ? JSON.stringify(value) : String(value);
     }
 
-    function monitor(name: string, mode: string, scale: real): string {
+    // A screen by what it is, not by its socket: another one may be put in there.
+    function idOf(s: var): string {
+        return s.builtIn || !s.about || screens.some(o => o.name !== s.name && o.label === s.label) ? s.name : s.label;
+    }
+    function choiceFor(s: var): var {
+        return (trial ? trial.wants[s.name] : undefined) ?? Config.display.screens[idOf(s)];
+    }
+
+    // All of it each time, since Hyprland keeps what is left out as it was.
+    function monitor(name: string, w: var): string {
         // Hyprland counts in steps of 1/120, and else only takes those that leave whole pixels.
-        return `hl.config({ debug = { disable_scale_checks = true } }) hl.monitor({ output = ${lua(name)}, mode = ${lua(mode)}, position = "auto", scale = ${Math.round(scale * 120) / 120} })`;
+        const at = w.x === undefined ? "auto" : `${Math.round(w.x)}x${Math.round(w.y)}`;
+        return `hl.monitor({ output = ${lua(name)}, disabled = ${!!w.off}, mode = ${lua(w.mode)}, position = "${at}", scale = ${Math.round(w.scale * 120) / 120}, transform = ${w.turn ?? 0}, mirror = ${lua(w.source ?? "")} })`;
+    }
+    // Those that come on go first, so that there is always one.
+    function sendScreens(wants: list<var>): void {
+        const parts = wants.slice().sort((a, b) => !!a.off - !!b.off).map(w => monitor(w.name, w));
+        Quickshell.execDetached(["hyprctl", "eval", ["hl.config({ debug = { disable_scale_checks = true } })", ...parts].join("\n")]);
+        look.restart();
+    }
+
+    // The nearest spot for "it" that touches one of the others and covers none. Edges
+    // that nearly line up do, within "pull".
+    function snap(it: var, others: list<var>, pull = 0): point {
+        if (others.length === 0)
+            return Qt.point(it.x, it.y);
+        const line = (at, size, from, length) => {
+            const near = [from, from + length - size, from + (length - size) / 2].find(v => Math.abs(v - at) <= pull) ?? at;
+            const touch = Math.min(size, length) / 4;
+            return Math.round(Math.max(from - size + touch, Math.min(from + length - touch, near)));
+        };
+        const spots = [];
+        for (const o of others) {
+            const x = line(it.x, it.w, o.x, o.w), y = line(it.y, it.h, o.y, o.h);
+            spots.push([o.x + o.w, y], [o.x - it.w, y], [x, o.y + o.h], [x, o.y - it.h]);
+        }
+        const free = spots.filter(([x, y]) => !others.some(o => x < o.x + o.w && x + it.w > o.x && y < o.y + o.h && y + it.h > o.y));
+        const far = ([x, y]) => Math.hypot(x - it.x, y - it.y);
+        const best = (free.length > 0 ? free : spots).sort((a, b) => far(a) - far(b))[0];
+        return Qt.point(best[0], best[1]);
+    }
+
+    // What every connected screen should be like now, which is what was chosen as far as
+    // it can be: a closed laptop is dark while another screen is on, one screen always
+    // is on, and there are no holes between them for the pointer to get stuck at.
+    function wanted(): list<var> {
+        const list = screens.map(s => {
+            const c = choiceFor(s);
+            const shut = s.builtIn && lidShut;
+            return {
+                name: s.name,
+                screen: s,
+                chosen: !!c,
+                shut: shut,
+                off: shut || (c ? !!c.off : s.off && !(s.builtIn && wasShut)),
+                mirror: c ? !!c.mirror : !!s.mirror,
+                mode: c?.mode ?? (s.off ? "preferred" : s.mode),
+                scale: c?.scale ?? Config.display.scale,
+                turn: c?.turn ?? (c ? 0 : s.turn),
+                x: c?.x,
+                y: c?.y
+            };
+        });
+        if (list.every(w => w.off)) {
+            const back = list.some(w => !w.shut) ? list.filter(w => !w.shut) : list;
+            back.forEach(w => w.off = false);
+        }
+        const lit = list.filter(w => !w.off);
+        const source = lit.find(w => !w.mirror) ?? lit[0];
+        for (const w of list) {
+            w.mirror = w.mirror && w !== source && !w.off;
+            w.source = w.mirror ? source.name : "";
+        }
+        const fixed = lit.filter(w => !w.mirror && w.x !== undefined).sort((a, b) => a.x + a.y - b.x - b.y);
+        const done = [];
+        for (const w of fixed) {
+            const [across, down] = w.mode === "preferred" ? [w.screen.width, w.screen.height] : w.mode.split("@")[0].split("x").map(Number);
+            const scale = Math.round(w.scale * 120) / 120; // as Hyprland will have it
+            w.w = Math.ceil((w.turn % 2 ? down : across) / scale);
+            w.h = Math.ceil((w.turn % 2 ? across : down) / scale);
+            const at = snap(w, done);
+            w.x = at.x;
+            w.y = at.y;
+            done.push(w);
+        }
+        const left = Math.min(...fixed.map(w => w.x)), top = Math.min(...fixed.map(w => w.y));
+        for (const w of fixed) {
+            w.x -= left;
+            w.y -= top;
+        }
+        return list;
     }
 
     // "anew" once Hyprland has read its config, which brought back the everyday keys.
@@ -86,57 +180,98 @@ Singleton {
             ["w[tv1]s[false]", "f[1]s[false]"].forEach(w => parts.push(`hl.workspace_rule({ workspace = "${w}", gaps_out = ${gap} })`));
         if (whole) {
             parts.push(`hl.unbind("SUPER + T"); hl.bind("SUPER + T", hl.dsp.exec_cmd(${lua(Config.apps.terminal)}))`);
-            for (const [name, s] of Object.entries(Config.display.screens))
-                parts.push(monitor(name, s.mode, s.scale));
         }
         send.command = ["hyprctl", "eval", parts.join("\n")];
         send.running = true;
     }
 
     // Koyuki has a scale of its own, whatever the everyday config says. Screens that
-    // have it already are left alone.
-    function place(): void {
+    // are right already are left alone.
+    function place(anew = false): void {
         if (!whole)
             return;
+        if (anew)
+            sent = "";
         readScreens.placing = true;
         readScreens.running = true;
     }
     function placeNow(): void {
-        if (trial)
+        news();
+        const list = wanted();
+        const wrong = list.filter(w => {
+            const s = w.screen;
+            if (w.off || s.off)
+                return w.off !== s.off;
+            if (w.mirror || s.mirror)
+                return w.source !== s.mirror;
+            return Math.abs(s.scale - w.scale) > 0.01 || w.turn !== s.turn || w.mode !== "preferred" && w.mode !== s.mode || w.x !== undefined && (w.x !== s.x || w.y !== s.y);
+        });
+        // Not over and over, should a screen refuse.
+        const all = JSON.stringify([screens.map(s => s.name), wrong.map(w => monitor(w.name, w))]);
+        if (wrong.length === 0 || all === sent)
             return;
-        const wrong = screens.filter(s => !Config.display.screens[s.name] && Math.abs(s.scale - Config.display.scale) > 0.01);
-        if (wrong.length === 0)
-            return;
-        Quickshell.execDetached(["hyprctl", "eval", wrong.map(s => monitor(s.name, s.mode, Config.display.scale)).join("\n")]);
-        look.restart();
+        sent = all;
+        // With all that have a place: Hyprland moves those it was not told one for.
+        sendScreens(list.filter(w => wrong.includes(w) || w.chosen));
+        if (!lidShut)
+            wasShut = false;
+    }
+    // Says so when a screen comes or goes.
+    function news(): void {
+        const now = {};
+        screens.forEach(s => now[s.name] = s.about);
+        if (seen) {
+            for (const s of screens.filter(s => !(s.name in seen)))
+                if (Config.display.screens[idOf(s)])
+                    Devices.tell("display", `${s.about} connected`);
+                else
+                    Devices.note(s.about, "Screen connected. Arrange it under Settings, Display.", "video-display");
+            for (const name of Object.keys(seen).filter(n => !(n in now)))
+                Devices.tell("display", `${seen[name]} removed`);
+        }
+        seen = now;
     }
 
     // A screen change is undone by itself, in case nothing can be seen any more.
-    function tryScreen(name: string, mode: string, scale: real): void {
-        const now = screens.find(s => s.name === name);
-        if (!now)
-            return;
-        // Copied: an entry of the list would follow it to the new values.
-        const before = { name: now.name, mode: now.mode, scale: now.scale };
-        trial = { name: name, mode: mode, scale: scale, before: trial?.before ?? before };
+    // "changes" by name, such as { "HDMI-A-1": { scale: 1.5 } }.
+    function tryScreens(changes: var): void {
+        const wants = {}, before = [];
+        // One that is alone stands at 0, 0, which says nothing about its place beside others.
+        const several = screens.filter(s => !s.off && !s.mirror).length > 1;
+        for (const s of screens) {
+            const c = choiceFor(s);
+            const own = { mode: s.off ? c?.mode ?? "preferred" : s.mode, scale: s.scale, turn: s.turn, off: c ? !!c.off : s.off && !s.builtIn, mirror: c ? !!c.mirror : !!s.mirror };
+            const here = !s.off && !s.mirror;
+            if (several && here || c?.x !== undefined) {
+                own.x = several && here ? s.x : c.x;
+                own.y = several && here ? s.y : c.y;
+            }
+            wants[s.name] = Object.assign(own, changes[s.name]);
+            before.push({ name: s.name, mode: s.off ? "preferred" : s.mode, scale: s.scale, turn: s.turn, off: s.off, source: s.mirror, x: here ? s.x : undefined, y: here ? s.y : undefined });
+        }
+        trial = { wants: wants, before: trial?.before ?? before };
         countdown.left = 12;
         countdown.restart();
-        Quickshell.execDetached(["hyprctl", "eval", monitor(name, mode, scale)]);
-        look.restart();
+        sendScreens(wanted());
     }
 
     function keepScreen(): void {
-        Config.display.screens = Object.assign({}, Config.display.screens, { [trial.name]: { mode: trial.mode, scale: trial.scale } });
-        Config.save();
+        const kept = Object.assign({}, Config.display.screens);
+        for (const s of screens)
+            if (trial.wants[s.name])
+                kept[idOf(s)] = trial.wants[s.name];
         trial = null;
         countdown.stop();
+        Config.display.screens = kept;
+        Config.save();
     }
 
     function undoScreen(): void {
-        Quickshell.execDetached(["hyprctl", "eval", monitor(trial.before.name, trial.before.mode, trial.before.scale)]);
+        const there = trial.before.filter(b => screens.some(s => s.name === b.name));
         trial = null;
         countdown.stop();
-        look.restart();
+        sendScreens(there);
+        soonPlace.restart(); // one may have been unplugged since
     }
 
     function resetScreens(): void {
@@ -173,8 +308,14 @@ Singleton {
     Connections {
         target: Quickshell
         function onScreensChanged(): void {
-            root.place(); // one was plugged in
+            soonPlace.restart(); // one was plugged in, or out
         }
+    }
+    Timer {
+        id: soonPlace
+
+        interval: 300
+        onTriggered: root.place()
     }
     Connections {
         target: Theme
@@ -212,6 +353,8 @@ Singleton {
     Connections {
         target: Hyprland
         function onRawEvent(event: HyprlandEvent): void {
+            if (/^monitor(added|removed)/.test(event.name))
+                soonPlace.restart(); // also one that is off
             if (event.name === "configreloaded") {
                 soon.anew = true;
                 soon.restart();
@@ -231,7 +374,7 @@ Singleton {
             }
             root.apply(anew);
             if (anew)
-                root.place();
+                root.place(true);
             anew = false;
         }
     }
@@ -266,11 +409,37 @@ Singleton {
 
         property bool placing: false
 
-        command: ["hyprctl", "monitors", "-j"]
+        command: ["sh", "-c", 'hyprctl monitors all -j; echo; echo "lid $(cat ${KOYUKI_LID:-/proc/acpi/button/lid/*/state} 2> /dev/null)"']
         stdout: StdioCollector {
             onStreamFinished: {
+                const end = text.lastIndexOf("\nlid ");
+                root.lidShut = /closed/.test(text.slice(end));
+                if (root.lidShut)
+                    root.wasShut = true;
                 try {
-                    root.screens = JSON.parse(text).map(m => ({ name: m.name, about: [m.make, m.model].filter(t => t).join(" "), mode: `${m.width}x${m.height}@${m.refreshRate.toFixed(2)}`, modes: [...new Set(m.availableModes.map(x => x.replace(/Hz$/, "")))], scale: Math.round(m.scale * 100) / 100, width: m.width, height: m.height, rate: Math.round(m.refreshRate) }));
+                    const list = JSON.parse(text.slice(0, end)).filter(m => m.name !== "FALLBACK");
+                    const own = m => /^(eDP|LVDS|DSI)/.test(m.name);
+                    list.sort((a, b) => own(b) - own(a) || a.id - b.id);
+                    root.screens = list.map((m, i) => ({
+                                name: m.name,
+                                number: i + 1,
+                                builtIn: own(m),
+                                about: own(m) ? "Built-in screen" : [m.make, m.model].filter(t => t).join(" ") || m.name,
+                                label: [m.make, m.model, m.serial].filter(t => t).join(" "),
+                                off: m.disabled,
+                                mirror: list.find(o => String(o.id) === m.mirrorOf)?.name ?? "",
+                                x: m.x,
+                                y: m.y,
+                                w: Math.round((m.transform % 2 ? m.height : m.width) / m.scale),
+                                h: Math.round((m.transform % 2 ? m.width : m.height) / m.scale),
+                                turn: m.transform,
+                                mode: `${m.width}x${m.height}@${m.refreshRate.toFixed(2)}`,
+                                modes: [...new Set(m.availableModes.map(x => x.replace(/Hz$/, "")))],
+                                scale: Math.round(m.scale * 100) / 100,
+                                width: m.width,
+                                height: m.height,
+                                rate: Math.round(m.refreshRate)
+                            }));
                 } catch (e) {
                     root.screens = [];
                 }

@@ -299,6 +299,11 @@ ShellRoot {
         onPressed: Idle.lidClosed()
     }
     GlobalShortcut {
+        name: "lidOpened"
+        description: "Light the laptop's screen again"
+        onPressed: Desktop.place()
+    }
+    GlobalShortcut {
         name: "notificationsTest"
         description: "Send a trial notification"
         onPressed: Notifications.test()

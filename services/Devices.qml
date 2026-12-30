@@ -25,9 +25,9 @@ Singleton {
     }
 
     // A notification, so that it can be read later too. Only for what arrives.
-    function note(title: string, text: string): void {
+    function note(title: string, text: string, icon = "drive-removable-media-usb"): void {
         if (ready && Config.notifications.devices)
-            Quickshell.execDetached(["notify-send", "-a", "Devices", "-i", "drive-removable-media-usb", "--", title, text]);
+            Quickshell.execDetached(["notify-send", "-a", "Devices", "-i", icon, "--", title, text]);
     }
 
     function iconFor(kind: string): string {

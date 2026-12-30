@@ -123,6 +123,17 @@ start at a scale of 100%. A new screen scale goes back by itself after 12
 seconds unless it is kept. The settings window comes along to other workspaces; `SUPER+P` lets go of
 it. From a script: `qs -c koyuki ipc call settings open Bar`.
 
+### More than one screen
+
+With a second screen connected, Settings, Display also has Extend, Mirror and Only one of them, and a
+small map: drag a screen to where it stands on your desk. Each has its own scale, resolution and
+turn. All of this goes back by itself after 12 seconds unless it is kept, and is remembered for that
+screen, whichever socket it is in.
+
+Each screen has a bar and a workspace of its own. `SUPER+SHIFT+arrows` moves a window over the edge
+to the next screen. Closing the laptop while another screen is on turns only the laptop's screen
+off. If the last screen that is on is unplugged, the laptop's comes back.
+
 ### Tiling or floating
 
 Windows open side by side. Settings, Windows has three ways to do that (Dwindle, Master and
