@@ -107,6 +107,7 @@ hl.config({
 })
 
 dofile(here .. "windows.lua")
+dofile(here .. "show.lua")
 dofile(here .. "keys.lua")
 dofile(here .. "desktop.lua")
 

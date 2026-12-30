@@ -25,15 +25,25 @@ bind("CTRL + SHIFT + ALT + V", run([[sleep 0.5; ydotool type -d 1 "$(cliphist li
 bind("SUPER + ALT + F12", run("notify-send -a Koyuki 'A trial notification' 'It works.' -A one='Good' -A two='Fine'"))
 
 ---- Workspaces. They come in tens: with the second ten in view, 1 is number 11.
----- One that is asked for comes to the screen in use. If another screen shows it, the two swap.
+---- One that is asked for comes to the screen in use, see show.lua.
 
 local function show(workspace)
-    return hl.dsp.focus({ workspace = workspace, on_current_monitor = true })
+    return function()
+        koyuki_show(workspace)
+    end
 end
 local function take(workspace)
     return function()
+        local now = hl.get_active_workspace()
+        if type(workspace) == "string" and now and now.id and now.id > 0 then
+            workspace = math.max(1, now.id + tonumber(workspace))
+        end
         hl.dispatch(hl.dsp.window.move({ workspace = workspace, follow = false }))
-        hl.dispatch(show(workspace))
+        if koyuki_elsewhere(workspace) then
+            hl.dispatch(hl.dsp.focus({ workspace = workspace })) -- along to that screen
+        else
+            koyuki_show(workspace)
+        end
     end
 end
 
@@ -48,7 +58,7 @@ local function to(kind, number)
         elseif kind == "send" then
             hl.dispatch(hl.dsp.window.move({ workspace = wanted, follow = false }))
         else
-            hl.dispatch(show(wanted))
+            koyuki_show(wanted)
         end
     end
 end

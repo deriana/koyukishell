@@ -133,7 +133,7 @@ is kept, and is remembered for that screen, whichever socket it is in. Mirror sh
 the screen with the most pixels, or of the one you choose.
 
 Each screen has a bar and shows a workspace of its own. `SUPER+1..0` brings a workspace to the screen
-in use; if the other screen shows it, the two swap. The bar
+in use; if the other screen shows it, the two swap, unless it is empty. The bar
 marks what another screen shows with the number of that screen. `SUPER+SHIFT+arrows` moves a window over the edge
 to the next screen. With a main screen chosen, new windows open there, and dialogs stay with their
 app. Closing the laptop while another screen is on turns only the laptop's screen

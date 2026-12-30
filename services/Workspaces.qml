@@ -36,9 +36,9 @@ Singleton {
         return Hyprland.toplevels.values.filter(w => w.workspace?.id === id);
     }
 
-    // On the screen in use; another one that shows it gets what was here.
+    // On the screen in use, see hypr/show.lua, which only Koyuki's own config has.
     function go(id: int): void {
-        Hyprland.dispatch(Hyprland.usingLua ? `hl.dsp.focus({ workspace = ${id}, on_current_monitor = true })` : `focusworkspaceoncurrentmonitor ${id}`);
+        Hyprland.dispatch(Hyprland.usingLua ? `function() if koyuki_show then koyuki_show(${id}) else hl.dispatch(hl.dsp.focus({ workspace = ${id}, on_current_monitor = true })) end end` : `focusworkspaceoncurrentmonitor ${id}`);
     }
 
     // Leaves the view where it is.
