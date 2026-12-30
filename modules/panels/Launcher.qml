@@ -49,7 +49,6 @@ SearchPanel {
                     implicitSize: Theme.px(26)
                     source: row.modelData.icon && !row.tool ? Quickshell.iconPath(row.modelData.icon, true) : ""
                     visible: source.toString() !== ""
-                    asynchronous: true
                 }
                 Icon {
                     anchors.centerIn: parent
