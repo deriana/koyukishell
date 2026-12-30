@@ -14,6 +14,7 @@ Rectangle {
     property bool revealed: false
 
     signal accepted
+    signal acceptedShift // Shift and Enter
     signal edited // typed, not set from code
 
     function focusField(): void {
@@ -59,6 +60,11 @@ Rectangle {
             echoMode: root.secret && !root.revealed ? TextInput.Password : TextInput.Normal
             inputMethodHints: root.secret ? Qt.ImhSensitiveData | Qt.ImhNoPredictiveText : Qt.ImhNone
             onAccepted: root.accepted()
+            Keys.onReturnPressed: event => {
+                event.accepted = event.modifiers & Qt.ShiftModifier;
+                if (event.accepted)
+                    root.acceptedShift();
+            }
             onTextEdited: root.edited()
 
             Label {

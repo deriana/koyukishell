@@ -20,6 +20,7 @@ CenterPanel {
     default property alias footer: foot.data
 
     signal picked(entry: var)
+    signal pickedShift(entry: var)
 
     function move(step: int): void {
         if (list.count > 0)
@@ -76,6 +77,10 @@ CenterPanel {
             onAccepted: {
                 if (list.currentIndex >= 0 && list.currentIndex < root.results.length)
                     root.picked(root.results[list.currentIndex]);
+            }
+            onAcceptedShift: {
+                if (list.currentIndex >= 0 && list.currentIndex < root.results.length)
+                    root.pickedShift(root.results[list.currentIndex]);
             }
         }
 

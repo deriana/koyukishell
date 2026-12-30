@@ -17,10 +17,28 @@ Singleton {
     readonly property int loose: history.filter(e => !pinFor(e)).length
     // Pinned first, then newest first.
     readonly property list<var> all: [...pins.map(p => describe(p.id, p.preview, p.file)), ...history.filter(e => !pinFor(e))]
-    property list<var> history: []
+    readonly property list<var> history: listed.map(l => describe(l.id, l.preview, ""))
+    property list<var> listed: []
+    property list<string> existing: [] // paths in the history that are there now
+
+    // The files an item stands for: file managers copy them as paths, one a line.
+    function pathsIn(preview: string): list<string> {
+        if (!/^(\/|file:\/\/\/)/.test(preview) || preview.endsWith("…"))
+            return [];
+        return preview.trim().split(/\s+(?=\/|file:\/\/\/)/).map(p => {
+            try {
+                return p.startsWith("file://") ? decodeURIComponent(p.slice(7)) : p;
+            } catch (error) {
+                return p;
+            }
+        });
+    }
 
     function describe(id: string, preview: string, file: string): var {
         const entry = { key: (file ? "pin" : "item") + id, id: id, preview: preview, file: file, kind: "text", text: preview.trim(), note: "Text", mime: "text/plain" };
+        const paths = pathsIn(preview);
+        if (paths.length > 0 && paths.every(p => existing.includes(p)))
+            return Object.assign(entry, { kind: "file", paths: paths, text: paths.map(p => p.split("/").pop() || p).join(", "), note: paths.length > 1 ? paths.length + " files" : "File" });
         const picture = preview.match(/^\[\[ binary data (.+) (\w+) (\d+)x(\d+) \]\]$/);
         if (picture)
             Object.assign(entry, { kind: "picture", text: "Image", note: `${picture[3]} × ${picture[4]}, ${picture[2].toUpperCase()}, ${picture[1]}`, mime: "image/" + picture[2] });
@@ -28,8 +46,6 @@ Singleton {
             Object.assign(entry, { kind: "colour", note: "Colour" });
         else if (/^(https?|ftp):\/\/\S+$/.test(entry.text))
             Object.assign(entry, { kind: "link", note: "Link" });
-        else if (/^file:\/\/\S+$/.test(entry.text))
-            Object.assign(entry, { kind: "file", text: decodeURIComponent(entry.text.split("/").pop()), note: "File" });
         else if (preview.startsWith("[[ binary data"))
             Object.assign(entry, { kind: "file", text: "Binary data", note: preview.slice(15, -3), mime: "" });
         else if (!entry.text)
@@ -45,7 +61,7 @@ Singleton {
 
     function search(text: string): list<var> {
         const wanted = text.trim().toLowerCase();
-        return wanted ? all.filter(e => `${e.text} ${e.note}`.toLowerCase().includes(wanted)) : all;
+        return wanted ? all.filter(e => `${e.text} ${e.note} ${e.preview}`.toLowerCase().includes(wanted)) : all;
     }
 
     function refresh(): void {
@@ -66,7 +82,13 @@ Singleton {
         job.running = true;
     }
 
-    function copy(entry: var): void {
+    function copy(entry: var, asText: bool): void {
+        // The one form that Thunar and Nautilus paste.
+        if (entry.paths && !asText) {
+            const uris = entry.paths.map(p => "file://" + p.split("/").map(encodeURIComponent).join("/"));
+            Quickshell.execDetached(["sh", "-c", 'printf %s "$1" | wl-copy --type x-special/gnome-copied-files', "sh", ["copy", ...uris].join("\n")]);
+            return;
+        }
         const type = entry.mime ? ["--type", entry.mime] : [];
         // "Sensitive" keeps a pinned item from being added to the history again.
         if (entry.file)
@@ -111,10 +133,23 @@ Singleton {
 
         command: ["cliphist", "-preview-width", "400", "list"]
         stdout: StdioCollector {
-            onStreamFinished: root.history = text.split("\n").filter(l => l.includes("\t")).map(l => {
-                const at = l.indexOf("\t");
-                return root.describe(l.slice(0, at), l.slice(at + 1), "");
-            })
+            onStreamFinished: {
+                root.listed = text.split("\n").filter(l => l.includes("\t")).map(l => {
+                    const at = l.indexOf("\t");
+                    return { id: l.slice(0, at), preview: l.slice(at + 1) };
+                });
+                const paths = new Set([].concat(...[...root.listed, ...root.pins].map(e => root.pathsIn(e.preview))));
+                looker.command = ["sh", "-c", 'for p; do [ -e "$p" ] && printf "%s\\n" "$p"; done; :', "sh", ...paths];
+                looker.running = true;
+            }
+        }
+    }
+
+    Process {
+        id: looker
+
+        stdout: StdioCollector {
+            onStreamFinished: root.existing = text.split("\n").filter(p => p)
         }
     }
 

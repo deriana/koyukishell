@@ -31,7 +31,11 @@ SearchPanel {
         loading = false;
     }
     onPicked: entry => {
-        Clipboard.copy(entry);
+        Clipboard.copy(entry, false);
+        Panels.close();
+    }
+    onPickedShift: entry => {
+        Clipboard.copy(entry, true);
         Panels.close();
     }
 
@@ -95,6 +99,15 @@ SearchPanel {
                     color: row.subInk
                     elide: Text.ElideRight
                 }
+            }
+            // Files are pasted as files; this, or Shift and Enter, gives their path instead.
+            IconButton {
+                visible: row.modelData.paths !== undefined
+                icon: "lines"
+                iconSize: 19
+                iconWeight: 2
+                iconColor: row.ink
+                onClicked: root.pickedShift(row.modelData)
             }
             IconButton {
                 icon: row.modelData.file ? "pinned" : "pin"

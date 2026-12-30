@@ -11,6 +11,8 @@ Inside the test window the mod key is `ALT`: `ALT+T` terminal, `ALT+Q` close,
 `ALT+S` screenshot, `ALT+TAB` all workspaces, `ALT+R` restart the shell. Saved changes load by themselves,
 but a new file or type sometimes needs that restart.
 
+In the clipboard panel Enter copies files as files, and Shift+Enter as their paths.
+
 Settings live in `config.json` and reload when saved.
 
 ## Bar popups
