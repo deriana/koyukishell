@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Effects
-import QtQuick.Layouts
 
 // The login screen, for SDDM. Installed by "koyuki login on", which adds Cut.qml,
 // Icon.qml, the picture and theme.conf.
@@ -142,350 +141,358 @@ Rectangle {
             }
         }
 
+        // Keeps the white words readable on any picture, and leaves its middle alone.
         Rectangle {
-            x: Theme.px(96)
-            y: Theme.px(40)
-            width: when.implicitWidth + Theme.px(40)
-            height: Theme.px(44)
-            radius: Theme.radius(22)
-            color: Theme.solid
-
-            Row {
-                id: when
-
-                anchors.centerIn: parent
-                spacing: Theme.px(14)
-
-                Words {
-                    text: config.clock === "h:mm" ? Qt.formatTime(clock.now, "h:mm AP").split(" ")[0] : Qt.formatTime(clock.now, config.clock || "HH:mm")
-                    size: 18
+            anchors.fill: parent
+            gradient: Gradient {
+                GradientStop {
+                    position: 0
+                    color: Qt.rgba(0, 0, 0, 0.52)
                 }
-                Words {
-                    text: clock.now.toLocaleDateString(Qt.locale("en_US"), "dddd d MMMM")
-                    size: 18
-                    color: Theme.sub
+                GradientStop {
+                    position: 0.34
+                    color: Qt.rgba(0, 0, 0, 0.12)
+                }
+                GradientStop {
+                    position: 0.52
+                    color: Qt.rgba(0, 0, 0, 0.06)
+                }
+                GradientStop {
+                    position: 1
+                    color: Qt.rgba(0, 0, 0, 0.62)
                 }
             }
         }
 
-        Rectangle {
-            id: card
+        Column {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: Theme.px(64)
+            spacing: -Theme.px(6)
 
-            property real shake: 0
+            Words {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: config.clock === "h:mm" ? Qt.formatTime(clock.now, "h:mm AP").split(" ")[0] : Qt.formatTime(clock.now, config.clock || "HH:mm")
+                size: 124
+                font.letterSpacing: -Theme.px(4)
+                color: "#ffffff"
+            }
+            Words {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: clock.now.toLocaleDateString(Qt.locale("en_US"), "dddd d MMMM")
+                size: 21
+                color: "#ffffff"
+            }
+        }
 
-            x: Theme.px(96) + shake
-            y: Math.round((parent.height - height) / 2)
-            width: Theme.px(420)
-            height: inside.implicitHeight + Theme.px(72)
-            radius: Theme.radius(34)
-            color: Theme.solid
+        Column {
+            id: middle
 
-            SequentialAnimation {
-                id: no
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: Theme.px(84)
+            width: Theme.px(340)
 
-                loops: 2
-                NumberAnimation {
-                    target: card
-                    property: "shake"
-                    to: -Theme.px(7)
-                    duration: 60
+            Item {
+                id: portrait
+
+                // The one copied along, which SDDM could not read in a closed home folder.
+                readonly property string own: config.avatar && root.user?.name === config.avatarOf ? Qt.resolvedUrl(config.avatar) : root.user?.icon ?? ""
+
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: Theme.px(124)
+                height: width
+
+                Rectangle {
+                    id: shape
+
+                    anchors.fill: parent
+                    radius: width / 2
+                    color: Theme.field
+                    layer.enabled: true
+
+                    Words {
+                        anchors.centerIn: parent
+                        text: (root.user?.name ?? "").slice(0, 1).toUpperCase()
+                        size: 48
+                        color: Theme.accent
+                    }
                 }
-                NumberAnimation {
-                    target: card
-                    property: "shake"
-                    to: Theme.px(7)
-                    duration: 90
+                Image {
+                    id: face
+
+                    anchors.fill: parent
+                    source: portrait.own
+                    fillMode: Image.PreserveAspectCrop
+                    sourceSize.width: width * Screen.devicePixelRatio * 2
+                    mipmap: true
+                    visible: false
                 }
-                NumberAnimation {
-                    target: card
-                    property: "shake"
-                    to: 0
-                    duration: 60
+                MultiEffect {
+                    anchors.fill: parent
+                    source: face
+                    visible: face.status === Image.Ready
+                    maskEnabled: true
+                    maskSource: shape
+                    maskThresholdMin: 0.5
+                    maskSpreadAtMin: 1
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.margins: -Theme.px(2)
+                    radius: width / 2
+                    color: "transparent"
+                    border.width: Theme.px(3)
+                    border.color: Theme.accent
                 }
             }
 
-            ColumnLayout {
-                id: inside
+            Row {
+                anchors.horizontalCenter: parent.horizontalCenter
+                topPadding: Theme.px(14)
+                bottomPadding: Theme.px(16)
+                spacing: Theme.px(14)
 
-                x: Theme.px(32)
-                y: Theme.px(40)
-                width: parent.width - x * 2
-                spacing: 0
+                component Turn: Press {
+                    property int by: 1
 
-                Item {
-                    id: portrait
-
-                    // The one copied along, which SDDM could not read in a closed home folder.
-                    readonly property string own: config.avatar && root.user?.name === config.avatarOf ? Qt.resolvedUrl(config.avatar) : root.user?.icon ?? ""
-
-                    Layout.alignment: Qt.AlignHCenter
-                    implicitWidth: Theme.px(148)
-                    implicitHeight: implicitWidth
-
-                    Rectangle {
-                        id: shape
-
-                        anchors.fill: parent
-                        radius: Theme.radius(52)
-                        bottomLeftRadius: Theme.radius(16)
-                        color: Theme.field
-                        layer.enabled: true
-
-                        Words {
-                            anchors.centerIn: parent
-                            text: (root.user?.name ?? "").slice(0, 1).toUpperCase()
-                            size: 56
-                            color: Theme.accent
-                        }
+                    anchors.verticalCenter: who.verticalCenter
+                    visible: users.count > 1
+                    width: Theme.px(30)
+                    height: Theme.px(30)
+                    onClicked: {
+                        root.userIndex = (root.userIndex + by + users.count) % users.count;
+                        root.note = "";
+                        password.text = "";
+                        password.forceActiveFocus();
                     }
-                    Image {
-                        id: face
 
-                        anchors.fill: parent
-                        source: portrait.own
-                        fillMode: Image.PreserveAspectCrop
-                        sourceSize.width: width * Screen.devicePixelRatio * 2
-                        mipmap: true
-                        visible: false
-                    }
-                    MultiEffect {
-                        anchors.fill: parent
-                        source: face
-                        visible: face.status === Image.Ready
-                        maskEnabled: true
-                        maskSource: shape
-                        maskThresholdMin: 0.5
-                        maskSpreadAtMin: 1
+                    Icon {
+                        anchors.centerIn: parent
+                        name: parent.by > 0 ? "right" : "left"
+                        size: 22
+                        color: parent.containsMouse || parent.activeFocus ? Theme.accent : "#ffffff"
                     }
                 }
 
-                RowLayout {
-                    Layout.alignment: Qt.AlignHCenter
-                    Layout.topMargin: Theme.px(18)
-                    Layout.bottomMargin: Theme.px(22)
-                    spacing: Theme.px(14)
-
-                    component Turn: Press {
-                        property int by: 1
-
-                        visible: users.count > 1
-                        implicitWidth: Theme.px(30)
-                        implicitHeight: Theme.px(30)
-                        onClicked: {
-                            root.userIndex = (root.userIndex + by + users.count) % users.count;
-                            root.note = "";
-                            password.text = "";
-                            password.forceActiveFocus();
-                        }
-
-                        Icon {
-                            anchors.centerIn: parent
-                            name: parent.by > 0 ? "right" : "left"
-                            size: 22
-                            color: parent.containsMouse || parent.activeFocus ? Theme.accent : Theme.sub
-                        }
-                    }
-
-                    Turn {
-                        by: -1
-                    }
-                    Words {
-                        Layout.maximumWidth: Theme.px(270)
-                        text: root.user?.name ?? ""
-                        size: 28
-                        elide: Text.ElideRight
-                    }
-                    Turn {}
-                }
-
-                Rectangle {
-                    Layout.fillWidth: true
-                    implicitHeight: Theme.px(56)
-                    radius: Theme.radius(20)
-                    color: Theme.field
-                    border.width: Theme.px(2)
-                    border.color: root.note ? Theme.alert : password.activeFocus ? Theme.accent : Theme.field
-
-                    TextInput {
-                        id: password
-
-                        anchors.left: parent.left
-                        anchors.leftMargin: Theme.px(20)
-                        anchors.right: go.left
-                        anchors.rightMargin: Theme.px(8)
-                        anchors.verticalCenter: parent.verticalCenter
-                        clip: true
-                        focus: true
-                        activeFocusOnTab: true
-                        readOnly: root.busy
-                        color: Theme.text
-                        selectionColor: Theme.accent
-                        selectedTextColor: Theme.ink
-                        font.family: Theme.font
-                        font.pixelSize: Theme.px(17)
-                        font.weight: Font.Bold
-                        echoMode: TextInput.Password
-                        inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText
-                        onTextEdited: root.note = ""
-                        onAccepted: root.submit()
-                        Keys.onEscapePressed: text = ""
-                        Component.onCompleted: forceActiveFocus()
-
-                        Words {
-                            anchors.verticalCenter: parent.verticalCenter
-                            visible: password.text === ""
-                            text: root.busy ? "Checking" : root.note || "Password"
-                            color: root.note ? Theme.alert : Theme.sub
-                        }
-                    }
-                    Cut {
-                        id: go
-
-                        anchors.right: parent.right
-                        anchors.rightMargin: Theme.px(7)
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: Theme.px(50)
-                        height: Theme.px(42)
-                        round: 15
-                        tight: 5
-                        color: enter.containsMouse || enter.activeFocus ? Qt.tint(Theme.accent, Theme.tint(0.3)) : Theme.accent
-                        opacity: root.busy ? 0.5 : 1
-
-                        Icon {
-                            anchors.centerIn: parent
-                            name: "arrow"
-                            size: 20
-                            weight: 2.4
-                            color: Theme.ink
-                        }
-                        Press {
-                            id: enter
-
-                            anchors.fill: parent
-                            onClicked: root.submit()
-                        }
-                    }
+                Turn {
+                    by: -1
                 }
                 Words {
-                    Layout.topMargin: Theme.px(8)
-                    Layout.leftMargin: Theme.px(20)
-                    visible: keyboard.capsLock
-                    text: "Caps Lock is on"
-                    size: 14
-                    color: Theme.alert
+                    id: who
+
+                    width: Math.min(implicitWidth, Theme.px(250))
+                    text: root.user?.name ?? ""
+                    size: 24
+                    color: "#ffffff"
+                    elide: Text.ElideRight
                 }
-
-                RowLayout {
-                    id: sessionRow
-
-                    Layout.fillWidth: true
-                    Layout.topMargin: Theme.px(24)
-
-                    Words {
-                        Layout.fillWidth: true
-                        text: "Session"
-                        size: 16
-                        color: Theme.sub
-                    }
-                    Rectangle {
-                        implicitWidth: chosen.implicitWidth + Theme.px(32)
-                        implicitHeight: Theme.px(44)
-                        radius: Theme.radius(15)
-                        color: Theme.field
-
-                        Row {
-                            id: chosen
-
-                            anchors.centerIn: parent
-                            spacing: Theme.px(8)
-
-                            Words {
-                                text: sessions.count > 0 ? sessions.itemAt(root.sessionIndex)?.shown ?? "" : ""
-                                size: 15
-                                color: picker.containsMouse || picker.activeFocus ? Theme.accent : Theme.text
-                            }
-                            Icon {
-                                anchors.verticalCenter: parent.verticalCenter
-                                visible: sessions.count > 1
-                                name: "down"
-                                size: 16
-                                rotation: root.listing ? 0 : 180
-                                color: Theme.sub
-                            }
-                        }
-                        Press {
-                            id: picker
-
-                            anchors.fill: parent
-                            enabled: sessions.count > 1
-                            onClicked: root.listing = !root.listing
-                            Keys.onEscapePressed: root.listing = false
-                        }
-                    }
-                }
+                Turn {}
             }
 
             Rectangle {
-                id: menu
+                id: box
 
-                visible: opacity > 0
-                opacity: root.listing ? 1 : 0
-                x: card.width - width - Theme.px(32)
-                y: inside.y + sessionRow.y - height - Theme.px(6)
-                width: Theme.px(260)
-                height: rows.implicitHeight + Theme.px(8)
-                radius: Theme.radius(18)
-                color: Theme.field
-                border.width: 1
-                border.color: Theme.tint(0.16)
+                property real shake: 0
 
-                Behavior on opacity {
+                x: (parent.width - width) / 2 + shake
+                width: Theme.px(320)
+                height: Theme.px(54)
+                radius: Theme.radius(27)
+                color: Theme.solid
+                border.width: Theme.px(2)
+                border.color: root.note ? Theme.alert : password.activeFocus ? Theme.accent : Theme.solid
+
+                SequentialAnimation {
+                    id: no
+
+                    loops: 2
                     NumberAnimation {
-                        duration: 120
+                        target: box
+                        property: "shake"
+                        to: -Theme.px(7)
+                        duration: 60
+                    }
+                    NumberAnimation {
+                        target: box
+                        property: "shake"
+                        to: Theme.px(7)
+                        duration: 90
+                    }
+                    NumberAnimation {
+                        target: box
+                        property: "shake"
+                        to: 0
+                        duration: 60
                     }
                 }
 
-                Column {
-                    id: rows
+                TextInput {
+                    id: password
 
-                    x: Theme.px(4)
-                    y: x
-                    width: parent.width - x * 2
+                    anchors.left: parent.left
+                    anchors.leftMargin: Theme.px(22)
+                    anchors.right: go.left
+                    anchors.rightMargin: Theme.px(8)
+                    anchors.verticalCenter: parent.verticalCenter
+                    clip: true
+                    focus: true
+                    activeFocusOnTab: true
+                    readOnly: root.busy
+                    color: Theme.text
+                    selectionColor: Theme.accent
+                    selectedTextColor: Theme.ink
+                    font.family: Theme.font
+                    font.pixelSize: Theme.px(17)
+                    font.weight: Font.Bold
+                    echoMode: TextInput.Password
+                    inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText
+                    onTextEdited: root.note = ""
+                    onAccepted: root.submit()
+                    Keys.onEscapePressed: text = ""
+                    Component.onCompleted: forceActiveFocus()
 
-                    Repeater {
-                        model: sessions.count
+                    Words {
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: password.text === ""
+                        text: root.busy ? "Checking" : root.note || "Password"
+                        color: root.note ? Theme.alert : Theme.sub
+                    }
+                }
+                Cut {
+                    id: go
 
-                        Cut {
-                            id: choice
+                    anchors.right: parent.right
+                    anchors.rightMargin: Theme.px(6)
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Theme.px(48)
+                    height: Theme.px(42)
+                    round: 21
+                    tight: 6
+                    color: enter.containsMouse || enter.activeFocus ? Qt.tint(Theme.accent, Theme.tint(0.3)) : Theme.accent
+                    opacity: root.busy ? 0.5 : 1
 
-                            required property int index
-                            readonly property bool on: index === root.sessionIndex
+                    Icon {
+                        anchors.centerIn: parent
+                        name: "arrow"
+                        size: 20
+                        weight: 2.4
+                        color: Theme.ink
+                    }
+                    Press {
+                        id: enter
 
-                            width: rows.width
-                            height: Theme.px(40)
-                            round: 14
-                            tight: 5
-                            color: on ? Theme.accent : Theme.tint(area.containsMouse || area.activeFocus ? 0.1 : 0)
+                        anchors.fill: parent
+                        onClicked: root.submit()
+                    }
+                }
+            }
+        }
+        // Below the field, so that nothing moves when it comes.
+        Words {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: middle.y + middle.height + Theme.px(12)
+            visible: keyboard.capsLock
+            text: "Caps Lock is on"
+            size: 15
+            color: "#ffffff"
+        }
 
-                            Words {
-                                x: Theme.px(14)
-                                height: parent.height
-                                width: parent.width - x * 2
-                                text: sessions.itemAt(choice.index)?.shown ?? ""
-                                size: 15
-                                color: choice.on ? Theme.ink : Theme.text
-                                elide: Text.ElideRight
-                            }
-                            Press {
-                                id: area
+        // The session, for who has more than one.
+        Rectangle {
+            id: session
 
-                                anchors.fill: parent
-                                enabled: root.listing
-                                onClicked: {
-                                    root.sessionIndex = choice.index;
-                                    root.listing = false;
-                                    password.forceActiveFocus();
-                                }
+            anchors.left: parent.left
+            anchors.leftMargin: Theme.px(36)
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: Theme.px(36)
+            visible: sessions.count > 1
+            width: chosen.implicitWidth + Theme.px(36)
+            height: Theme.px(46)
+            radius: Theme.radius(23)
+            color: Qt.rgba(0, 0, 0, picker.containsMouse || picker.activeFocus || root.listing ? 0.46 : 0.28)
+
+            Row {
+                id: chosen
+
+                anchors.centerIn: parent
+                spacing: Theme.px(10)
+
+                Icon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: "display"
+                    size: 18
+                    color: "#ffffff"
+                }
+                Words {
+                    text: sessions.count > 0 ? sessions.itemAt(root.sessionIndex)?.shown ?? "" : ""
+                    size: 15
+                    color: "#ffffff"
+                }
+            }
+            Press {
+                id: picker
+
+                anchors.fill: parent
+                onClicked: root.listing = !root.listing
+                Keys.onEscapePressed: root.listing = false
+            }
+        }
+        Rectangle {
+            visible: opacity > 0
+            opacity: root.listing ? 1 : 0
+            x: session.x
+            y: session.y - height - Theme.px(8)
+            width: Theme.px(260)
+            height: rows.implicitHeight + Theme.px(8)
+            radius: Theme.radius(18)
+            color: Theme.solid
+
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: 120
+                }
+            }
+
+            Column {
+                id: rows
+
+                x: Theme.px(4)
+                y: x
+                width: parent.width - x * 2
+
+                Repeater {
+                    model: sessions.count
+
+                    Cut {
+                        id: choice
+
+                        required property int index
+                        readonly property bool on: index === root.sessionIndex
+
+                        width: rows.width
+                        height: Theme.px(40)
+                        round: 14
+                        tight: 5
+                        color: on ? Theme.accent : Theme.tint(area.containsMouse || area.activeFocus ? 0.1 : 0)
+
+                        Words {
+                            x: Theme.px(14)
+                            height: parent.height
+                            width: parent.width - x * 2
+                            text: sessions.itemAt(choice.index)?.shown ?? ""
+                            size: 15
+                            color: choice.on ? Theme.ink : Theme.text
+                            elide: Text.ElideRight
+                        }
+                        Press {
+                            id: area
+
+                            anchors.fill: parent
+                            enabled: root.listing
+                            onClicked: {
+                                root.sessionIndex = choice.index;
+                                root.listing = false;
+                                password.forceActiveFocus();
                             }
                         }
                     }
@@ -493,47 +500,57 @@ Rectangle {
             }
         }
 
-        Rectangle {
+        // Only signs, which say what they are when pointed at.
+        Row {
             anchors.right: parent.right
-            anchors.rightMargin: Theme.px(40)
+            anchors.rightMargin: Theme.px(36)
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: Theme.px(40)
-            width: ends.width + Theme.px(12)
-            height: Theme.px(58)
-            visible: ends.width > 0
-            radius: Theme.radius(24)
-            color: Theme.solid
+            anchors.bottomMargin: Theme.px(36)
+            spacing: Theme.px(10)
 
             component End: Rectangle {
                 id: end
 
                 required property string icon
                 required property string name
-                property color ink: Theme.text
+                readonly property bool lit: touch.containsMouse || touch.activeFocus
 
                 signal chosen
 
-                width: line.implicitWidth + Theme.px(32)
+                width: Theme.px(46) + (lit ? word.implicitWidth + Theme.px(12) : 0)
                 height: Theme.px(46)
-                radius: Theme.radius(18)
-                color: Qt.alpha(ink, touch.containsMouse || touch.activeFocus ? 0.14 : 0)
+                radius: Theme.radius(23)
+                color: Qt.rgba(0, 0, 0, lit ? 0.46 : 0.28)
+                clip: true
 
-                Row {
-                    id: line
-
-                    anchors.centerIn: parent
-                    spacing: Theme.px(12)
-
-                    Icon {
-                        anchors.verticalCenter: parent.verticalCenter
-                        name: end.icon
-                        size: 20
-                        color: end.ink
+                Behavior on width {
+                    NumberAnimation {
+                        duration: 160
+                        easing.type: Easing.OutCubic
                     }
-                    Words {
-                        text: end.name
-                        size: 16
-                        color: end.ink
+                }
+
+                Icon {
+                    x: Theme.px(13)
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: end.icon
+                    size: 20
+                    color: "#ffffff"
+                }
+                Words {
+                    id: word
+
+                    x: Theme.px(42)
+                    anchors.verticalCenter: parent.verticalCenter
+                    opacity: end.lit ? 1 : 0
+                    text: end.name
+                    size: 15
+                    color: "#ffffff"
+
+                    Behavior on opacity {
+                        NumberAnimation {
+                            duration: 120
+                        }
                     }
                 }
                 Press {
@@ -545,30 +562,23 @@ Rectangle {
                 }
             }
 
-            Row {
-                id: ends
-
-                anchors.centerIn: parent
-
-                End {
-                    visible: root.preview || sddm.canSuspend
-                    icon: "moon"
-                    name: "Sleep"
-                    onChosen: sddm.suspend()
-                }
-                End {
-                    visible: root.preview || sddm.canReboot
-                    icon: "restart"
-                    name: "Restart"
-                    onChosen: sddm.reboot()
-                }
-                End {
-                    visible: root.preview || sddm.canPowerOff
-                    icon: "shutdown"
-                    name: "Shut down"
-                    ink: Theme.alert
-                    onChosen: sddm.powerOff()
-                }
+            End {
+                visible: root.preview || sddm.canSuspend
+                icon: "moon"
+                name: "Sleep"
+                onChosen: sddm.suspend()
+            }
+            End {
+                visible: root.preview || sddm.canReboot
+                icon: "restart"
+                name: "Restart"
+                onChosen: sddm.reboot()
+            }
+            End {
+                visible: root.preview || sddm.canPowerOff
+                icon: "shutdown"
+                name: "Shut down"
+                onChosen: sddm.powerOff()
             }
         }
     }

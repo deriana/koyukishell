@@ -222,7 +222,7 @@ behind a full screen window, on that screen only, while locked, and while nobody
 
 ## Login screen
 
-A theme for SDDM that looks like the lock screen and follows it.
+A theme for SDDM with the picture and the colours of the lock screen, which it follows.
 
     koyuki login preview
     koyuki login on
