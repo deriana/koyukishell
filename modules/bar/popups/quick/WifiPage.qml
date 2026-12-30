@@ -17,9 +17,9 @@ ColumnLayout {
 
     signal back
 
-    // Rounded to the four icon levels, so small changes do not reorder the list.
+    // Rounded to the three icon levels, so small changes do not reorder the list.
     function strength(network: var): int {
-        return network.signalStrength > 0.7 ? 3 : network.signalStrength > 0.45 ? 2 : network.signalStrength > 0.2 ? 1 : 0;
+        return network.signalStrength > 0.7 ? 3 : network.signalStrength > 0.4 ? 2 : 1;
     }
 
     onShownChanged: {

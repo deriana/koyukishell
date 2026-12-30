@@ -43,7 +43,8 @@ Singleton {
     readonly property color base: palette.base
 
     readonly property string font: Config.theme.font
-    readonly property int quick: 180
+    readonly property int quick: 180 // popups and moving parts
+    readonly property int hover: 120
 
     // Design pixels to screen pixels.
     function px(v: real): int {

@@ -24,7 +24,13 @@ Cut {
     implicitHeight: Theme.px(detailed ? 48 : 34)
     round: 13
     tight: 4
-    color: current ? Theme.accent : area.containsMouse ? Theme.tint(0.1) : "transparent"
+    color: current ? Theme.accent : area.containsMouse ? Theme.tint(0.1) : Theme.tint(0)
+
+    Behavior on color {
+        ColorAnimation {
+            duration: Theme.hover
+        }
+    }
 
     RowLayout {
         anchors.fill: parent

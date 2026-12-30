@@ -13,6 +13,7 @@ BarPopup {
     property bool choosing: false // the player list is unfolded
     readonly property real length: player?.lengthSupported ? player.length : 0
 
+    reserve: 520
     onShownChanged: choosing = false
 
     // Players only report the position when asked.
@@ -40,6 +41,16 @@ BarPopup {
             Layout.fillWidth: true
             Layout.bottomMargin: Theme.px(12)
             implicitHeight: picker.implicitHeight + Theme.px(6)
+            clip: true
+
+            Behavior on implicitHeight {
+                enabled: root.visible
+                NumberAnimation {
+                    duration: Theme.quick
+                    easing.type: Easing.OutCubic
+                }
+            }
+
             radius: Theme.radius(16)
             color: Theme.field
 

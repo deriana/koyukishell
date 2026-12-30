@@ -28,202 +28,316 @@ BarPopup {
     cardWidth: 364
     padding: 10
 
-    onShownChanged: {
-        if (shown)
-            Brightness.refresh();
-        else
-            page = "";
+    reserve: 640
+
+    onShownChanged: if (shown)
+        Brightness.refresh()
+    // Not before it has faded out, or the first page would flash by.
+    onVisibleChanged: if (!visible)
+        page = ""
+
+    // One page of the popup. Lists slide in from the right, the first page from the left.
+    component Turn: Item {
+        id: turn
+
+        property string name: ""
+        property bool current: root.page === name
+        default property Item page
+
+        data: [page]
+        width: parent.width
+        height: page.implicitHeight
+        enabled: current
+        visible: opacity > 0
+        opacity: 0
+        x: Theme.px(name ? 28 : -28)
+
+        // Fades as one picture, and the old page is gone before the new one shows.
+        layer.enabled: opacity < 1
+
+        states: State {
+            name: "current"
+            when: turn.current
+
+            PropertyChanges {
+                turn.opacity: 1
+                turn.x: 0
+            }
+        }
+        transitions: [
+            Transition {
+                to: "current"
+                enabled: root.visible
+
+                SequentialAnimation {
+                    PauseAnimation {
+                        duration: 80
+                    }
+                    ParallelAnimation {
+                        NumberAnimation {
+                            property: "opacity"
+                            duration: Theme.quick
+                        }
+                        NumberAnimation {
+                            property: "x"
+                            duration: Theme.quick + 60
+                            easing.type: Easing.OutCubic
+                        }
+                    }
+                }
+            },
+            Transition {
+                from: "current"
+                enabled: root.visible
+
+                NumberAnimation {
+                    properties: "opacity,x"
+                    duration: 80
+                }
+            }
+        ]
     }
 
-    // As tall as the page that is showing.
+    // As tall as the page that is showing, easing over when the page turns.
     Item {
+        id: pages
+
+        readonly property string page: root.page
+
+        onPageChanged: turning.restart()
+        clip: true
+
+        Behavior on height {
+            enabled: turning.running && root.visible
+            NumberAnimation {
+                duration: Theme.quick + 60
+                easing.type: Easing.OutCubic
+            }
+        }
+
+        Timer {
+            id: turning
+
+            interval: 60
+        }
+
         width: parent.width
-        height: (({ wifi: wifi, bluetooth: bluetooth, sound: sound })[root.page] ?? main).implicitHeight
+        // Never shorter than the first page, so it does not dip while a list fills.
+        height: Math.max(main.implicitHeight, (({ wifi: wifi, bluetooth: bluetooth, sound: sound })[root.page] ?? main).implicitHeight)
 
-        WifiPage {
-            id: wifi
+        Turn {
+            name: "wifi"
 
-            visible: root.page === "wifi"
-            shown: visible && root.shown
-            width: parent.width
-            onBack: root.page = ""
+            WifiPage {
+                id: wifi
+
+                shown: parent.visible && root.visible
+                width: parent.width
+                onBack: root.page = ""
+            }
         }
-        BluetoothPage {
-            id: bluetooth
+        Turn {
+            name: "bluetooth"
 
-            visible: root.page === "bluetooth"
-            shown: visible && root.shown
-            width: parent.width
-            onBack: root.page = ""
+            BluetoothPage {
+                id: bluetooth
+
+                shown: parent.visible && root.visible
+                width: parent.width
+                onBack: root.page = ""
+            }
         }
-        SoundPage {
-            id: sound
+        Turn {
+            name: "sound"
 
-            visible: root.page === "sound"
-            shown: visible && root.shown
-            width: parent.width
-            onBack: root.page = ""
+            SoundPage {
+                id: sound
+
+                shown: parent.visible && root.visible
+                width: parent.width
+                onBack: root.page = ""
+            }
         }
 
-        ColumnLayout {
-            id: main
+        Turn {
+            ColumnLayout {
+                id: main
 
-            visible: root.page === ""
-            width: parent.width
-            spacing: 0
+                width: parent.width
+                spacing: 0
 
-            GridLayout {
-                Layout.fillWidth: true
-                columns: 2
-                uniformCellWidths: true
-                rowSpacing: Theme.px(8)
-                columnSpacing: Theme.px(8)
+                GridLayout {
+                    Layout.fillWidth: true
+                    columns: 2
+                    uniformCellWidths: true
+                    rowSpacing: Theme.px(8)
+                    columnSpacing: Theme.px(8)
 
-                Repeater {
-                    // A count keeps the tiles alive when their state changes.
-                    model: root.tiles.length
+                    Repeater {
+                        // A count keeps the tiles alive when their state changes.
+                        model: root.tiles.length
 
-                    Cut {
-                        id: tile
+                        Cut {
+                            id: tile
 
-                        required property int index
-                        readonly property var info: root.tiles[index]
-                        readonly property color ink: info.on ? Theme.ink : Theme.text
+                            required property int index
+                            readonly property var info: root.tiles[index]
+                            readonly property color ink: info.on ? Theme.ink : Theme.text
+                        readonly property bool lit: area.containsMouse && !arrow.containsMouse
 
-                        Layout.fillWidth: true
-                        implicitHeight: Theme.px(62)
-                        round: 18
-                        tight: 6
-                        opacity: info.missing ? 0.5 : 1
-                        color: info.on ? (area.containsMouse ? Qt.tint(Theme.accent, Theme.tint(0.16)) : Theme.accent) : Theme.tint(area.containsMouse ? 0.17 : 0.1)
+                            Layout.fillWidth: true
+                            implicitHeight: Theme.px(62)
+                            round: 18
+                            tight: 6
+                            opacity: info.missing ? 0.5 : 1
+                            color: info.on ? (tile.lit ? Qt.tint(Theme.accent, Theme.tint(0.16)) : Theme.accent) : Theme.tint(tile.lit ? 0.17 : 0.1)
 
-                        Behavior on color {
-                            ColorAnimation {
-                                duration: Theme.quick
+                            Behavior on color {
+                                ColorAnimation {
+                                    duration: Theme.quick
+                                }
                             }
-                        }
 
-                        RowLayout {
-                            anchors.fill: parent
-                            anchors.leftMargin: Theme.px(12)
-                            anchors.rightMargin: Theme.px(tile.info.page ? 30 : 12)
-                            spacing: Theme.px(12)
+                            RowLayout {
+                                anchors.fill: parent
+                                anchors.leftMargin: Theme.px(12)
+                                anchors.rightMargin: Theme.px(tile.info.page ? 34 : 12)
+                                spacing: Theme.px(12)
 
-                            Icon {
-                                name: tile.info.icon
-                                slashed: tile.info.slashed ?? false
-                                size: 22
-                                weight: 2
-                                color: tile.ink
-                            }
-                            ColumnLayout {
-                                Layout.fillWidth: true
-                                spacing: 0
-
-                                Label {
-                                    Layout.fillWidth: true
-                                    text: tile.info.name
-                                    size: 16
+                                Icon {
+                                    name: tile.info.icon
+                                    slashed: tile.info.slashed ?? false
+                                    size: 22
+                                    weight: 2
                                     color: tile.ink
-                                    elide: Text.ElideRight
                                 }
-                                Label {
+                                ColumnLayout {
                                     Layout.fillWidth: true
-                                    text: tile.info.state
-                                    size: 14
-                                    color: tile.info.on ? Theme.ink2 : Theme.text
-                                    elide: Text.ElideRight
+                                    spacing: 0
+
+                                    Label {
+                                        Layout.fillWidth: true
+                                        text: tile.info.name
+                                        size: 16
+                                        color: tile.ink
+                                        elide: Text.ElideRight
+                                    }
+                                    Label {
+                                        Layout.fillWidth: true
+                                        text: tile.info.state
+                                        size: 14
+                                        color: tile.info.on ? Theme.ink2 : Theme.text
+                                        elide: Text.ElideRight
+                                    }
                                 }
                             }
-                        }
 
-                        MouseArea {
-                            id: area
+                            MouseArea {
+                                id: area
 
-                            anchors.fill: parent
-                            enabled: !tile.info.missing
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: tile.info.flip()
-                        }
-
-                        // The arrow opens the list; the rest of the tile is the switch.
-                        // Its area is wide, since a miss would turn the radio off.
-                        Rectangle {
-                            visible: tile.info.page !== undefined
-                            anchors.right: parent.right
-                            width: Theme.px(46)
-                            height: parent.height
-                            radius: tile.radius
-                            color: arrow.containsMouse ? Qt.alpha(tile.ink, 0.14) : "transparent"
-
-                            Icon {
-                                anchors.right: parent.right
-                                anchors.rightMargin: Theme.px(8)
-                                anchors.verticalCenter: parent.verticalCenter
-                                name: "right"
-                                size: 18
-                                weight: 2.2
-                                color: tile.ink
+                                anchors.fill: parent
+                                enabled: !tile.info.missing
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: tile.info.flip()
                             }
+
+                            // The arrow opens the list; the rest of the tile is the switch. It takes
+                            // clicks well past its edge, since a miss would turn the radio off.
                             MouseArea {
                                 id: arrow
 
-                                anchors.fill: parent
+                                visible: tile.info.page !== undefined
+                                anchors.right: parent.right
+                                width: Theme.px(46)
+                                height: parent.height
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: root.page = tile.info.page
+
+                                Cut {
+                                    anchors.right: parent.right
+                                    anchors.rightMargin: Theme.px(6)
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: Theme.px(28)
+                                    height: Theme.px(36)
+                                    round: 11
+                                    tight: 4
+                                    color: Qt.alpha(tile.ink, arrow.pressed ? 0.28 : arrow.containsMouse ? 0.18 : 0)
+
+                                    Behavior on color {
+                                        ColorAnimation {
+                                            duration: Theme.hover
+                                        }
+                                    }
+
+                                    Icon {
+                                        anchors.centerIn: parent
+                                        anchors.horizontalCenterOffset: arrow.containsMouse ? Theme.px(2) : 0
+                                        name: "right"
+                                        size: 18
+                                        weight: 2.2
+                                        color: tile.ink
+
+                                        Behavior on anchors.horizontalCenterOffset {
+                                            NumberAnimation {
+                                                duration: Theme.hover
+                                                easing.type: Easing.OutCubic
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
                 }
-            }
 
-            RowLayout {
-                Layout.fillWidth: true
-                Layout.topMargin: Theme.px(8)
-                Layout.preferredHeight: Theme.px(40)
-                spacing: 0
-
-                VolumeRow {
+                RowLayout {
                     Layout.fillWidth: true
-                }
-                IconButton {
-                    icon: "right"
-                    iconSize: 18
-                    side: 34
-                    onClicked: root.page = "sound"
-                }
-            }
+                    Layout.topMargin: Theme.px(8)
+                    Layout.preferredHeight: Theme.px(40)
+                    spacing: 0
 
-            RowLayout {
-                visible: Brightness.available
-                Layout.fillWidth: true
-                Layout.preferredHeight: Theme.px(40)
-                Layout.rightMargin: Theme.px(34)
-                spacing: Theme.px(10)
-
-                Item {
-                    implicitWidth: Theme.px(38)
-                    implicitHeight: Theme.px(38)
-
-                    Icon {
-                        anchors.centerIn: parent
-                        name: "sun"
-                        size: 21
-                        weight: 2
+                    VolumeRow {
+                        Layout.fillWidth: true
+                    }
+                    IconButton {
+                        icon: "right"
+                        iconSize: 18
+                        side: 34
+                        onClicked: root.page = "sound"
                     }
                 }
-                SliderBar {
+
+                RowLayout {
+                    visible: Brightness.available
                     Layout.fillWidth: true
-                    // The screen never goes below 10%, so the track starts there.
-                    value: (Brightness.percent - 10) / 90
-                    onMoved: value => Brightness.set(Math.round(10 + value * 90))
-                }
-                Label {
-                    Layout.preferredWidth: Theme.px(30)
-                    horizontalAlignment: Text.AlignRight
-                    text: Brightness.percent
+                    Layout.preferredHeight: Theme.px(40)
+                    Layout.rightMargin: Theme.px(34)
+                    spacing: Theme.px(10)
+
+                    Item {
+                        implicitWidth: Theme.px(38)
+                        implicitHeight: Theme.px(38)
+
+                        Icon {
+                            anchors.centerIn: parent
+                            name: "sun"
+                            size: 21
+                            weight: 2
+                        }
+                    }
+                    SliderBar {
+                        Layout.fillWidth: true
+                        // The screen never goes below 10%, so the track starts there.
+                        value: (Brightness.percent - 10) / 90
+                        onMoved: value => Brightness.set(Math.round(10 + value * 90))
+                    }
+                    Label {
+                        Layout.preferredWidth: Theme.px(30)
+                        horizontalAlignment: Text.AlignRight
+                        text: Brightness.percent
+                    }
                 }
             }
         }

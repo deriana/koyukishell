@@ -10,13 +10,14 @@ Singleton {
     // Picked by hand in the music popup; kept until that player closes.
     property MprisPlayer chosen: null
     // Otherwise the one that is playing, or the last one that was.
+    readonly property MprisPlayer playing: all.find(p => p.isPlaying) ?? null
     property MprisPlayer last: null
     // playerctld only repeats the other players.
     readonly property var all: Mpris.players.values.filter(p => !p.dbusName.endsWith(".playerctld"))
-    readonly property MprisPlayer active: all.includes(chosen) ? chosen : all.find(p => p.isPlaying) ?? (all.includes(last) ? last : all[0] ?? null)
+    readonly property MprisPlayer active: all.includes(chosen) ? chosen : playing ?? (all.includes(last) ? last : all[0] ?? null)
 
-    onActiveChanged: if (active)
-        last = active
+    onPlayingChanged: if (playing)
+        last = playing
 
     function choose(player: MprisPlayer): void {
         chosen = player;

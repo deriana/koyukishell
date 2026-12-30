@@ -17,8 +17,14 @@ Rectangle {
     implicitWidth: Theme.px(side)
     implicitHeight: Theme.px(side)
     radius: Theme.radius(round)
-    color: mouse.containsMouse && enabled ? Theme.tint(0.16) : "transparent"
+    color: mouse.containsMouse && enabled ? Theme.tint(0.16) : Theme.tint(0)
     opacity: enabled ? 1 : 0.45
+
+    Behavior on color {
+        ColorAnimation {
+            duration: Theme.hover
+        }
+    }
 
     Icon {
         id: glyph

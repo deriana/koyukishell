@@ -16,6 +16,10 @@ PopupWindow {
     property real round: 24
     property real tight: 8
     property bool shown: false
+    // Room for a card that changes height. The window keeps this size, because
+    // resizing it on every frame would stutter; only the card takes the pointer.
+    property real reserve: 0
+    property real reveal: shown ? 1 : 0
     default property alias content: holder.data
 
     readonly property alias hovered: hover.hovered
@@ -28,10 +32,20 @@ PopupWindow {
         return Theme.radius(facing && (align === "center" || (align === "start") === atStart) ? tight : round);
     }
 
-    visible: shown
+    Behavior on reveal {
+        NumberAnimation {
+            duration: Theme.quick
+            easing.type: Easing.OutCubic
+        }
+    }
+
+    visible: shown || reveal > 0
     color: "transparent"
     implicitWidth: card.width + (vertical ? space : 0)
-    implicitHeight: card.height + (vertical ? 0 : space)
+    implicitHeight: Math.max(card.height, Math.min(Theme.px(reserve), (screen?.height ?? 1080) - Theme.px(80))) + (vertical ? 0 : space)
+    mask: Region {
+        item: live
+    }
 
     anchor.item: target
     anchor.adjustment: PopupAdjustment.Slide
@@ -48,10 +62,17 @@ PopupWindow {
         return side | along;
     }
 
-    onVisibleChanged: if (visible)
-        appear.restart()
+    // The card and the gap, so the pointer can cross from the bar.
+    Item {
+        id: live
 
-    // Covers the gap too, so the pointer can cross from the bar.
+        x: 0
+        y: root.position === "top" ? 0 : card.y
+        width: root.width
+        height: card.height + (root.vertical ? 0 : root.space)
+    }
+
+    // On the window itself: rows in the card would hide the pointer from a sibling.
     HoverHandler {
         id: hover
     }
@@ -60,7 +81,14 @@ PopupWindow {
         id: card
 
         x: root.position === "left" ? root.space : 0
-        y: root.position === "top" ? root.space : 0
+        y: {
+            const spare = root.height - height;
+            if (root.vertical)
+                return root.align === "start" ? 0 : root.align === "end" ? spare : Math.round(spare / 2);
+            return root.position === "top" ? root.space : spare - root.space;
+        }
+        opacity: root.reveal
+        scale: 0.97 + 0.03 * root.reveal
         width: Theme.px(root.cardWidth)
         height: holder.childrenRect.height + Theme.px(root.padding) * 2
         color: Theme.solid
@@ -78,27 +106,6 @@ PopupWindow {
             y: x
             width: parent.width - x * 2
             height: childrenRect.height
-        }
-
-        ParallelAnimation {
-            id: appear
-
-            NumberAnimation {
-                target: card
-                property: "opacity"
-                from: 0
-                to: 1
-                duration: Theme.quick
-                easing.type: Easing.OutCubic
-            }
-            NumberAnimation {
-                target: card
-                property: "scale"
-                from: 0.97
-                to: 1
-                duration: Theme.quick
-                easing.type: Easing.OutCubic
-            }
         }
     }
 }

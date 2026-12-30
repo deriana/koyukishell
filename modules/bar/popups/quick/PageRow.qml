@@ -24,7 +24,21 @@ Cut {
     implicitHeight: body.implicitHeight
     round: 14
     tight: 5
-    color: open ? Theme.tint(0.08) : current ? Theme.accent : area.containsMouse ? Theme.tint(0.1) : "transparent"
+    color: open ? Theme.tint(0.08) : current ? Theme.accent : area.containsMouse ? Theme.tint(0.1) : Theme.tint(0)
+    clip: true
+
+    Behavior on color {
+        ColorAnimation {
+            duration: Theme.hover
+        }
+    }
+
+    Behavior on implicitHeight {
+        NumberAnimation {
+            duration: Theme.quick
+            easing.type: Easing.OutCubic
+        }
+    }
 
     ColumnLayout {
         id: body
@@ -89,10 +103,17 @@ Cut {
             id: drawer
 
             visible: root.open
+            opacity: root.open ? 1 : 0
             Layout.fillWidth: true
             Layout.margins: Theme.px(8)
             Layout.topMargin: 0
             spacing: Theme.px(8)
+
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: Theme.quick
+                }
+            }
         }
     }
 }

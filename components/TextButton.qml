@@ -16,6 +16,12 @@ Cut {
     opacity: enabled ? 1 : 0.45
     color: primary ? (area.containsMouse ? Qt.tint(Theme.accent, Theme.tint(0.16)) : Theme.accent) : Theme.tint(area.containsMouse ? 0.17 : 0.1)
 
+    Behavior on color {
+        ColorAnimation {
+            duration: Theme.hover
+        }
+    }
+
     Label {
         id: label
 
