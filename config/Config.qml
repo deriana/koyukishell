@@ -20,6 +20,7 @@ Singleton {
     readonly property alias lock: adapter.lock
     readonly property alias idle: adapter.idle
     readonly property alias weather: adapter.weather
+    readonly property alias calendar: adapter.calendar
     readonly property alias hyprland: adapter.hyprland
     readonly property Options defaults: Options {} // never loaded, so as written below
 
@@ -151,10 +152,15 @@ Singleton {
         }
         property JsonObject weather: JsonObject {
             property string place: "" // its name; empty for no weather
+            property bool find: true // without one, go by where the internet connection is
+            property bool found: false // the place above came from that
             property real latitude: 0
             property real longitude: 0
             property string unit: "c" // c, f
             property bool lock: true // on the lock screen
+        }
+        property JsonObject calendar: JsonObject {
+            property string holidays: "auto" // auto: where the time zone is, none, or a country such as ID
         }
         property JsonObject idle: JsonObject {
             property bool dim: true // darken for 15 seconds first

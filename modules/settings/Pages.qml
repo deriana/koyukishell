@@ -203,10 +203,16 @@ Singleton {
                 wid("Power button", "power"),
                 head("Weather"),
                 { kind: "part", part: "weather", label: "Weather", words: "cuaca city kota temperature forecast rain" },
-                { kind: "note", label: "It shows in the calendar. Open-Meteo is asked for it, and only gets the place.", when: () => !Weather.set },
+                { kind: "note", label: "It shows in the calendar. Open-Meteo is asked for it and gets the place, GeoJS finds that by your connection.", when: () => !Weather.set },
                 pick("Degrees", own("weather", "unit"), [["c", "Celsius"], ["f", "Fahrenheit"]], { when: () => Weather.set }),
                 flip("On the lock screen", own("weather", "lock"), { when: () => Weather.set, words: "weather cuaca" }),
-                flip("In the bar", own("bar", "weather"), { when: () => Weather.set, words: "weather cuaca" })
+                flip("In the bar", own("bar", "weather"), { when: () => Weather.set, words: "weather cuaca" }),
+                head("Calendar"),
+                Object.assign({ kind: "drop", label: "Public holidays", words: "libur tanggal merah cuti kalender country" }, own("calendar", "holidays"), { options: () => {
+                        Holidays.listCountries();
+                        return [["auto", Holidays.here ? `By time zone (${Holidays.nameOf(Holidays.here)})` : "By time zone"], ["none", "None"], ...Holidays.countries.map(c => [c.countryCode, c.name])];
+                    } }),
+                { kind: "note", label: "From Nager.Date, and for Indonesia Google's calendar too. They only get the country and the year." }
             ]
         },
         {

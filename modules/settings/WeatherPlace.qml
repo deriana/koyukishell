@@ -54,9 +54,17 @@ Column {
     Line {
         visible: Weather.set
         name: Config.weather.place
-        about: Weather.ready ? `${Weather.temperature} ${Weather.summary}` : Weather.failed ? "Could not reach Open-Meteo" : "Asking for the weather…"
-        action: "Remove"
+        about: Weather.ready ? `${Weather.temperature} ${Weather.summary}${Config.weather.found ? ", found by your connection" : ""}` : Weather.failed ? "Could not reach Open-Meteo" : "Asking for the weather…"
+        action: Config.weather.found ? "Change" : "Remove"
         onPressed: Weather.choose(null)
+    }
+
+    Line {
+        visible: !Weather.set
+        name: Config.weather.find ? "Looking for where you are…" : "Find where I am"
+        about: "By your internet connection, so it can be a city nearby"
+        action: "Find"
+        onPressed: Weather.find()
     }
 
     InputField {

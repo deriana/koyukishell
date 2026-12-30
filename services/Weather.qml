@@ -4,7 +4,8 @@ import QtQuick
 import Quickshell
 import qs.config
 
-// The weather of a chosen place, from Open-Meteo. Without a place nothing is asked.
+// The weather of a place, from Open-Meteo. The place is a chosen one, or else about where the
+// internet connection is, which GeoJS tells. With neither, nothing is asked.
 Singleton {
     id: root
 
@@ -16,6 +17,9 @@ Singleton {
     property bool failed: false
     property var request: null
     readonly property bool ready: set && now !== null
+
+    property real looked: 0 // when it was last tried to find the place
+    readonly property bool finding: Config.weather.find && (!set || Config.weather.found)
 
     property list<var> places: [] // found by search(): { name, about, latitude, longitude }
     property string searched: "" // what "places" are for
@@ -91,7 +95,39 @@ Singleton {
         });
     }
 
+    // Where the connection is, which is the right city or one near it.
+    function locate(): void {
+        looked = Date.now();
+        get("https://get.geojs.io/v1/ip/geo.json", (job, answer) => {
+            const latitude = Number(answer?.latitude), longitude = Number(answer?.longitude);
+            const name = String(answer?.city || answer?.region || "");
+            // A place can have been chosen meanwhile.
+            if (!finding || !name || !isFinite(latitude) || !isFinite(longitude) || name === Config.weather.place)
+                return;
+            take({ name: name, latitude: latitude, longitude: longitude }, true);
+        });
+    }
+
+    // One picked by hand stays. Without any, none is looked for either.
     function choose(place: var): void {
+        Config.weather.find = false;
+        take(place, false);
+    }
+
+    function find(): void {
+        Config.weather.find = true;
+        Config.save();
+        locate();
+    }
+
+    // The forecast for a date, if it is that near.
+    function dayOf(date: date): var {
+        const wanted = Qt.formatDate(date, "yyyy-MM-dd");
+        return ready ? days.find(d => d.date === wanted) ?? null : null;
+    }
+
+    function take(place: var, found: bool): void {
+        Config.weather.found = found;
         now = null;
         days = [];
         read = 0;
@@ -101,6 +137,18 @@ Singleton {
         Config.weather.place = place?.name ?? "";
         Config.save();
         refresh();
+    }
+
+    Timer {
+        interval: 60000
+        repeat: true
+        running: root.finding
+        triggeredOnStart: true
+        // A laptop travels, so it looks again now and then. Without a network, soon.
+        onTriggered: {
+            if (Date.now() - root.looked > (root.set ? 6 * 3600000 : 5 * 60000) && !Idle.dark)
+                root.locate();
+        }
     }
 
     // Looks at the clock, since a timer stands still while the computer sleeps.
