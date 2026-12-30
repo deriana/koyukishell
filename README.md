@@ -1,21 +1,83 @@
 # Koyuki Shell
 
-A Quickshell desktop shell for Hyprland.
+A desktop for Hyprland, made with Quickshell: bar, launcher, notifications, lock screen, login
+screen and settings, in colours taken from the wallpaper.
 
-## On the real desktop
+![The desktop](docs/desktop.webp)
 
-    koyuki on      # Koyuki Shell instead of Caelestia, in the running session
-    koyuki off     # back to Caelestia, also CTRL+SUPER+SHIFT+R
+| | |
+| --- | --- |
+| ![Launcher](docs/launcher.webp) Launcher | ![Quick settings](docs/quick-settings.webp) Quick settings |
+| ![Wallpaper](docs/wallpaper.webp) Wallpapers, still or moving | ![Settings](docs/settings.webp) Settings |
+| ![Workspaces](docs/workspaces.webp) All workspaces | ![Lock screen](docs/lock.webp) Lock screen |
 
-`koyuki` is `bin/koyuki`, linked from `~/.local/bin`. Windows stay open, and `~/.config/hypr` is
-not changed: `hypr/desktop.lua` is laid over it until `off` or the next login, which starts
-Caelestia as always. If Koyuki Shell does not start, Caelestia comes back by itself.
+## What is in it
 
-Keys for windows, workspaces and apps stay the same. These are Koyuki Shell's:
+- **Bar** with workspaces, a visualizer, clock and calendar, processor, temperature, memory,
+  volume, network and battery, each with a popup
+- **Launcher** for apps and the shell's own tools, **clipboard** history, **emoji**, colour picker
+- **Wallpapers**: pictures, videos and GIFs, apart for desktop and lock screen, with a search on
+  Wallhaven
+- **Colours** from the wallpaper, or one of four palettes, dark or light, also for terminals, GTK,
+  Qt, btop, Zed and Spotify
+- **Screenshots** and screen recording, of the screen, a window or an area
+- **Wi-Fi, Bluetooth, VPN, hotspot**, sound, night light and power modes
+- **Lock screen** with password or fingerprint, and a **login screen** that follows it
+- **Settings** in a window, so there is no need to edit files
+
+## Install
+
+It needs Hyprland 0.57 or later, which reads Lua, and Quickshell.
+
+    git clone https://github.com/deriana/koyukishell.git ~/.config/quickshell/koyuki
+    ln -s ~/.config/quickshell/koyuki/bin/koyuki ~/.local/bin/koyuki
+    koyuki needs        # lists what is not installed yet
+
+Look first, without changing anything. Either in a window, see [Test window](#test-window), or on
+the running desktop:
+
+    koyuki on           # until "koyuki off" or the next login
+    koyuki off
+
+Then for good:
+
+    koyuki install      # its own Hyprland config, and it starts at login
+    koyuki uninstall    # the config from before again
+
+`install` keeps `~/.config/hypr` as `~/.config/hypr.before-koyuki`. Only the keyboard layout is
+taken over from it, so look there for other things of your own, such as start-up programs.
+
+### Your own changes
+
+These two files are yours, and an update of the shell leaves them alone:
+
+| File | |
+| --- | --- |
+| `~/.config/koyuki/settings.lua` | apps, keyboard, gaps, see `hypr/settings.lua` for all of it |
+| `~/.config/koyuki/hyprland.lua` | any Hyprland config, loaded last |
+
+### When something breaks
+
+- A mistake in your files is shown on the screen, and the rest works on.
+- If the shell does not start, a terminal opens that says why and what to do.
+- If its Hyprland config is broken, `SUPER+T` still opens a terminal, `SUPER+Q` closes a window and
+  `SUPER+SHIFT+E` logs out.
+- `CTRL+SUPER+ALT+R` starts the shell again. A locked screen stays locked.
+
+After `install`, changes to the shell's files count from the next restart. That way an update, or
+work on them, does not disturb the desktop.
+
+## Keys
 
 | Keys | |
 | --- | --- |
 | `SUPER` alone | launcher |
+| `SUPER+T`, `W`, `E`, `C` | terminal, browser, files, editor |
+| `SUPER+Q`, `F`, `P` | close, full screen, pin |
+| `SUPER+ALT+Space` | float |
+| `SUPER+arrows`, with `SHIFT` | go to a window, move it |
+| `SUPER+1..0` | workspace; with `SHIFT` send a window there, with `ALT` go along |
+| `SUPER+S`, `M`, `D`, `CTRL+SHIFT+Escape` | drawers: anything, music, chat, btop |
 | `SUPER+TAB`, four fingers up | all workspaces |
 | `ALT+TAB` | switch windows |
 | `SUPER+N`, `SUPER+K` | notifications, quick settings |
@@ -24,36 +86,12 @@ Keys for windows, workspaces and apps stay the same. These are Koyuki Shell's:
 | `CTRL+ALT+R`, `SUPER+SHIFT+C` | record, pick a colour |
 | `SUPER+I` | settings |
 | `SUPER+L`, `CTRL+ALT+Delete` | lock, power menu |
+| four fingers sideways | next workspace |
 | four fingers down | leave all workspaces, or sleep |
-| `CTRL+SUPER+ALT+R` | restart the shell |
 
-Closing the lid sleeps, as logind does it, and the screen is locked first.
-
-## Test window
-
-Try it without touching the running desktop:
-
-    ~/.config/quickshell/koyuki/dev/nested.sh
-
-Inside the test window the mod key is `ALT`: `ALT+T` terminal, `ALT+Q` close,
-`ALT+1..0` workspaces, `ALT` alone or `ALT+SPACE` launcher, `ALT+V` clipboard, `ALT+W` wallpaper,
-`ALT+Up`/`ALT+Down` volume (with `SHIFT` brightness), `ALT+U` mute, `ALT+S` screenshot, `ALT+L` lock, `ALT+I` settings, `ALT+M` notifications (`SHIFT` sends a trial one), `SUPER+TAB` or `ALT+O` all workspaces, `ALT+N` switch windows (`SHIFT` goes back), `ALT+R` restart the shell. Saved changes load by themselves,
-but a new file or type sometimes needs that restart.
-
-On a touchpad, hold `ALT` and move two fingers: up and down for all workspaces,
-sideways to switch. Inside that view two fingers alone move the selection.
-
-In the clipboard panel Enter copies files as files, and Shift+Enter as their paths.
-
-Locking by itself, turning the screen off and sleeping are off in the test window. Their
-times are under `idle` in `config.json`.
-
-The launcher also finds the shell's own tools: type "emoji", "colour", "record" or
-"screenshot". Videos go to Recordings in the videos folder. In the test window a video
-shows whatever is on that part of the real screen, so keep the window in view.
-
-Only one program can receive notifications, and that stays the real desktop. To
-try them here with real apps, start the window with `dev/nested.sh notifications`.
+The rest is in `hypr/keys.lua` and under Settings, Shortcuts. With `koyuki on`, keys for windows,
+workspaces and apps stay as your own config has them. Closing the lid sleeps, as logind does it,
+and the screen is locked first.
 
 ## Settings
 
@@ -65,12 +103,24 @@ here goes over it, and Reset gives it back. Screens are the exception: on the re
 start at a scale of 100%. A new screen scale goes back by itself after 12
 seconds unless it is kept. From a script: `qs -c koyuki ipc call settings open Bar`.
 
+## Colours for other apps
+
+After `koyuki install`, other programs follow the wallpaper too. Settings, Appearance turns it off.
+
+| Program | |
+| --- | --- |
+| Terminals | by themselves; fish needs the link under [Terminal](#terminal) |
+| GTK, Qt with `qtengine` | by themselves; the file from before is kept as `.before-koyuki` |
+| btop | choose the theme `koyuki` |
+| Zed | choose the theme `Koyuki` |
+| Spotify | `spicetify config current_theme koyuki color_scheme koyuki && spicetify apply` |
+
 ## Moving wallpapers
 
 Put an mp4, webm, mkv, mov or gif in the wallpaper folder. Clicking a wallpaper shows it up
-close, with buttons for the desktop, the lock screen or both. A video has no sound, and rests behind a full screen
-window, on that screen only, while locked, and while nobody is there. Needs `qt6-multimedia`, and
-`ffmpeg` for the still that is shown when it cannot play.
+close, with buttons for the desktop, the lock screen or both. A video has no sound, and rests
+behind a full screen window, on that screen only, while locked, and while nobody is there. Needs
+`qt6-multimedia`, and `ffmpeg` for the still that is shown when it cannot play.
 
 ## Login screen
 
@@ -117,6 +167,36 @@ Caffeine, in the quick settings, stops the computer from dimming, locking or sle
 A cup in the bar shows that it is on. It ends when the shell restarts.
 
 Night light needs `hyprsunset`.
+
+## Test window
+
+Try it without touching the running desktop:
+
+    ~/.config/quickshell/koyuki/dev/nested.sh
+
+Inside the test window the mod key is `ALT`: `ALT+T` terminal, `ALT+Q` close,
+`ALT+1..0` workspaces, `ALT` alone or `ALT+SPACE` launcher, `ALT+V` clipboard, `ALT+W` wallpaper,
+`ALT+Up`/`ALT+Down` volume (with `SHIFT` brightness), `ALT+U` mute, `ALT+S` screenshot, `ALT+L`
+lock, `ALT+I` settings, `ALT+M` notifications (`SHIFT` sends a trial one), `SUPER+TAB` or `ALT+O`
+all workspaces, `ALT+N` switch windows (`SHIFT` goes back), `ALT+R` restart the shell. Saved
+changes load by themselves, but a new file or type sometimes needs that restart.
+
+On a touchpad, hold `ALT` and move two fingers: up and down for all workspaces,
+sideways to switch. Inside that view two fingers alone move the selection.
+
+In the clipboard panel Enter copies files as files, and Shift+Enter as their paths.
+
+Locking by itself, turning the screen off and sleeping are off in the test window. Their
+times are under `idle` in `config.json`.
+
+The launcher also finds the shell's own tools: type "emoji", "colour", "record" or
+"screenshot". Videos go to Recordings in the videos folder. In the test window a video
+shows whatever is on that part of the real screen, so keep the window in view.
+
+Only one program can receive notifications, and that stays the real desktop. To
+try them here with real apps, start the window with `dev/nested.sh notifications`.
+
+## Credits
 
 Emoji names are from gemoji (MIT), © GitHub, Inc.
 
