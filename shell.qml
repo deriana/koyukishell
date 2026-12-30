@@ -32,12 +32,18 @@ ShellRoot {
     }
 
     Launcher {}
+    ClipboardPanel {}
 
     // For key binds: hl.dsp.global("quickshell:launcher")
     GlobalShortcut {
         name: "launcher"
         description: "Open the app launcher"
         onPressed: Panels.toggle("launcher")
+    }
+    GlobalShortcut {
+        name: "clipboard"
+        description: "Open the clipboard history"
+        onPressed: Panels.toggle("clipboard")
     }
 
     // Opens a panel: qs -c green-hour ipc call panels toggle launcher

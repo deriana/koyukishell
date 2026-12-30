@@ -31,7 +31,12 @@ hl.config({
 hl.curve("pop", { type = "bezier", points = { { 0, 0 }, { 0.58, 1 } } })
 hl.animation({ leaf = "windowsIn", enabled = true, speed = 1.8, bezier = "pop", style = "popin 97%" })
 
+-- Its own clipboard history, so trying things here cannot touch the real one.
+hl.env("CLIPHIST_DB_PATH", os.getenv("CLIPHIST_DB_PATH") or os.getenv("HOME") .. "/.local/state/green-hour-test/clipboard")
+
 hl.on("hyprland.start", function()
+    hl.exec_cmd("wl-paste --type text --watch cliphist store")
+    hl.exec_cmd("wl-paste --type image --watch cliphist store")
     hl.exec_cmd("qs -c green-hour")
 end)
 
@@ -49,6 +54,7 @@ bind("T", hl.dsp.exec_cmd("foot"))
 bind("R", hl.dsp.exec_cmd("qs kill -c green-hour; qs -c green-hour"))
 hl.bind("CTRL + SPACE", hl.dsp.global("quickshell:launcher"))
 bind("SPACE", hl.dsp.global("quickshell:launcher"))
+bind("V", hl.dsp.global("quickshell:clipboard"))
 bind("Q", hl.dsp.window.close())
 bind("F", hl.dsp.window.fullscreen({ action = "toggle" }))
 for i = 1, 7 do
