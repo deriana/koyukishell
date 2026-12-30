@@ -107,15 +107,21 @@ PanelWindow {
         onCleared: root.open = ""
     }
 
-    Shortcut {
-        sequence: "Escape"
-        context: Qt.ApplicationShortcut
-        enabled: root.open !== ""
-        onActivated: {
-            if (quick.page)
-                quick.page = "";
-            else
-                root.open = "";
+    // Exists only while a popup is open: one left at exit crashes Qt on the way
+    // out, and Quickshell then starts itself again beside the new copy.
+    LazyLoader {
+        active: root.open !== ""
+
+        Shortcut {
+            sequence: "Escape"
+            context: Qt.ApplicationShortcut
+            enabled: root.open !== ""
+            onActivated: {
+                if (quick.page)
+                    quick.page = "";
+                else
+                    root.open = "";
+            }
         }
     }
 
