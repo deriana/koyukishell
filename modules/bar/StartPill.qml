@@ -125,9 +125,9 @@ Pill {
                 visible: mark.elsewhere > 0
                 radius: parent.radius
                 bottomLeftRadius: parent.bottomLeftRadius
-                color: Qt.alpha(Theme.second, area.containsMouse ? 0.4 : 0.26)
+                color: Qt.alpha(Theme.accent, area.containsMouse ? 0.4 : 0.26)
                 border.width: 1.5
-                border.color: Theme.second
+                border.color: Theme.accent
             }
             Grid {
                 anchors.centerIn: parent
@@ -149,13 +149,13 @@ Pill {
                         anchors.verticalCenter: parent.verticalCenter
                         name: "display"
                         size: root.vertical ? 12 : 16
-                        color: Theme.second
+                        color: Theme.accent
                     }
                     Label {
                         anchors.verticalCenter: parent.verticalCenter
                         text: mark.elsewhere
                         size: root.vertical ? 12 : 14
-                        color: Theme.second
+                        color: Theme.accent
                     }
                 }
             }
