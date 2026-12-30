@@ -138,7 +138,7 @@ Singleton {
         {
             name: "Windows", icon: "tiles", rows: [
                 { kind: "part", part: "tiles", label: "Preview" },
-                pick("Layout", hypr("general.layout"), [["dwindle", "Dwindle"], ["master", "Master"]]),
+                pick("Layout", hypr("general.layout"), [["dwindle", "Dwindle"], ["master", "Master"], ["scrolling", "Scrolling"]], { words: "tiling niri columns" }),
                 range("Gap between windows", hypr("general.gaps_in"), 0, 20, " px"),
                 range("Gap to screen edge", hypr("general.gaps_out"), 0, 40, " px"),
                 range("Border", hypr("general.border_size"), 0, 6, " px"),

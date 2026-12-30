@@ -198,7 +198,12 @@ Loader {
             readonly property real ratio: width / 1920
             readonly property real outer: (Desktop.option("general.gaps_out") ?? 10) * ratio * 2
             readonly property real inner: (Desktop.option("general.gaps_in") ?? 5) * ratio * 2
-            readonly property bool master: Desktop.option("general.layout") === "master"
+            // Parts of the screen: x, y, width, height. The first has the focus.
+            readonly property var shapes: ({
+                    dwindle: [[0, 0, 0.5, 1], [0.5, 0, 0.5, 0.5], [0.5, 0.5, 0.25, 0.5], [0.75, 0.5, 0.25, 0.5]],
+                    master: [[0, 0, 0.55, 1], [0.55, 0, 0.45, 0.34], [0.55, 0.34, 0.45, 0.33], [0.55, 0.67, 0.45, 0.33]],
+                    scrolling: [[0.25, 0, 0.5, 1], [-0.25, 0, 0.5, 1], [0.75, 0, 0.5, 1], [1.25, 0, 0.5, 1]]
+                })
 
             implicitHeight: Theme.px(142)
             radius: Theme.radius(16)
@@ -213,8 +218,7 @@ Loader {
                 asynchronous: true
             }
             Repeater {
-                // Parts of the screen: x, y, width, height.
-                model: view.master ? [[0, 0, 0.55, 1], [0.55, 0, 0.45, 0.34], [0.55, 0.34, 0.45, 0.33], [0.55, 0.67, 0.45, 0.33]] : [[0, 0, 0.5, 1], [0.5, 0, 0.5, 0.5], [0.5, 0.5, 0.25, 0.5], [0.75, 0.5, 0.25, 0.5]]
+                model: view.shapes[Desktop.option("general.layout")] ?? view.shapes.dwindle
 
                 Rectangle {
                     required property var modelData
