@@ -157,7 +157,7 @@ keeps up to date. It is a still, unless moving is turned on under Settings, Lock
 
 ## Terminal
 
-While Koyuki runs, fish opens without a greeting, and `koyuki_fetch` shows a picture and the
+While Koyuki runs, fish greets with, and `koyuki_fetch` shows again, a picture and the
 computer in the colours of the shell. That needs `fastfetch`. While another shell runs, fish
 greets as it did before.
 
