@@ -10,6 +10,8 @@ import qs.modules.panels
 import qs.modules.wallpaper
 
 ShellRoot {
+    id: root
+
     Variants {
         id: screens
 
@@ -40,6 +42,12 @@ ShellRoot {
     Toasts {}
     ScreenshotPanel {}
     ScreenshotCard {}
+
+    // On the screen in use.
+    function toggleBar(name: string): void {
+        const focused = screens.instances.find(s => s.modelData.name === Hyprland.focusedMonitor?.name);
+        (focused ?? screens.instances[0]).bar.toggle(name);
+    }
 
     // For key binds: hl.dsp.global("quickshell:launcher")
     GlobalShortcut {
@@ -130,6 +138,17 @@ ShellRoot {
         onPressed: Screenshot.start()
     }
 
+    GlobalShortcut {
+        name: "notifications"
+        description: "Open the notification list"
+        onPressed: root.toggleBar("notifications")
+    }
+    GlobalShortcut {
+        name: "notificationsTest"
+        description: "Send a trial notification"
+        onPressed: Notifications.test()
+    }
+
     // qs -c green-hour ipc call screenshot start
     IpcHandler {
         target: "screenshot"
@@ -153,8 +172,7 @@ ShellRoot {
         target: "bar"
 
         function toggle(name: string): void {
-            const focused = screens.instances.find(s => s.modelData.name === Hyprland.focusedMonitor?.name);
-            (focused ?? screens.instances[0]).bar.toggle(name);
+            root.toggleBar(name);
         }
     }
 }

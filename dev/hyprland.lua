@@ -37,6 +37,9 @@ hl.animation({ leaf = "windowsIn", enabled = true, speed = 1.8, bezier = "pop", 
 -- so that event is left out. Set CLIPHIST_DB_PATH to use a separate history.
 local store = [[sh -c '[ "$CLIPBOARD_STATE" = clear ] || exec cliphist store']]
 
+-- Tells the shell to leave notifications to the real desktop.
+hl.env("GREEN_HOUR_NESTED", "1")
+
 hl.on("hyprland.start", function()
     hl.exec_cmd("wl-paste --type text --watch " .. store)
     hl.exec_cmd("wl-paste --type image --watch " .. store)
@@ -76,6 +79,11 @@ for _, held in ipairs({ "", "CAPS + ", "SUPER + ", "SUPER + CAPS + " }) do
     hl.bind(held .. mod .. " + SHIFT + N", hl.dsp.global("quickshell:switcherPrevious"))
 end
 hl.bind(mod .. " + ALT_L", hl.dsp.global("quickshell:switcherDone"), { release = true, transparent = true, non_consuming = true, ignore_mods = true })
+-- M for messages: the list, and with SHIFT a trial one.
+for _, held in ipairs({ "", "CAPS + ", "SUPER + ", "SUPER + CAPS + " }) do
+    hl.bind(held .. mod .. " + M", hl.dsp.global("quickshell:notifications"))
+    hl.bind(held .. mod .. " + SHIFT + M", hl.dsp.global("quickshell:notificationsTest"))
+end
 bind("O", hl.dsp.global("quickshell:overview"))
 bind("Q", hl.dsp.window.close())
 bind("F", hl.dsp.window.fullscreen({ action = "toggle" }))

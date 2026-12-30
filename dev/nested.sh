@@ -4,7 +4,6 @@
 here=$(dirname "$(readlink -f "$0")")
 export HYPRLAND_NO_SD_VARS=1 HYPRLAND_NO_SD_NOTIFY=1 HYPRLAND_NO_SD_TARGET=1
 unset HYPRLAND_INSTANCE_SIGNATURE
-export GREEN_HOUR_NESTED=1
 # "nested.sh notifications" gives it a message bus of its own, so that apps in it
 # can send notifications here. Music players outside it are not seen then.
 if [ "$1" = notifications ]; then

@@ -128,7 +128,7 @@ Singleton {
             urgent = n.urgency === NotificationUrgency.Critical;
             passing = n.transient;
             silent = n.hints["suppress-sound"] === true;
-            stay = urgent && n.expireTimeout <= 0 ? -1 : n.expireTimeout > 0 ? Math.max(2, Math.min(60, n.expireTimeout)) : 0;
+            stay = urgent && n.expireTimeout <= 0 ? -1 : n.expireTimeout > 0 ? Math.max(2, Math.min(60, n.expireTimeout / 1000)) : 0;
             actions = n.actions.filter(a => a.identifier !== "default" && a.text).slice(0, 3);
             time = Date.now();
         }
@@ -186,6 +186,12 @@ Singleton {
             imageSupported: true
             persistenceSupported: true
             onNotification: n => {
+                // Sent in place of an earlier one: the same object comes again.
+                const old = root.items.find(i => i.source === n);
+                if (old) {
+                    old.again.restart();
+                    return;
+                }
                 n.tracked = true;
                 const note = maker.createObject(root, { source: n });
                 note.read();

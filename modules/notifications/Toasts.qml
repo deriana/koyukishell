@@ -33,11 +33,16 @@ PanelWindow {
         right: edge
     }
     implicitWidth: Theme.px(364)
-    implicitHeight: Math.max(1, column.implicitHeight)
+    // One size, as changing it with every pop-up flickers. Only the pop-ups take clicks.
+    implicitHeight: Theme.px(660)
+    mask: Region {
+        item: column
+    }
 
     Column {
         id: column
 
+        y: root.low ? parent.height - height : 0
         width: parent.width
         spacing: Theme.px(8)
 
@@ -64,9 +69,22 @@ PanelWindow {
                 width: column.width
                 height: card.height
 
-                Component.onCompleted: reveal = Qt.binding(() => popped ? 1 : 0)
-                onRevealChanged: if (reveal === 0 && !popped)
-                    Qt.callLater(Notifications.dropToast, modelData)
+                Component.onCompleted: {
+                    reveal = Qt.binding(() => popped ? 1 : 0);
+                    if (gone)
+                        drop();
+                }
+                // It can be taken away before it was ever seen.
+                readonly property bool gone: reveal === 0 && !popped
+                onGoneChanged: if (gone)
+                    drop()
+
+                // A function of its own each time, as callLater runs equal calls only once.
+                function drop(): void {
+                    const note = modelData;
+                    Qt.callLater(() => Notifications.dropToast(note));
+                }
+
 
                 Behavior on reveal {
                     NumberAnimation {
@@ -76,6 +94,8 @@ PanelWindow {
                 }
 
                 Timer {
+                    id: leave
+
                     interval: ((toast.modelData?.stay ?? 0) > 0 ? toast.modelData.stay : Config.notifications.stay) * 1000
                     // The pointer on any of them holds them all.
                     running: toast.popped && (toast.modelData?.stay ?? 0) >= 0 && !over.hovered
@@ -84,8 +104,8 @@ PanelWindow {
                     readonly property Connections watch: Connections {
                         target: toast.modelData
                         function onChanged(): void {
-                            if (parent.running)
-                                parent.restart();
+                            if (leave.running)
+                                leave.restart();
                         }
                     }
                 }
