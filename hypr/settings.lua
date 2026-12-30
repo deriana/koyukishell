@@ -38,13 +38,13 @@ return {
     cursor = "", -- a cursor theme, or as the system has it
     cursor_size = 24,
 
-    -- Workspaces that lie over the others, each with a key: what starts there when it
+    -- Apps with a key, in a workspace that lies over the others: what starts there when it
     -- is not running, and the windows that belong to it. With over = false the key goes to
     -- the window wherever it is, and it opens like any other.
     drawers = {
         sysmon = { key = "CTRL + SHIFT + Escape", windows = { "btop" }, start = "foot -a btop -T btop btop" },
         music = { key = "SUPER + M", windows = { "Spotify", "feishin", "Supersonic", "Cider", "com.github.th-ch.youtube-music" }, start = "spotify", over = false },
-        communication = { key = "SUPER + D", windows = { "discord", "vesktop", "equibop", "whatsapp" }, start = "discord" },
-        todo = { key = "SUPER + R", windows = { "todoist" }, start = "todoist" },
+        communication = { key = "SUPER + D", windows = { "discord", "vesktop", "equibop", "whatsapp" }, start = "discord", over = false },
+        todo = { key = "SUPER + R", windows = { "todoist" }, start = "todoist", over = false },
     },
 }

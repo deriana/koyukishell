@@ -327,12 +327,11 @@ Singleton {
                 keys("Go to workspace", "Super", "1-0"),
                 keys("Move window there", "Super", "Alt", "1-0"),
                 keys("See all workspaces", "Super", "Tab"),
-                keys("Special workspace", "Super", "S"),
                 head("Touchpad"),
                 keys("See all workspaces", "4 fingers up"),
                 keys("Leave them, or lock", "4 fingers down"),
                 keys("Next workspace", "4 fingers sideways"),
-                keys("Next window that way", "3 fingers any way")
+                keys("Move window that way", "3 fingers any way")
             ]
         },
         {

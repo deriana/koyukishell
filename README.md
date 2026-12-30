@@ -85,8 +85,7 @@ work on them, does not disturb the desktop.
 | `SUPER+ALT+Space` | float |
 | `SUPER+arrows`, with `SHIFT` | go to a window, move it |
 | `SUPER+1..0` | workspace; with `SHIFT` send a window there, with `ALT` go along |
-| `SUPER+S`, `D`, `CTRL+SHIFT+Escape` | drawers: anything, chat, btop |
-| `SUPER+M` | music |
+| `SUPER+M`, `D`, `CTRL+SHIFT+Escape` | music, chat, btop over the rest |
 | `SUPER+TAB`, four fingers up | all workspaces |
 | `ALT+TAB` | switch windows |
 | `SUPER+N`, `SUPER+K` | notifications, quick settings |
@@ -96,7 +95,7 @@ work on them, does not disturb the desktop.
 | `SUPER+I`, `SUPER+SHIFT+W` | settings, wallpaper |
 | `SUPER+L`, `CTRL+ALT+Delete` | lock, power menu |
 | four fingers sideways | next workspace |
-| three fingers any way | the window that way |
+| three fingers any way | move the window that way |
 | four fingers down | leave all workspaces, or lock |
 
 The rest is in `hypr/keys.lua` and under Settings, Shortcuts. With `koyuki on`, keys for windows,

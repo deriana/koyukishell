@@ -58,17 +58,7 @@ bind({ "SUPER + ALT + mouse_down", "SUPER + ALT + Page_Down", "CTRL + SUPER + SH
 bind({ "SUPER + ALT + mouse_up", "SUPER + ALT + Page_Up", "CTRL + SUPER + SHIFT + Left" }, hl.dsp.window.move({ workspace = "-1" }), again)
 hl.gesture({ fingers = 4, direction = "horizontal", action = "workspace" })
 
----- Drawers: workspaces over the others
-
-bind({ "SUPER + ALT + S", "CTRL + SUPER + SHIFT + Up" }, hl.dsp.window.move({ workspace = "special:special" }))
-bind("CTRL + SUPER + SHIFT + Down", hl.dsp.window.move({ workspace = "e+0" }))
-
--- Closes whichever is open, else opens the plain one.
-local function plain()
-    local open = hl.get_active_special_workspace()
-    hl.dispatch(hl.dsp.workspace.toggle_special(open and open.name:gsub("^special:", "") or "special"))
-end
-bind("SUPER + S", plain)
+---- Apps with a key of their own, some in a workspace over the others
 
 local function drawer(name, what)
     if what.over == false then
@@ -115,7 +105,7 @@ end
 for _, way in ipairs({ "left", "right", "up", "down" }) do
     bind("SUPER + " .. way, hl.dsp.focus({ direction = way }))
     bind("SUPER + SHIFT + " .. way, hl.dsp.window.move({ direction = way }))
-    hl.gesture({ fingers = 3, direction = way, action = function() hl.dispatch(hl.dsp.focus({ direction = way })) end })
+    hl.gesture({ fingers = 3, direction = way, action = function() hl.dispatch(hl.dsp.window.move({ direction = way })) end })
 end
 
 -- By a tenth of its size.
