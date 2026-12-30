@@ -19,8 +19,8 @@ screen and settings, in colours taken from the wallpaper.
 - **Bar** with workspaces, a visualizer, clock and calendar, processor, temperature, memory,
   volume, network and battery, each with a popup
 - **Launcher** for apps and the shell's own tools, **clipboard** history, **emoji**, colour picker
-- **Wallpapers**: pictures, videos and GIFs, apart for desktop and lock screen, with a search on
-  Wallhaven
+- **Wallpapers**: pictures, videos and GIFs, apart for desktop and lock screen. Search
+  [Wallhaven](https://wallhaven.cc), or look around in what is popular, new or random
 - **Colours** from the wallpaper, or one of four palettes, dark or light, also for terminals, GTK,
   Qt, btop, Zed and Spotify
 - **Screenshots** and screen recording, of the screen, a window or an area
@@ -28,12 +28,15 @@ screen and settings, in colours taken from the wallpaper.
 - **Music** with the cover as a turning record, timed lyrics, and the volume of the app
 - **Lock screen** with password or fingerprint, the weather, what came in, the song that plays and its
   lyrics, and a **login screen** that follows it
-- **Background apps** such as Discord or Steam behind one button in the bar, with their menus
-- **Home screen** with the time, the weather and the next day off on the wallpaper
+- **Background apps** such as Discord or Steam behind one button in the bar. A click opens the app,
+  the arrow its menu
+- **Home screen** with the time, the weather and the next day off on the wallpaper, out of the way
+  while windows are open
 - **Public holidays** in the calendar, by your time zone or for a country you pick, from
-  [Nager.Date](https://date.nager.at)
-- **Weather** in the calendar, from [Open-Meteo](https://open-meteo.com), for where your connection
+  [Nager.Date](https://date.nager.at). Click a date for more about it
+- **Weather** in the calendar, the bar, the home and the lock screen, from [Open-Meteo](https://open-meteo.com), for where your connection
   is ([GeoJS](https://www.geojs.io)) or a city you set under Settings, Widgets
+- **Devices**: a word when a charger, headphones, Bluetooth or a USB device comes or goes
 - **Settings** in a window, so there is no need to edit files
 
 ## Install
@@ -95,7 +98,7 @@ work on them, does not disturb the desktop.
 | `SUPER+V`, `SUPER+.` | clipboard, emoji |
 | `Print`, `SUPER+SHIFT+S` | screenshot |
 | `CTRL+ALT+R`, `SUPER+SHIFT+C` | record, pick a colour |
-| `SUPER+I`, `SUPER+SHIFT+W` | settings, wallpaper |
+| `SUPER+I`, `SUPER+SHIFT+W` | settings, wallpapers |
 | `SUPER+L`, `CTRL+ALT+Delete` | lock, power menu |
 | four fingers sideways | next workspace |
 | three fingers any way | move the window that way |
@@ -117,7 +120,8 @@ file`. Pictures are not in the copy. Settings, Apps chooses what opens after a l
 Keyboard, touchpad and window options show what the Hyprland config says. Only what is changed
 here goes over it, and Reset gives it back. Screens are the exception: on the real desktop they
 start at a scale of 100%. A new screen scale goes back by itself after 12
-seconds unless it is kept. From a script: `qs -c koyuki ipc call settings open Bar`.
+seconds unless it is kept. The settings window comes along to other workspaces; `SUPER+P` lets go of
+it. From a script: `qs -c koyuki ipc call settings open Bar`.
 
 ### Tiling or floating
 
@@ -125,6 +129,30 @@ Windows open side by side. Settings, Windows has three ways to do that (Dwindle,
 Scrolling), or lets them open floating instead, over each other. Then their edges can be dragged to
 size them. `SUPER` with the left button moves a window and with the right one sizes it, and
 `SUPER+ALT+Space` floats a single one.
+
+### See-through windows
+
+Settings, Appearance, Glass sets how see-through windows are and whether what is behind them is
+blurred. Terminals keep the opacity from their own settings, so that their text stays sharp. With
+a screen scale below 100%, foot is only blurred in part.
+
+## Home screen
+
+The clock on the wallpaper can sit in a corner or in the middle, and shows the date, the weather and,
+in the week before it, the next day off. It hides while windows are open, unless that is turned off
+under Settings, Home screen.
+
+## Holidays and weather
+
+| What | Asked from | Gets |
+| --- | --- | --- |
+| Public holidays | [Nager.Date](https://date.nager.at), when the calendar or the clock on the wallpaper needs them | country and year |
+| Days off around them, only for Indonesia | Google's public holiday calendar | nothing |
+| Weather | [Open-Meteo](https://open-meteo.com), every half hour | the place, to about a kilometre |
+| The place, unless you set one | [GeoJS](https://www.geojs.io), every six hours | your internet address |
+
+The country comes from the time zone. Both, and the degrees, are under Settings, Widgets. To have
+no weather at all, press Change and leave the city empty; holidays can be set to None.
 
 ## Colours for other apps
 
@@ -138,9 +166,10 @@ After `koyuki install`, other programs follow the wallpaper too. Settings, Appea
 | Zed | choose the theme `Koyuki` |
 | Spotify | `spicetify config current_theme koyuki color_scheme koyuki && spicetify apply` |
 
-## Moving wallpapers
+## Wallpapers
 
-Put an mp4, webm, mkv, mov or gif in the wallpaper folder. Clicking a wallpaper shows it up
+`SUPER+SHIFT+W` opens the wallpapers. The compass beside the search shows Wallhaven without a
+search. Put your own in the wallpaper folder, also an mp4, webm, mkv, mov or gif. Clicking a wallpaper shows it up
 close, with buttons for the desktop, the lock screen or both. A video has no sound, and rests
 behind a full screen window, on that screen only, while locked, and while nobody is there. Needs
 `qt6-multimedia`, and `ffmpeg` for the still that is shown when it cannot play.
@@ -160,9 +189,9 @@ keeps up to date. It is a still, unless moving is turned on under Settings, Lock
 
 ## Terminal
 
-While Koyuki runs, fish greets with a picture in the colours of the shell.
-`koyuki_fetch` shows it with the computer beside, which needs `fastfetch`. While another shell runs, fish
-greets as it did before.
+While Koyuki runs, fish greets with a picture in the colours of the shell. `koyuki_fetch` shows it
+with the computer beside, which needs `fastfetch`. While another shell runs, fish greets as it did
+before.
 
     ln -s ~/.config/quickshell/koyuki/terminal/koyuki.fish ~/.config/fish/conf.d/
 
