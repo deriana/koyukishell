@@ -48,9 +48,9 @@ Singleton {
                 property bool memory: true
             }
             property JsonObject workspaces: JsonObject {
-                property int count: 5 // how many stay visible with showEmpty
+                property int count: 5 // always visible; the rest appear when used
                 property string marks: "numbers" // numbers, kanji, dots
-                property bool showEmpty: false
+                property bool showEmpty: true
             }
             property JsonObject notifications: JsonObject {
                 property bool quiet: false
