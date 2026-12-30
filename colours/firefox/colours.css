@@ -1,0 +1,16 @@
+/* Made by Koyuki Shell, anew with every wallpaper. Firefox reads it when it starts. */
+:root {
+  --k-solid: @solid@;
+  --k-field: @field@;
+  --k-accent: @accent@;
+  --k-ink: @ink@;
+  --k-text: @text@;
+  --k-sub: @sub@;
+  --k-dim: @dim@;
+  --k-edge: @edge@;
+  --k-alert: @alert@;
+  --k-mode: @mode@;
+  --k-tint: color-mix(in srgb, @text@ 9%, transparent);
+  --k-tint-more: color-mix(in srgb, @text@ 16%, transparent);
+  --k-line: color-mix(in srgb, @edge@ 60%, transparent);
+}

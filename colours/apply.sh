@@ -38,6 +38,14 @@ if has spicetify; then # it wants colours without the #
     [ -e "$config/spicetify/Themes/koyuki/user.css" ] || : > "$config/spicetify/Themes/koyuki/user.css"
 fi
 
+# Only the profiles that "koyuki firefox on" was used for.
+for dir in "$config"/mozilla/firefox/*/chrome/koyuki "$HOME"/.mozilla/firefox/*/chrome/koyuki; do
+    [ -d "$dir" ] || continue
+    fill firefox/colours.css | put "$dir/colours.css"
+    put "$dir/window.css" < "$here/firefox/window.css"
+    put "$dir/pages.css" < "$here/firefox/pages.css"
+done
+
 # The window that asks for a file belongs to a service that reads its colours only when it
 # starts. It is started anew, but not under an open window, and once for several changes.
 file_window() {

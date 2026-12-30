@@ -1,0 +1,84 @@
+/* Koyuki Shell: Firefox's own window. It fills in the names Firefox gives its colours, and
+   leaves the parts alone, so that an update has little to break. "koyuki firefox off" removes it. */
+@import url("colours.css");
+
+:root {
+  color-scheme: var(--k-mode) !important;
+
+  --color-accent-primary: var(--k-accent) !important;
+  --color-accent-primary-hover: color-mix(in srgb, var(--k-accent) 88%, var(--k-text)) !important;
+  --color-accent-primary-active: color-mix(in srgb, var(--k-accent) 78%, var(--k-text)) !important;
+  --focus-outline-color: var(--k-accent) !important;
+  --link-color: var(--k-accent) !important;
+  --text-color: var(--k-text) !important;
+  --text-color-deemphasized: var(--k-sub) !important;
+  --background-color-canvas: var(--k-solid) !important;
+  --background-color-box: var(--k-field) !important;
+  --border-color: var(--k-line) !important;
+  --button-text-color-primary: var(--k-ink) !important;
+  --button-text-color-primary-hover: var(--k-ink) !important;
+  --button-text-color-primary-active: var(--k-ink) !important;
+
+  /* The frame, with the tabs on it */
+  --toolbox-background-color: var(--k-solid) !important;
+  --toolbox-background-color-inactive: var(--k-solid) !important;
+  --toolbox-text-color: var(--k-text) !important;
+  --toolbox-text-color-inactive: var(--k-sub) !important;
+  --toolbar-background-color: var(--k-solid) !important;
+  --toolbar-text-color: var(--k-text) !important;
+  --tabs-navbar-separator-style: none !important;
+  --chrome-content-separator-color: var(--k-line) !important;
+
+  --toolbarbutton-icon-fill: var(--k-text) !important;
+  --toolbarbutton-icon-fill-attention: var(--k-accent) !important;
+  --toolbarbutton-background-color-hover: var(--k-tint) !important;
+  --toolbarbutton-background-color-active: var(--k-tint-more) !important;
+  --toolbarbutton-border-radius: 11px !important;
+
+  --tab-border-radius: 12px !important;
+  --tab-background-color-hover: var(--k-tint) !important;
+  --tab-background-color-selected: var(--k-accent) !important;
+  --tab-text-color-selected: var(--k-ink) !important;
+  --tab-box-shadow-selected: none !important;
+  --tab-icon-fill-loading: var(--k-accent) !important;
+
+  /* The address and what it suggests */
+  --toolbar-field-background-color: var(--k-field) !important;
+  --toolbar-field-background-color-focus: var(--k-field) !important;
+  --toolbar-field-text-color: var(--k-text) !important;
+  --toolbar-field-text-color-focus: var(--k-text) !important;
+  --toolbar-field-border-color: transparent !important;
+  --toolbar-field-border-color-focus: var(--k-accent) !important;
+  --urlbar-border-radius: 14px !important;
+  --urlbarview-border-radius: 11px !important;
+  --urlbarview-background-color-hover: var(--k-tint) !important;
+  --urlbarview-background-color-selected: var(--k-accent) !important;
+  --urlbarview-text-color-selected: var(--k-ink) !important;
+  --urlbarview-text-color-secondary: var(--k-sub) !important;
+  --urlbarview-text-color-action: var(--k-accent) !important;
+  --urlbarview-separator-color: var(--k-line) !important;
+
+  --sidebar-background-color: var(--k-solid) !important;
+  --sidebar-text-color: var(--k-text) !important;
+  --sidebar-border-color: var(--k-line) !important;
+}
+
+/* Menus */
+:root, menupopup, panel {
+  --panel-background-color: var(--k-solid) !important;
+  --panel-text-color: var(--k-text) !important;
+  --panel-border-color: var(--k-edge) !important;
+  --panel-border-radius: 16px !important;
+  --panel-separator-color: var(--k-line) !important;
+  --panel-menuitem-border-radius: 10px !important;
+}
+
+/* A tab's own text and cross, on the accent colour */
+.tabbrowser-tab[selected] .tab-content {
+  color: var(--k-ink) !important;
+}
+
+::selection {
+  background-color: var(--k-accent);
+  color: var(--k-ink);
+}

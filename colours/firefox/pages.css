@@ -1,0 +1,37 @@
+/* Koyuki Shell: Firefox's own pages, a new tab and the settings. Websites stay as they are. */
+@import url("colours.css");
+
+@-moz-document url-prefix("about:newtab"), url-prefix("about:home"), url-prefix("about:privatebrowsing"), url-prefix("about:preferences"), url-prefix("about:settings"), url-prefix("about:addons") {
+  :root, body {
+    color-scheme: var(--k-mode) !important;
+    --background-color-canvas: var(--k-solid) !important;
+    --background-color-box: var(--k-field) !important;
+    --text-color: var(--k-text) !important;
+    --text-color-deemphasized: var(--k-sub) !important;
+    --color-accent-primary: var(--k-accent) !important;
+    --color-accent-primary-hover: color-mix(in srgb, var(--k-accent) 88%, var(--k-text)) !important;
+    --color-accent-primary-active: color-mix(in srgb, var(--k-accent) 78%, var(--k-text)) !important;
+    --button-text-color-primary: var(--k-ink) !important;
+    --button-text-color-primary-hover: var(--k-ink) !important;
+    --button-text-color-primary-active: var(--k-ink) !important;
+    --focus-outline-color: var(--k-accent) !important;
+    --link-color: var(--k-accent) !important;
+    --border-color: var(--k-line) !important;
+
+    --newtab-background-color: var(--k-solid) !important;
+    --newtab-background-color-secondary: var(--k-field) !important;
+    --newtab-background-card: var(--k-field) !important;
+    --newtab-text-primary-color: var(--k-text) !important;
+    --newtab-text-secondary-color: var(--k-sub) !important;
+    --newtab-text-secondary-text: var(--k-sub) !important;
+    --newtab-primary-action-background: var(--k-accent) !important;
+    --newtab-wordmark-color: var(--k-text) !important;
+  }
+}
+
+/* No white flash before the page is there */
+@-moz-document url-prefix("about:newtab"), url-prefix("about:home") {
+  :root {
+    background-color: var(--k-solid) !important;
+  }
+}

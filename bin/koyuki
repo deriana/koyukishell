@@ -12,6 +12,7 @@
 #   koyuki login preview   the login screen in a window
 #   koyuki login on        use it; it follows the lock screen (asks for sudo once)
 #   koyuki login off       back to the login screen from before
+#   koyuki firefox on|off  Firefox's window in the shell's colours, from its next start
 # Open windows stay. Only "install" changes ~/.config/hypr, and it keeps a copy.
 here=$(dirname "$(dirname "$(readlink -f "$0")")")
 
@@ -293,6 +294,39 @@ LUA
     fi
 }
 
+# The profile Firefox starts with. The lines it adds end in "koyuki", so that they can go again.
+firefox() {
+    for base in "$config/mozilla/firefox" "$HOME/.mozilla/firefox"; do
+        [ -f "$base/profiles.ini" ] || continue
+        name=$(awk -F= '/^\[/ { it = /^\[Install/ } it && $1 == "Default" { print $2; exit }' "$base/profiles.ini")
+        [ -n "$name" ] && [ -d "$base/$name" ] && break
+        name=
+    done
+    [ -n "${name:-}" ] || { echo "koyuki: no Firefox profile found; start Firefox once" >&2; return 1; }
+    profile=$base/$name chrome=$base/$name/chrome
+    for file in "$chrome/userChrome.css" "$chrome/userContent.css" "$profile/user.js"; do
+        [ ! -f "$file" ] || sed -i '/koyuki *\(\*\/\)\{0,1\}$/d' "$file" || return 1
+        [ -s "$file" ] || rm -f "$file"
+    done
+    if [ "$1" = off ]; then
+        rm -rf "$chrome/koyuki"
+        rmdir "$chrome" 2> /dev/null
+        echo "Firefox looks as before from its next start"
+        return 0
+    fi
+    mkdir -p "$chrome/koyuki" || return 1
+    # An import only counts at the top of a file.
+    for pair in userChrome:window userContent:pages; do
+        file=$chrome/${pair%%:*}.css
+        { echo "@import url(\"koyuki/${pair#*:}.css\"); /* koyuki */"; [ ! -f "$file" ] || cat "$file"; } > "$file.new" && mv "$file.new" "$file" || return 1
+    done
+    echo 'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true); // koyuki' >> "$profile/user.js"
+    cp "$here/colours/firefox/window.css" "$here/colours/firefox/pages.css" "$chrome/koyuki/"
+    [ -s "$chrome/koyuki/colours.css" ] || echo "/* koyuki: filled in by the shell */" > "$chrome/koyuki/colours.css"
+    qs ipc -c koyuki call colours apply > /dev/null 2>&1 || echo "The colours come when the shell starts next"
+    echo "Close Firefox and open it again to see it. Back: koyuki firefox off"
+}
+
 uninstall() {
     [ -d "$kept" ] || { echo "koyuki: there is no config from before ($kept)" >&2; return 1; }
     if grep -rq caelestia "$kept" && ! command -v caelestia > /dev/null; then
@@ -306,6 +340,7 @@ uninstall() {
     for file in gtk-3.0/gtk.css gtk-4.0/gtk.css qtengine/config.json; do
         [ ! -e "$config/$file.before-koyuki" ] || mv "$config/$file.before-koyuki" "$config/$file"
     done
+    firefox off > /dev/null 2>&1
     if [ -s "$state/btop-before" ]; then
         sed -i "s/^color_theme = \"koyuki\"/color_theme = \"$(cat "$state/btop-before")\"/" "$config/btop/btop.conf"
         rm "$state/btop-before"
@@ -333,6 +368,7 @@ off)
 restart) stop; hyprctl reload config-only > /dev/null; overlay; if own; then begin; else start; fi ;;
 begin) begin ;;
 install) install ;;
+firefox) case ${2:-} in on|off) firefox "$2" ;; *) echo "koyuki firefox on|off"; exit 2 ;; esac ;;
 uninstall) uninstall ;;
 status) running && echo "Koyuki Shell$(own && echo ", for good")" || echo "Not Koyuki Shell" ;;
 *) grep '^#   koyuki' "$0" | sed 's/^# *//'; exit 2 ;;

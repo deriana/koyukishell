@@ -205,7 +205,13 @@ After `koyuki install`, other programs follow the wallpaper too. Settings, Appea
 | GTK, Qt with `qtengine` | by themselves; the file from before is kept as `.before-koyuki` |
 | btop | choose the theme `koyuki` |
 | Zed | choose the theme `Koyuki` |
+| Firefox | `koyuki firefox on`, then open it again; `koyuki firefox off` undoes it |
 | Spotify | `spicetify config current_theme koyuki color_scheme koyuki && spicetify apply` |
+
+Firefox gets its window, menus, new tab and settings in the shell's colours, and websites stay as they
+are. It reads colours only when it starts, so after a new wallpaper it follows from the next start. The
+style is a folder `chrome/koyuki` in its profile, with one line each in `userChrome.css`,
+`userContent.css` and `user.js`; what those had before stays.
 
 ## Profile
 
@@ -230,7 +236,8 @@ the computer was off is said at the next start.
 
 Focus is a pomodoro timer, by itself or for one of the to-dos, with lengths and rounds to set. It
 counts down in the bar. Settings, Plugins has the sounds, which can be files of your own, and whether
-they also ring in quiet mode. Everything is in `~/.config/koyuki/reminders.json`. From a script:
+they also ring in quiet mode. "Remind me" there silences all of them and keeps the list and the timer;
+Reminders under Settings, Widgets turns the whole thing off. Everything is in `~/.config/koyuki/reminders.json`. From a script:
 
     qs ipc -c koyuki call reminders add "tea in 10m"
 

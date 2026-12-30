@@ -40,6 +40,13 @@ Singleton {
             send.running = true;
         }
     }
+    IpcHandler {
+        target: "colours"
+
+        function apply(): void {
+            soon.restart();
+        }
+    }
     Process {
         id: send
 
