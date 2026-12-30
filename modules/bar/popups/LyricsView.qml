@@ -39,7 +39,6 @@ Item {
             rest.stop();
             glide.stop();
             view.contentY = 0;
-            Qt.callLater(() => root.follow(true));
         }
     }
 
@@ -84,6 +83,8 @@ Item {
             topPadding: Lyrics.timed ? view.height / 2 - Theme.px(14) : 0
             bottomPadding: topPadding
             spacing: Theme.px(9)
+            // Only now do the lines have their places.
+            onPositioningComplete: Qt.callLater(root.follow, true)
 
             Repeater {
                 id: rows
