@@ -1,13 +1,16 @@
 #!/bin/sh
-# Switches this Hyprland session between the everyday shell and Koyuki Shell.
+# Koyuki Shell, for a while or for good.
 #   koyuki on       Koyuki Shell, until "off" or the next login
-#   koyuki off      back to Caelestia
+#   koyuki off      back to the shell from before
 #   koyuki restart  start Koyuki Shell again
 #   koyuki status
+#   koyuki needs    what is not installed yet
+#   koyuki install    for good: its own Hyprland config, and it starts at login
+#   koyuki uninstall  the config from before again
 #   koyuki login preview   the login screen in a window
 #   koyuki login on        use it; it follows the lock screen (asks for sudo once)
 #   koyuki login off       back to the login screen from before
-# Open windows stay. ~/.config/hypr is never changed.
+# Open windows stay. Only "install" changes ~/.config/hypr, and it keeps a copy.
 here=$(dirname "$(dirname "$(readlink -f "$0")")")
 
 # The theme itself. What it shows comes from $2, which the shell keeps up to date.
@@ -70,10 +73,53 @@ login() {
     off)
         sudo rm -rf "$rules" "$themes/koyuki" "$data" || exit 1
         echo "The login screen from before is back" ;;
-    *) sed -n '7,9s/^# *//p' "$0"; exit 2 ;;
+    *) grep '^#   koyuki login' "$0" | sed 's/^# *//' # "$0"; exit 2 ;;
     esac
 }
-if [ "$1" = login ]; then login "$2"; exit; fi
+
+config=${XDG_CONFIG_HOME:-$HOME/.config}
+state=${XDG_STATE_HOME:-$HOME/.local/state}/koyuki
+hypr=$config/hypr
+kept=$config/hypr.before-koyuki
+
+# Is this the desktop for good?
+own() { grep -q 'quickshell/koyuki/hypr/hyprland.lua' "$hypr/hyprland.lua" 2> /dev/null; }
+
+# command:package:what for
+needs() {
+    lacking=0
+    while IFS=: read -r command package what; do
+        command -v "$command" > /dev/null 2>&1 && continue
+        [ $lacking = 1 ] || echo "Not installed (package: what for):"
+        lacking=1
+        echo "  $package: $what"
+    done << 'LIST'
+qs:quickshell-git:the shell itself
+hyprctl:hyprland:the desktop
+jq:jq:screenshots and recording
+cliphist:cliphist:clipboard history
+wl-copy:wl-clipboard:clipboard
+grim:grim:screenshots
+magick:imagemagick:screenshots
+gpu-screen-recorder:gpu-screen-recorder:screen recording
+hyprpicker:hyprpicker:picking a colour
+brightnessctl:brightnessctl:brightness
+nmcli:networkmanager:Wi-Fi, hotspot
+cava:cava:the visualizer
+ffmpeg:ffmpeg:stills of moving wallpapers
+hyprsunset:hyprsunset:night light
+powerprofilesctl:power-profiles-daemon:power modes
+fastfetch:fastfetch:koyuki_fetch
+notify-send:libnotify:notices from scripts
+LIST
+    [ -n "$(fc-list 'JetBrainsMono Nerd Font' 2> /dev/null)" ] || { lacking=1; echo "  ttf-jetbrains-mono-nerd: the font"; }
+    [ $lacking = 1 ] || echo "Everything is installed"
+}
+
+case $1 in
+login) login "$2"; exit ;;
+needs) needs; exit ;;
+esac
 
 [ -n "$HYPRLAND_INSTANCE_SIGNATURE" ] || { echo "koyuki: only works inside Hyprland" >&2; exit 1; }
 [ -z "$KOYUKI_NESTED" ] || { echo "koyuki: this is the test window; use ALT+R there" >&2; exit 1; }
@@ -86,41 +132,150 @@ stop() {
     while qs kill -c koyuki > /dev/null 2>&1 && [ $i -lt 15 ]; do sleep 0.3; i=$((i + 1)); done
 }
 
+log=$XDG_RUNTIME_DIR/koyuki.log
+
 start() {
-    KOYUKI_DESKTOP=1 setsid -f qs -c koyuki > /dev/null 2>&1 < /dev/null
+    if own; then export KOYUKI_OWN=1; else unset KOYUKI_OWN; fi
+    KOYUKI_DESKTOP=1 setsid -f qs -c koyuki > "$log" 2>&1 < /dev/null
     i=0
     until running; do
         i=$((i + 1))
         [ $i -lt 40 ] || return 1
+        ! grep -q 'Failed to load configuration' "$log" || return 1
         sleep 0.25
     done
 }
 
 overlay() {
+    own && return # it is part of the config already
     out=$(hyprctl eval "dofile('$here/hypr/desktop.lua')")
     [ "$out" = ok ] || { echo "koyuki: $out" >&2; return 1; }
+}
+
+# For any other shell that is known here.
+others() {
+    command -v caelestia > /dev/null || return 0
+    caelestia shell "$1" > /dev/null 2>&1
+    [ "$1" = -d ] || sleep 0.5 # until it has let go of notifications
 }
 
 everyday() {
     stop
     hyprctl reload > /dev/null # screens too
-    caelestia shell -d > /dev/null 2>&1
+    others -d
+}
+
+# At login. If there is no shell, there is a terminal that says how to get one.
+begin() {
+    running && return
+    start && return
+    stop
+    start && return
+    {
+        echo "Koyuki Shell did not start. SUPER+T opens a terminal, SUPER+Q closes a window."
+        echo
+        echo "  koyuki restart     try again"
+        echo "  koyuki needs       what is not installed"
+        echo "  koyuki uninstall   the desktop from before"
+        echo "  git -C $here stash    put changes to the shell aside, then restart"
+        echo
+        echo "What it said:"
+        grep -E 'ERROR|caused by|rror' "$log" | tail -n 15
+    } > "$log.help"
+    hyprctl notify 3 15000 'rgb(ecc3ca)' "Koyuki Shell did not start" > /dev/null
+    for terminal in foot kitty alacritty xterm; do
+        command -v $terminal > /dev/null || continue
+        case $terminal in foot | kitty) flag= ;; *) flag=-e ;; esac
+        setsid -f $terminal $flag sh -c 'cat "$1"; printf "\nEnter goes on to a command line. "; read -r _; exec "${SHELL:-sh}"' sh "$log.help" > /dev/null 2>&1
+        break
+    done
+    return 1
+}
+
+install() {
+    if own; then echo "Koyuki Shell is the desktop already"; return; fi
+    [ "$(readlink -f "$config/quickshell/koyuki")" = "$here" ] || { echo "koyuki: this folder has to be $config/quickshell/koyuki" >&2; return 1; }
+    [ ! -e "$kept" ] || { echo "koyuki: $kept is still there from an earlier time; move it first" >&2; return 1; }
+    for c in qs jq; do command -v $c > /dev/null || { needs >&2; return 1; }; done
+    said=$(Hyprland --verify-config -c "$here/hypr/hyprland.lua" 2>&1)
+    case $said in *"config ok"*) ;; *) echo "koyuki: the Hyprland config has a fault, so nothing was changed" >&2; echo "$said" | tail -n 5 >&2; return 1 ;; esac
+
+    mkdir -p "$config/koyuki" "$state" "$hypr"
+    if [ ! -e "$config/koyuki/settings.lua" ]; then
+        option() { hyprctl getoption "$1" -j | jq -r '.str // "" | if . == "[[EMPTY]]" then "" else . end'; }
+        cat > "$config/koyuki/settings.lua" << LUA
+-- Yours. What else can go here is in $here/hypr/settings.lua
+return {
+    layout = "$(option input:kb_layout)",
+    variant = "$(option input:kb_variant)",
+    options = "$(option input:kb_options)",
+}
+LUA
+    fi
+    [ -e "$config/koyuki/hyprland.lua" ] || echo '-- Yours: any Hyprland config, loaded last. For example: hl.bind("SUPER + G", hl.dsp.exec_cmd("gimp"))' > "$config/koyuki/hyprland.lua"
+
+    cp -a "$hypr" "$kept" || return 1
+    if grep -q '^color_theme = "caelestia"' "$config/btop/btop.conf" 2> /dev/null; then
+        sed -i 's/^color_theme = .*/color_theme = "koyuki"/' "$config/btop/btop.conf"
+        echo caelestia > "$state/btop-before"
+    fi
+    stop
+    others -k
+    cp "$here/hypr/entry.lua" "$hypr/hyprland.lua.new" && mv "$hypr/hyprland.lua.new" "$hypr/hyprland.lua"
+    hyprctl reload > /dev/null
+    sleep 0.5
+    if begin; then
+        echo "Koyuki Shell is the desktop now, also after the next login. Yours to change: $config/koyuki"
+        echo "The Hyprland config from before is in $kept. Back: koyuki uninstall"
+        needs
+    else
+        echo "koyuki: it did not start, so this is the desktop from before again" >&2
+        uninstall
+        return 1
+    fi
+}
+
+uninstall() {
+    [ -d "$kept" ] || { echo "koyuki: there is no config from before ($kept)" >&2; return 1; }
+    if grep -rq caelestia "$kept" && ! command -v caelestia > /dev/null; then
+        echo "koyuki: the desktop from before needs caelestia-shell, which is not installed. Install it first." >&2
+        return 1
+    fi
+    stop
+    mkdir -p "$state"
+    old=$state/hypr-$(date +%Y%m%d-%H%M%S)
+    mv "$hypr" "$old" && mv "$kept" "$hypr" || return 1
+    for file in gtk-3.0/gtk.css gtk-4.0/gtk.css qtengine/config.json; do
+        [ ! -e "$config/$file.before-koyuki" ] || mv "$config/$file.before-koyuki" "$config/$file"
+    done
+    if [ -s "$state/btop-before" ]; then
+        sed -i "s/^color_theme = \"koyuki\"/color_theme = \"$(cat "$state/btop-before")\"/" "$config/btop/btop.conf"
+        rm "$state/btop-before"
+    fi
+    hyprctl reload > /dev/null
+    others -d
+    echo "The desktop from before is back. Koyuki's Hyprland config went to $old, and $config/koyuki stays"
 }
 
 case $1 in
 on)
     if running; then echo "Koyuki Shell is already on"; exit 0; fi
-    caelestia shell -k > /dev/null 2>&1
-    sleep 0.5 # until it has let go of notifications
+    if own; then begin; exit; fi
+    others -k
     if overlay && start; then
         echo "Koyuki Shell is on. Back: koyuki off, or CTRL+SUPER+SHIFT+R"
     else
         everyday
-        echo "koyuki: did not start, so this is Caelestia again" >&2
+        echo "koyuki: did not start, so this is the shell from before again" >&2
         exit 1
     fi ;;
-off) everyday; echo "Caelestia is on" ;;
-restart) stop; hyprctl reload config-only > /dev/null; overlay; start ;;
-status) running && echo "Koyuki Shell" || echo "Not Koyuki Shell" ;;
-*) sed -n '3,9s/^# *//p' "$0"; exit 2 ;;
+off)
+    if own; then echo "koyuki: it is the desktop for good; koyuki uninstall brings back the one from before" >&2; exit 1; fi
+    everyday; echo "The shell from before is back" ;;
+restart) stop; hyprctl reload config-only > /dev/null; overlay; if own; then begin; else start; fi ;;
+begin) begin ;;
+install) install ;;
+uninstall) uninstall ;;
+status) running && echo "Koyuki Shell$(own && echo ", for good")" || echo "Not Koyuki Shell" ;;
+*) grep '^#   koyuki' "$0" | sed 's/^# *//'; exit 2 ;;
 esac
