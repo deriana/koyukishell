@@ -311,35 +311,11 @@ BarPopup {
                     }
                 }
 
-                RowLayout {
+                BrightnessRow {
                     visible: Brightness.available
                     Layout.fillWidth: true
                     Layout.preferredHeight: Theme.px(40)
                     Layout.rightMargin: Theme.px(34)
-                    spacing: Theme.px(10)
-
-                    Item {
-                        implicitWidth: Theme.px(38)
-                        implicitHeight: Theme.px(38)
-
-                        Icon {
-                            anchors.centerIn: parent
-                            name: "sun"
-                            size: 21
-                            weight: 2
-                        }
-                    }
-                    SliderBar {
-                        Layout.fillWidth: true
-                        // The screen never goes below 10%, so the track starts there.
-                        value: (Brightness.percent - 10) / 90
-                        onMoved: value => Brightness.set(Math.round(10 + value * 90))
-                    }
-                    Label {
-                        Layout.preferredWidth: Theme.px(30)
-                        horizontalAlignment: Text.AlignRight
-                        text: Brightness.percent
-                    }
                 }
             }
         }

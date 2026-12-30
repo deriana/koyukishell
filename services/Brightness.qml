@@ -23,6 +23,10 @@ Singleton {
             flush();
     }
 
+    function nudge(step: int): void {
+        set(percent + step);
+    }
+
     function flush(): void {
         write.command = ["brightnessctl", "-q", "-c", "backlight", "set", wanted + "%"];
         wanted = -1;
@@ -48,7 +52,34 @@ Singleton {
     Process {
         id: write
 
-        onExited: if (root.wanted >= 0)
-            root.flush()
+        onExited: {
+            own.restart();
+            if (root.wanted >= 0)
+                root.flush();
+        }
+    }
+
+    // The kernel tells when anything else changed it, such as another program's keys.
+    Timer {
+        id: own
+
+        interval: 300
+    }
+    Timer {
+        id: soon
+
+        interval: 40
+        onTriggered: root.refresh()
+    }
+    Process {
+        running: true
+        stdinEnabled: true // closes with the shell, and ends it
+        command: ["sh", "-c", "udevadm monitor --kernel --subsystem-match=backlight & cat > /dev/null; kill $!"]
+        stdout: SplitParser {
+            onRead: line => {
+                if (line.includes("backlight") && !write.running && !own.running)
+                    soon.restart();
+            }
+        }
     }
 }
