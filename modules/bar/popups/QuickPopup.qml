@@ -24,7 +24,8 @@ BarPopup {
                 Config.theme.dark = !Config.theme.dark;
                 Config.save();
             } },
-        { name: "Airplane", icon: "plane", on: Connectivity.airplane, state: Connectivity.airplane ? "On" : "Off", flip: () => Connectivity.setAirplane(!Connectivity.airplane) }
+        { name: "Airplane", icon: "plane", on: Connectivity.airplane, state: Connectivity.airplane ? "On" : "Off", flip: () => Connectivity.setAirplane(!Connectivity.airplane) },
+        { name: "Caffeine", icon: "coffee", on: Idle.awake, state: Idle.awake ? "On until you turn it off" : "Off", flip: () => Idle.awake = !Idle.awake }
     ]
 
     align: "end"
@@ -226,6 +227,8 @@ BarPopup {
                         readonly property bool lit: area.containsMouse && !arrow.containsMouse
 
                             Layout.fillWidth: true
+                            // An odd one at the end takes the whole row.
+                            Layout.columnSpan: index === root.tiles.length - 1 && index % 2 === 0 ? 2 : 1
                             implicitHeight: Theme.px(62)
                             round: 18
                             tight: 6

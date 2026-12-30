@@ -7,6 +7,7 @@ import Quickshell
 Singleton {
     readonly property list<var> all: [
         { name: Recorder.recording ? "Stop recording" : "Record screen", icon: "record", words: "video capture rekam layar", run: () => Recorder.recording ? Recorder.stop() : shoot(true) },
+        { name: Idle.awake ? "Turn caffeine off" : "Caffeine", icon: "coffee", words: "stay awake keep on jangan tidur", run: () => Idle.awake = !Idle.awake },
         { name: "Settings", icon: "sliders", words: "preferences options pengaturan setelan", run: () => Settings.show() },
         { name: "Colour picker", icon: "drop", words: "color hex pick warna", run: () => ColourPicker.start() },
         { name: "Emoji", icon: "smile", words: "smiley symbols emoticon", run: () => Panels.show("emoji") },

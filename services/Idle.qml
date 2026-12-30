@@ -13,6 +13,11 @@ Singleton {
     id: root
 
     readonly property bool on: !Quickshell.env("KOYUKI_NESTED") && !Session.nested
+    // Caffeine: no dimming, locking or sleeping by itself. The lid and the lock key still
+    // work, and a locked screen still turns off. Gone after a restart of the shell.
+    property bool awake: false
+    onAwakeChanged: if (awake)
+        dim = false
     property bool dim: false // a dark veil shortly before the first step
     readonly property int lockAfter: Config.idle.lockAfter * 60
     readonly property int sleepAfter: Config.idle.sleepAfter * 60
@@ -41,12 +46,12 @@ Singleton {
 
     // Programs that ask to stay awake, such as a playing video, stop all of these.
     IdleMonitor {
-        enabled: root.on && Config.idle.dim && isFinite(root.first) && !Lock.locked
+        enabled: root.on && !root.awake && Config.idle.dim && isFinite(root.first) && !Lock.locked
         timeout: Math.max(5, root.first - 15)
         onIsIdleChanged: root.dim = isIdle
     }
     IdleMonitor {
-        enabled: root.on && root.lockAfter > 0
+        enabled: root.on && !root.awake && root.lockAfter > 0
         timeout: Math.max(1, root.lockAfter)
         onIsIdleChanged: if (isIdle)
             Lock.lock()
@@ -58,7 +63,7 @@ Singleton {
         onIsIdleChanged: root.screens(!isIdle)
     }
     IdleMonitor {
-        enabled: root.on && root.sleepAfter > 0 && !Players.playing
+        enabled: root.on && !root.awake && root.sleepAfter > 0 && !Players.playing
         timeout: Math.max(1, root.sleepAfter)
         onIsIdleChanged: if (isIdle)
             Session.sleep()
