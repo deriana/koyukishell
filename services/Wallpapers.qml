@@ -49,6 +49,11 @@ Singleton {
         return stills[id] === false ? "" : urlOf(`${stillFolder}/${Qt.md5(id)}.jpg`);
     }
 
+    // Where a picture's file is, also for the bundled ones.
+    function pathOf(id: string): string {
+        return id ? decodeURIComponent(sourceOf(id).replace(/^file:\/\//, "")) : "";
+    }
+
     function urlOf(path: string): string {
         return "file://" + path.split("/").map(encodeURIComponent).join("/");
     }

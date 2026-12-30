@@ -13,40 +13,13 @@ GridView {
     property list<var> pictures: []
     property string current: "" // on the desktop
     property string locked: "" // on the lock screen
-    property string asking: "" // the one that shows where it can go
-    property int choice: 2
-    readonly property list<var> places: [{ id: "home", name: "Desktop" }, { id: "lock", name: "Lock screen" }, { id: "both", name: "Both" }]
     property string busy: "" // the one being fetched
     readonly property int columns: 4
 
-    signal picked(picture: var, where: string)
+    signal picked(picture: var)
     signal nearEnd
 
-    // The first time asks where to, the second one does it.
-    function accept(): void {
-        const picture = pictures[currentIndex];
-        if (!picture)
-            return;
-        if (asking === picture.id)
-            put(picture, places[choice].id);
-        else
-            ask(picture);
-    }
-    function ask(picture: var): void {
-        choice = 2;
-        asking = picture.id;
-    }
-    function put(picture: var, where: string): void {
-        asking = "";
-        picked(picture, where);
-    }
-
     function step(by: int): void {
-        if (asking !== "" && Math.abs(by) === columns) {
-            choice = Math.max(0, Math.min(places.length - 1, choice + Math.sign(by)));
-            return;
-        }
-        asking = "";
         select(currentIndex < 0 ? 0 : currentIndex + by);
     }
 
@@ -82,7 +55,6 @@ GridView {
         required property var modelData
         required property int index
         readonly property bool used: modelData.id === root.current || modelData.id === root.locked
-        readonly property bool asked: modelData.id === root.asking
 
         width: root.cellWidth
         height: root.cellHeight
@@ -125,7 +97,6 @@ GridView {
                     x: Theme.px(6)
                     y: Theme.px(6)
                     spacing: Theme.px(4)
-                    visible: !cell.asked
 
                     Repeater {
                         model: [["play", cell.modelData.moving ?? false], ["home", cell.used && root.locked !== root.current && cell.modelData.id === root.current], ["lock", cell.used && root.locked !== root.current && cell.modelData.id === root.locked]].filter(b => b[1]).map(b => b[0])
@@ -181,57 +152,7 @@ GridView {
             cursorShape: Qt.PointingHandCursor
             onClicked: {
                 root.currentIndex = cell.index;
-                root.ask(cell.modelData);
-            }
-        }
-        ClippingRectangle {
-            anchors.fill: frame
-            anchors.margins: Theme.px(6)
-            visible: opacity > 0
-            enabled: cell.asked
-            opacity: cell.asked ? 1 : 0
-            radius: Theme.radius(12)
-            bottomLeftRadius: Theme.radius(3)
-            color: Qt.alpha(Theme.solid, 0.92)
-
-            Behavior on opacity {
-                NumberAnimation {
-                    duration: Theme.hover
-                }
-            }
-
-            Column {
-                anchors.fill: parent
-
-                Repeater {
-                    model: root.places
-
-                    Rectangle {
-                        id: place
-
-                        required property var modelData
-                        required property int index
-                        readonly property bool on: root.choice === index
-
-                        width: parent.width
-                        height: parent.height / 3
-                        color: on ? Theme.accent : "transparent"
-
-                        Label {
-                            anchors.centerIn: parent
-                            text: place.modelData.name
-                            size: 14
-                            color: place.on ? Theme.ink : Theme.text
-                        }
-                        MouseArea {
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onPositionChanged: root.choice = place.index
-                            onClicked: root.put(cell.modelData, place.modelData.id)
-                        }
-                    }
-                }
+                root.picked(cell.modelData);
             }
         }
     }

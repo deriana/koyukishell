@@ -101,7 +101,7 @@ Singleton {
             // Pages shift while people upload, so the same picture can come twice.
             const before = number === 1 ? [] : pictures;
             const known = new Set(before.map(p => p.key));
-            pictures = [...before, ...answer.data.filter(d => !known.has(d.id)).map(d => ({ key: d.id, name: d.resolution.replace("x", " × "), thumb: d.thumbs.small, tone: d.colors[0] ?? "", path: d.path }))];
+            pictures = [...before, ...answer.data.filter(d => !known.has(d.id)).map(d => ({ key: d.id, name: d.resolution.replace("x", " × "), thumb: d.thumbs.small, tone: d.colors[0] ?? "", path: d.path, bytes: d.file_size }))];
         };
         job.open("GET", `https://wallhaven.cc/api/v1/search?q=${encodeURIComponent(asked)}&${filters}&page=${number}`);
         job.send();

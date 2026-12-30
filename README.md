@@ -67,8 +67,8 @@ seconds unless it is kept. From a script: `qs -c koyuki ipc call settings open B
 
 ## Moving wallpapers
 
-Put an mp4, webm, mkv, mov or gif in the wallpaper folder. Clicking a wallpaper asks whether it is
-for the desktop, the lock screen or both. A video has no sound, and rests behind a full screen
+Put an mp4, webm, mkv, mov or gif in the wallpaper folder. Clicking a wallpaper shows it up
+close, with buttons for the desktop, the lock screen or both. A video has no sound, and rests behind a full screen
 window, on that screen only, while locked, and while nobody is there. Needs `qt6-multimedia`, and
 `ffmpeg` for the still that is shown when it cannot play.
 
@@ -87,8 +87,9 @@ keeps up to date. It is a still, unless moving is turned on under Settings, Lock
 
 ## Terminal
 
-A greeting for fish, with a picture and the colours of the shell. It needs `fastfetch`. While
-another shell runs, fish greets as it did before.
+While Koyuki runs, fish opens without a greeting, and `koyuki_fetch` shows a picture and the
+computer in the colours of the shell. That needs `fastfetch`. While another shell runs, fish
+greets as it did before.
 
     ln -s ~/.config/quickshell/koyuki/terminal/koyuki.fish ~/.config/fish/conf.d/
 
