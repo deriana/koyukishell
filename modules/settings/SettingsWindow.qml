@@ -102,6 +102,32 @@ FloatingWindow {
                     anchors.topMargin: Theme.px(16)
                     spacing: Theme.px(10)
 
+                    // The shell's own mark, and the way to what it runs on.
+                    MouseArea {
+                        Layout.fillWidth: true
+                        Layout.leftMargin: Theme.px(10)
+                        implicitHeight: Theme.px(34)
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: root.go("About")
+
+                        Row {
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: Theme.px(10)
+
+                            Icon {
+                                anchors.verticalCenter: parent.verticalCenter
+                                name: "koyuki"
+                                size: 28
+                                color: Theme.accent
+                            }
+                            Label {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: "Koyuki Shell"
+                                size: 17
+                            }
+                        }
+                    }
+
                     InputField {
                         id: search
 
