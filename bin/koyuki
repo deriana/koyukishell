@@ -251,12 +251,20 @@ install() {
     mkdir -p "$config/koyuki" "$state" "$hypr"
     if [ ! -e "$config/koyuki/settings.lua" ]; then
         option() { hyprctl getoption "$1" -j | jq -r '.str // "" | if . == "[[EMPTY]]" then "" else . end'; }
+        # The cursor in use, which Hyprland itself would not know about.
+        pointer() {
+            theme=$(gsettings get org.gnome.desktop.interface cursor-theme 2> /dev/null | tr -cd 'A-Za-z0-9 ._+-')
+            size=$(gsettings get org.gnome.desktop.interface cursor-size 2> /dev/null | tr -cd '0-9')
+            [ -z "$theme" ] || printf '    cursor = "%s",\n' "$theme"
+            [ -z "$size" ] || printf '    cursor_size = %s,\n' "$size"
+        }
         cat > "$config/koyuki/settings.lua" << LUA
 -- Yours. What else can go here is in $here/hypr/settings.lua
 return {
     layout = "$(option input:kb_layout)",
     variant = "$(option input:kb_variant)",
     options = "$(option input:kb_options)",
+$(pointer)
 }
 LUA
     fi
