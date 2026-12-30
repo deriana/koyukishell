@@ -65,7 +65,7 @@ ColumnLayout {
 
                 required property string modelData
                 readonly property bool on: Config.theme.palette === modelData
-                readonly property var palette: Theme.paletteFor(modelData === "Auto" ? Theme.wallpaperPalettes[Config.theme.wallpaper] ?? "Matched" : modelData, Theme.dark)
+                readonly property var palette: modelData === "Auto" && Theme.trialPalette ? Theme.trialPalette : Theme.paletteFor(modelData === "Auto" ? Theme.wallpaperPalettes[Config.theme.wallpaper] ?? "Matched" : modelData, Theme.dark)
 
                 Layout.fillWidth: true
                 Layout.preferredWidth: 1

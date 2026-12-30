@@ -210,8 +210,13 @@ After `koyuki install`, other programs follow the wallpaper too. Settings, Appea
 ## Wallpapers
 
 `SUPER+SHIFT+W` opens the wallpapers. The compass beside the search shows Wallhaven without a
-search. Put your own in the wallpaper folder, also an mp4, webm, mkv, mov or gif. Clicking a wallpaper shows it up
-close, with buttons for the desktop, the lock screen or both. A video has no sound, and rests
+search. Put your own in the wallpaper folder, also an mp4, webm, mkv, mov or gif.
+
+The picture in the middle fills the screen and lends the panel its colours, so it can be judged before
+anything changes. Left and right, the wheel or two fingers leaf through them, up and down choose
+between desktop, lock screen and both, `Enter` puts it up and `Escape` leaves things as they were.
+
+A video has no sound, and rests
 behind a full screen window, on that screen only, while locked, and while nobody is there. Needs
 `qt6-multimedia`, and `ffmpeg` for the still that is shown when it cannot play.
 

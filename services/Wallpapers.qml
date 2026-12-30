@@ -32,6 +32,9 @@ Singleton {
     // before are not known at the start, so they are simply expected to be there.
     property var stills: ({})
     readonly property string stillFolder: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/koyuki/stills"
+    // Small copies of the large pictures, by path: true once there is one.
+    property var thumbs: ({})
+    readonly property string thumbFolder: stillFolder.replace(/stills$/, "thumbs")
     property string folder: Config.theme.folder
 
     function sourceOf(id: string): string {
@@ -47,6 +50,11 @@ Singleton {
         if (!moves(id))
             return sourceOf(id);
         return stills[id] === false ? "" : urlOf(`${stillFolder}/${Qt.md5(id)}.jpg`);
+    }
+
+    // For showing it small. The original until the copy is made.
+    function thumbOf(id: string): string {
+        return thumbs[id] ? urlOf(`${thumbFolder}/${Qt.md5(id)}.jpg`) : stillOf(id);
     }
 
     // Where a picture's file is, also for the bundled ones.
@@ -89,6 +97,7 @@ Singleton {
                 root.folder = lines.shift() ?? "";
                 root.found = lines.map(path => ({ id: path, name: path.split("/").pop().replace(/\.\w+$/, "").replace(/[-_]+/g, " "), source: root.urlOf(path), moving: root.moves(path) }));
                 stiller.look();
+                thumber.look();
             }
         }
     }
@@ -118,6 +127,44 @@ Singleton {
 
         stdout: SplitParser {
             onRead: line => root.stills = Object.assign({}, root.stills, { [line.slice(2)]: line[0] === "+" })
+        }
+    }
+
+    // Makes the small copies, one after the other and only where one is missing or old.
+    Process {
+        id: thumber
+
+        function look(): void {
+            const wanted = root.found.filter(w => !w.moving && !root.thumbs[w.id]).map(w => w.id);
+            if (running || wanted.length === 0)
+                return;
+            command = ["sh", "-c", `command -v magick > /dev/null || exit 0
+                mkdir -p "$1"; cd "$1" || exit; shift
+                while [ $# -gt 1 ]; do
+                    [ -f "$1" ] && ! [ "$2" -nt "$1" ] || { nice magick -limit thread 2 "$2[0]" -auto-orient -thumbnail 960x960^ -quality 86 "part-$1" 2> /dev/null && mv "part-$1" "$1"; }
+                    [ -f "$1" ] && echo "$2"
+                    shift 2
+                done`, "sh", root.thumbFolder, ...wanted.reduce((all, id) => [...all, Qt.md5(id) + ".jpg", id], [])];
+            running = true;
+        }
+
+        // Together, since every change is looked at by every picture.
+        property list<string> made: []
+
+        stdout: SplitParser {
+            onRead: line => {
+                thumber.made.push(line);
+                gather.start();
+            }
+        }
+    }
+    Timer {
+        id: gather
+
+        interval: 250
+        onTriggered: {
+            root.thumbs = thumber.made.reduce((all, id) => Object.assign(all, { [id]: true }), Object.assign({}, root.thumbs));
+            thumber.made = [];
         }
     }
 

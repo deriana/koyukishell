@@ -38,7 +38,10 @@ Singleton {
     readonly property string lockChoice: Config.theme.palette === "Auto" ? wallpaperPalettes[lockPicture] ?? "Matched" : Config.theme.palette
     readonly property string lockTone: Config.theme.lockWallpaper ? Config.theme.lockTone || Config.theme.tone : Config.theme.tone
     readonly property var lockPalette: paletteFor(lockChoice, dark, lockTone)
-    readonly property var palette: locked ? lockPalette : homePalette
+    // A picture being looked at but not in use yet: { picture, tone }. Set by the wallpaper panel.
+    property var trial: null
+    readonly property var trialPalette: trial ? paletteFor(wallpaperPalettes[trial.picture] ?? "Matched", dark, trial.tone) : null
+    readonly property var palette: locked ? lockPalette : trialPalette ?? homePalette
 
     property color solid: palette.solid
     property color field: palette.field
