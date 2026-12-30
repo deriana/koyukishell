@@ -53,7 +53,8 @@ end
 
 bind("T", hl.dsp.exec_cmd("foot"))
 -- Start the shell again, for when a live reload did not take.
-bind("R", hl.dsp.exec_cmd("qs kill -c green-hour; qs -c green-hour"))
+-- After a crash Quickshell brings a copy back, so it stops until none is left.
+bind("R", hl.dsp.exec_cmd("while qs kill -c green-hour; do sleep 0.4; done; qs -c green-hour"))
 hl.bind("CTRL + SPACE", hl.dsp.global("quickshell:launcher"))
 bind("SPACE", hl.dsp.global("quickshell:launcher"))
 bind("V", hl.dsp.global("quickshell:clipboard"))
