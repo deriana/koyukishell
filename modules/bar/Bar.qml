@@ -88,7 +88,7 @@ PanelWindow {
     // A click anywhere else closes the popup.
     HyprlandFocusGrab {
         active: root.open !== ""
-        windows: [root, calendar, music]
+        windows: [root, calendar, music, volume]
         onCleared: root.open = ""
     }
 
@@ -122,5 +122,13 @@ PanelWindow {
         position: root.position
         target: middle
         shown: root.open === "music"
+    }
+
+    VolumePopup {
+        id: volume
+
+        position: root.position
+        target: end.volumeItem
+        shown: root.open === "volume"
     }
 }

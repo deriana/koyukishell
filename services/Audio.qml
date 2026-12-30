@@ -17,7 +17,7 @@ Singleton {
 
     // Sinks with nothing plugged in, such as empty HDMI ports.
     property list<string> unplugged: []
-    readonly property list<PwNode> sinks: Pipewire.nodes.values.filter(n => n.isSink && !n.isStream && n.audio && (n === sink || !unplugged.includes(n.name)))
+    readonly property var sinks: Pipewire.nodes.values.filter(n => n.isSink && !n.isStream && n.audio && (n === sink || !unplugged.includes(n.name)))
 
     // Drops the words all outputs of a sound card share, leaving "Speaker".
     function shortName(node: PwNode): string {
