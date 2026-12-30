@@ -15,6 +15,9 @@ PanelWindow {
     // A full screen window hides this one, and only here.
     readonly property bool covered: Hyprland.monitorFor(screen)?.activeWorkspace?.hasFullscreen ?? false
 
+    // Windows are in front. The settings do not count, so that a change there can be seen.
+    readonly property bool busy: Hyprland.monitorFor(screen)?.activeWorkspace?.toplevels.values.some(w => w.wayland?.appId !== "org.quickshell") ?? false
+
     function turn(): void {
         const next = upperShown ? lower : upper;
         if (next.source.toString() === wanted && next.status === Image.Ready)
@@ -77,6 +80,15 @@ PanelWindow {
     Loader {
         anchors.fill: parent
         active: Config.home.clock
+        visible: opacity > 0
+        opacity: Config.home.alone && root.busy ? 0 : 1
+
+        Behavior on opacity {
+            NumberAnimation {
+                duration: 260
+                easing.type: Easing.OutCubic
+            }
+        }
         sourceComponent: HomeClock {}
     }
 }

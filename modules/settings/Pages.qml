@@ -218,6 +218,7 @@ Singleton {
         {
             name: "Home screen", icon: "clock", rows: [
                 flip("Clock on the wallpaper", own("home", "clock"), { words: "widget jam desktop" }),
+                flip("Hide behind windows", own("home", "alone"), { needs: () => Config.home.clock, words: "empty kosong sembunyi" }),
                 pick("Place", own("home", "place"), [["top-left", "Top left"], ["top-right", "Top right"], ["center", "Middle"], ["bottom-left", "Bottom left"], ["bottom-right", "Bottom right"]], { needs: () => Config.home.clock, words: "position posisi kiri kanan tengah" }),
                 pick("Size", own("home", "size"), [["small", "Small"], ["medium", "Medium"], ["large", "Large"]], { needs: () => Config.home.clock }),
                 flip("Date", own("home", "date"), { needs: () => Config.home.clock }),

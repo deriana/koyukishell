@@ -149,6 +149,7 @@ Singleton {
         }
         property JsonObject home: JsonObject {
             property bool clock: true // the time on the wallpaper, and below it:
+            property bool alone: true // only while no window is in front
             property bool date: true
             property bool weather: true
             property bool holidays: true // the next day off, in its last week
