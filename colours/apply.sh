@@ -38,9 +38,17 @@ if has spicetify; then # it wants colours without the #
     [ -e "$config/spicetify/Themes/koyuki/user.css" ] || : > "$config/spicetify/Themes/koyuki/user.css"
 fi
 
-for version in 3.0 4.0; do
-    fill gtk.css | put "$config/gtk-$version/gtk.css"
-done
+# The window that asks for a file belongs to a service that reads its colours only when it
+# starts. It is started anew, but not under an open window, and once for several changes.
+file_window() {
+    exec 9> "$state/file-window.lock"
+    flock -n 9 || return 0
+    sleep 3
+    while hyprctl clients 2> /dev/null | grep -q 'class: xdg-desktop-portal-gtk'; do sleep 2; done
+    systemctl --user try-restart xdg-desktop-portal-gtk.service 9>&-
+}
+fill gtk.css | put "$config/gtk-3.0/gtk.css" && file_window < /dev/null > /dev/null 2>&1 &
+fill gtk.css | put "$config/gtk-4.0/gtk.css"
 if has gsettings; then
     gsettings set org.gnome.desktop.interface color-scheme "prefer-$c_mode"
     [ -d /usr/share/themes/adw-gtk3 ] && gsettings set org.gnome.desktop.interface gtk-theme "$([ "$c_mode" = dark ] && echo adw-gtk3-dark || echo adw-gtk3)"
