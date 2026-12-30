@@ -37,12 +37,14 @@ PopupWindow {
     anchor.adjustment: PopupAdjustment.Slide
     anchor.edges: {
         const side = ({ top: Edges.Bottom, bottom: Edges.Top, left: Edges.Right, right: Edges.Left })[position];
-        const along = align === "center" ? 0 : vertical ? (align === "start" ? Edges.Top : Edges.Bottom) : (align === "start" ? Edges.Left : Edges.Right);
+        const upright = position === "left" || position === "right"; // "vertical" may lag behind here
+        const along = align === "center" ? 0 : upright ? (align === "start" ? Edges.Top : Edges.Bottom) : (align === "start" ? Edges.Left : Edges.Right);
         return side | along;
     }
     anchor.gravity: {
         const side = ({ top: Edges.Bottom, bottom: Edges.Top, left: Edges.Right, right: Edges.Left })[position];
-        const along = align === "center" ? 0 : vertical ? (align === "start" ? Edges.Bottom : Edges.Top) : (align === "start" ? Edges.Right : Edges.Left);
+        const upright = position === "left" || position === "right"; // "vertical" may lag behind here
+        const along = align === "center" ? 0 : upright ? (align === "start" ? Edges.Bottom : Edges.Top) : (align === "start" ? Edges.Right : Edges.Left);
         return side | along;
     }
 

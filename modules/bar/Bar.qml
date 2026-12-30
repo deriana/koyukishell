@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
-import Quickshell.Io
 import Quickshell.Wayland
 import qs.config
 import qs.modules.bar.popups
@@ -96,16 +95,6 @@ PanelWindow {
         sequence: "Escape"
         enabled: root.open !== ""
         onActivated: root.open = ""
-    }
-
-    // Lets a key bind or script open a popup: qs ipc call bar toggle calendar
-    IpcHandler {
-        target: "bar"
-        enabled: root.screen === Quickshell.screens[0]
-
-        function toggle(name: string): void {
-            root.toggle(name);
-        }
     }
 
     CalendarPopup {

@@ -10,3 +10,18 @@ Inside the test window the mod key is `ALT`: `ALT+T` terminal, `ALT+Q` close,
 `ALT+1..7` workspaces.
 
 Settings live in `config.json` and reload when saved.
+
+## Bar popups
+
+Click the visualizer for music, the clock for the calendar, and the right pill
+for volume, quick settings, notifications and power. Escape or a click outside
+closes them. From a script or key bind:
+
+    qs -c green-hour ipc call bar toggle quick
+
+Names: `music`, `calendar`, `volume`, `quick`, `notifications`, `power`.
+
+In the test window Lock, Sleep, Restart and Shut down do nothing. Wi-Fi,
+Bluetooth, volume and brightness are real.
+
+Night light needs `hyprsunset`.
