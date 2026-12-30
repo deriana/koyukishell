@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell.Wayland
 import Quickshell.Widgets
 import qs.config
 import qs.components
@@ -20,11 +19,6 @@ ClippingRectangle {
     readonly property real across: monitor ? (turned ? monitor.height : monitor.width) / monitor.scale : 1920
     readonly property real down: monitor ? (turned ? monitor.width : monitor.height) / monitor.scale : 1080
 
-    // A window that changes size ends its recording without a word.
-    readonly property string measure: `${info.size}`
-    onMeasureChanged: if (live)
-        again.restart()
-
     signal hovered(at: point)
     signal picked
     signal dragged(at: point) // on the whole screen
@@ -41,24 +35,10 @@ ClippingRectangle {
     border.width: 1
     border.color: mouse.containsMouse ? Theme.accent : Theme.tint(0.25)
 
-    ScreencopyView {
-        id: view
-
+    WindowPicture {
         anchors.fill: parent
-        captureSource: root.live && !again.running ? root.modelData.wayland : null
-        live: true
-    }
-    Timer {
-        id: again
-
-        interval: 300
-    }
-    // One begun while the window was still changing size gives nothing.
-    Timer {
-        interval: 500
-        repeat: true
-        running: root.live && !view.hasContent && !again.running
-        onTriggered: again.restart()
+        window: root.modelData
+        active: root.live
     }
 
     Rectangle {

@@ -35,6 +35,7 @@ ShellRoot {
     ClipboardPanel {}
     WallpaperPanel {}
     Overview {}
+    SwitcherPanel {}
     ScreenshotPanel {}
     ScreenshotCard {}
 
@@ -59,6 +60,23 @@ ShellRoot {
         name: "overview"
         description: "See all workspaces"
         onPressed: Panels.toggle("overview")
+    }
+    // Bind "next" and "previous" with a modifier, and "done" to letting go of it.
+    GlobalShortcut {
+        name: "switcherNext"
+        description: "Switch to the next window"
+        onPressed: Switcher.step(1)
+    }
+    GlobalShortcut {
+        name: "switcherPrevious"
+        description: "Switch to the previous window"
+        onPressed: Switcher.step(-1)
+    }
+    GlobalShortcut {
+        name: "switcherDone"
+        description: "Go to the chosen window"
+        onPressed: Switcher.finish()
+        onReleased: Switcher.finish()
     }
     // For swipes, which repeat: these do nothing the second time.
     GlobalShortcut {

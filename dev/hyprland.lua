@@ -64,6 +64,12 @@ bind("S", hl.dsp.global("quickshell:screenshot"))
 hl.bind("Print", hl.dsp.global("quickshell:screenshot"))
 -- Not ALT + TAB: the outer session keeps that for itself.
 hl.bind("SUPER + TAB", hl.dsp.global("quickshell:overview"))
+-- Between windows: ALT + N, as the outer session has ALT + TAB. Letting go of ALT picks.
+for _, held in ipairs({ "", "CAPS + ", "SUPER + ", "SUPER + CAPS + " }) do
+    hl.bind(held .. mod .. " + N", hl.dsp.global("quickshell:switcherNext"))
+    hl.bind(held .. mod .. " + SHIFT + N", hl.dsp.global("quickshell:switcherPrevious"))
+end
+hl.bind(mod .. " + ALT_L", hl.dsp.global("quickshell:switcherDone"), { release = true, transparent = true, non_consuming = true, ignore_mods = true })
 bind("O", hl.dsp.global("quickshell:overview"))
 bind("Q", hl.dsp.window.close())
 bind("F", hl.dsp.window.fullscreen({ action = "toggle" }))
