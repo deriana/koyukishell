@@ -1,5 +1,6 @@
-# The greeting of Koyuki Shell in fish: ln -s <this file> ~/.config/fish/conf.d/
-# While another shell runs, that one's greeting is left as it is.
+# Koyuki Shell in fish: ln -s <this file> ~/.config/fish/conf.d/
+# A terminal opens empty, and koyuki_fetch shows the picture. While another shell runs,
+# its greeting is left as it is.
 status is-interactive; and set -q HYPRLAND_INSTANCE_SIGNATURE; and type -q qs fastfetch; or exit
 
 set -g koyuki_terminal (path dirname (path resolve (status filename)))
@@ -10,7 +11,10 @@ test (count $look) -eq 3; or exit
 set -g koyuki_colours (string replace -r '.*#(..)(..)(..)"' '$1/$2/$3' $look)
 
 function fish_greeting
-    # The three colours of the greeting, in places of the palette that nothing else uses.
+end
+
+function koyuki_fetch
+    # The three colours of the picture, in places of the palette that nothing else uses.
     for i in 1 2 3
         printf '\e]4;%d;rgb:%s\e\\' (math 15 + $i) $koyuki_colours[$i]
     end
