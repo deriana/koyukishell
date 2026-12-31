@@ -358,6 +358,18 @@ shows whatever is on that part of the real screen, so keep the window in view.
 Only one program can receive notifications, and that stays the real desktop. To
 try them here with real apps, start the window with `dev/nested.sh notifications`.
 
+## Logo
+
+| | |
+| --- | --- |
+| <img src="assets/logo/koyuki.svg" width="64" alt="The logo"> | `assets/logo/koyuki.svg`, a rabbit with a prompt for a face, after the hairpin Koyuki wears |
+| <img src="assets/logo/koyuki-mark.svg" width="64" alt="The mark"> | `assets/logo/koyuki-mark.svg`, the same in one colour |
+
+The rabbit is also the launcher's button in the bar, in the colours of the bar. Settings, Widgets has a
+grid instead. The pictures above were taken before it, and still show the snowflake it replaced.
+
+[KoyukiPlay](https://github.com/deriana/koyukiplay), a video player, has a rabbit of the same family.
+
 ## Credits
 
 Emoji names are from gemoji (MIT), © GitHub, Inc.
