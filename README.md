@@ -368,7 +368,13 @@ try them here with real apps, start the window with `dev/nested.sh notifications
 The rabbit is also the launcher's button in the bar, in the colours of the bar. Settings, Widgets has a
 grid instead. The pictures above were taken before it, and still show the snowflake it replaced.
 
-[KoyukiPlay](https://github.com/deriana/koyukiplay), a video player, has a rabbit of the same family.
+Part of the **Koyuki Ecosystem** — all sharing the same rabbit family:
+
+- **[Koyuki Shell](https://github.com/deriana/koyukishell)** — Hyprland desktop shell *(this repo)*
+- **[KoyukiPlay](https://github.com/deriana/koyukiplay)** — native C++20 media playback & SIMD audio DSP engine
+- **[KoyukiWatch](https://github.com/deriana/koyukiwatch)** — local & multi-source desktop media app
+- **[KoyukiPet](https://github.com/deriana/koyukipet)** — Live2D AI desktop companion
+- **[KoyukiStudy](https://github.com/deriana/koyukistudy-fe)** ([API](https://github.com/deriana/koyukistudy-be)) — offline-first JLPT Japanese study app with Live2D AI sensei & VOICEVOX
 
 ## Credits
 
