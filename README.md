@@ -203,6 +203,7 @@ After `koyuki install`, other programs follow the wallpaper too. Settings, Appea
 | --- | --- |
 | Terminals | by themselves; fish needs the link under [Terminal](#terminal) |
 | GTK, Qt with `qtengine` | by themselves; the file from before is kept as `.before-koyuki` |
+| GTK 4 while it is open | by itself, if there is a C compiler: a small module is built from `colours/gtk-live.c` |
 | btop | choose the theme `koyuki` |
 | Zed | choose the theme `Koyuki` |
 | Firefox | `koyuki firefox on`, then open it again; `koyuki firefox off` undoes it |

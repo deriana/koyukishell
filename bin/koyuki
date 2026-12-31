@@ -341,6 +341,7 @@ uninstall() {
         [ ! -e "$config/$file.before-koyuki" ] || mv "$config/$file.before-koyuki" "$config/$file"
     done
     firefox off > /dev/null 2>&1
+    rm -rf "$state/gtk"
     if [ -s "$state/btop-before" ]; then
         sed -i "s/^color_theme = \"koyuki\"/color_theme = \"$(cat "$state/btop-before")\"/" "$config/btop/btop.conf"
         rm "$state/btop-before"

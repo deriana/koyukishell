@@ -53,6 +53,12 @@ for name, value in pairs({
 }) do
     hl.env(name, value)
 end
+-- What lets open GTK 4 programs follow the colours, see colours/gtk-live.c. Built by colours/apply.sh.
+local gtk = (os.getenv("XDG_STATE_HOME") or os.getenv("HOME") .. "/.local/state") .. "/koyuki/gtk"
+local gtk_before = os.getenv("GTK_PATH") or ""
+if not gtk_before:find(gtk, 1, true) then
+    hl.env("GTK_PATH", gtk .. (gtk_before ~= "" and ":" .. gtk_before or ""))
+end
 -- Qt apps take their colours from here, if it is installed.
 local qtengine = io.open("/usr/share/licenses/qtengine/LICENSE") or io.open("/etc/qtengine/config.json")
 if qtengine then

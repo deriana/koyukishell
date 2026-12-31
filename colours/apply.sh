@@ -56,6 +56,19 @@ file_window() {
     systemctl --user try-restart xdg-desktop-portal-gtk.service 9>&-
 }
 fill gtk.css | put "$config/gtk-3.0/gtk.css" && file_window < /dev/null > /dev/null 2>&1 &
+# GTK 4 programs read that only when they start. This small part, which they load through
+# GTK_PATH, reads it again for those that are open.
+live() {
+    where=$(pkg-config --variable=gtk_binary_version gtk4 2> /dev/null) && [ -n "$where" ] || return 0
+    has cc || return 0
+    part=$state/gtk/$where/immodules/libkoyuki-colours.so
+    if [ ! -e "$part" ] || [ "$here/gtk-live.c" -nt "$part" ]; then
+        mkdir -p "${part%/*}" && cc -shared -fPIC -O2 -w "$here/gtk-live.c" -o "$part.new" $(pkg-config --cflags --libs gtk4) && mv "$part.new" "$part" || return 0
+    fi
+    # For those that are started by the session instead of the desktop.
+    has dbus-update-activation-environment && [ -n "$GTK_PATH" ] && dbus-update-activation-environment --systemd GTK_PATH > /dev/null 2>&1
+}
+live
 fill gtk.css | put "$config/gtk-4.0/gtk.css"
 if has gsettings; then
     gsettings set org.gnome.desktop.interface color-scheme "prefer-$c_mode"
