@@ -13,9 +13,10 @@ Singleton {
     readonly property string folder: Quickshell.env("KOYUKI_LOGIN_DIR") || "/var/lib/koyuki"
     property bool installed: false
     readonly property string look: {
-        const values = { rounding: Config.theme.rounding, font: Theme.font, clock: Config.bar.clock === "12h" ? "h:mm" : "HH:mm" };
+        const values = { rounding: Config.theme.rounding, font: Theme.font, clock: Config.bar.clock === "12h" ? "h:mm" : "HH:mm", size: Config.lock.size, date: Config.lock.date ? 1 : 0, blur: Config.lock.blur ? 1 : 0 };
         for (const name of ["solid", "field", "accent", "ink", "text", "sub", "alert", "base"])
             values[name] = Theme.lockPalette[name];
+        values.shade = Theme.paletteFor(Theme.lockChoice, true, Theme.lockTone).ink;
         return "[General]\n" + Object.entries(values).map(([k, v]) => `${k}="${v}"`).join("\n");
     }
     readonly property string picture: decodeURIComponent(Wallpapers.lockSource.replace(/^file:\/\//, ""))

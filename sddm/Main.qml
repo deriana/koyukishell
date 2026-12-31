@@ -6,6 +6,7 @@ import QtQuick.Effects
 Rectangle {
     id: root
 
+    readonly property bool blurred: config.blur === "1" // as the lock screen has it
     readonly property bool preview: config.preview === "1" // shows everything, does nothing
     readonly property var user: users.count > 0 ? users.itemAt(userIndex) : null
     property int userIndex: Math.max(0, userModel.lastIndex)
@@ -101,25 +102,41 @@ Rectangle {
         Keys.onSpacePressed: clicked(null)
     }
 
-    Image {
-        anchors.fill: parent
-        source: config.picture ? Qt.resolvedUrl(config.picture) : ""
-        fillMode: Image.PreserveAspectCrop
-        verticalAlignment: config.pictureTop === "1" ? Image.AlignTop : Image.AlignVCenter
-        sourceSize.width: width * Screen.devicePixelRatio
-        asynchronous: true
-        opacity: status === Image.Ready ? 1 : 0
+    Item {
+        id: scene
 
-        Behavior on opacity {
-            NumberAnimation {
-                duration: 260
+        anchors.fill: parent
+        visible: !root.blurred
+
+        Image {
+            anchors.fill: parent
+            source: config.picture ? Qt.resolvedUrl(config.picture) : ""
+            fillMode: Image.PreserveAspectCrop
+            verticalAlignment: config.pictureTop === "1" ? Image.AlignTop : Image.AlignVCenter
+            sourceSize.width: width * Screen.devicePixelRatio
+            asynchronous: true
+            opacity: status === Image.Ready ? 1 : 0
+
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: 260
+                }
             }
         }
+        MovingPicture {
+            anchors.fill: parent
+            source: config.video ? Qt.resolvedUrl(config.video) : ""
+            playing: !root.leaving
+        }
     }
-    MovingPicture {
-        anchors.fill: parent
-        source: config.video ? Qt.resolvedUrl(config.video) : ""
-        playing: !root.leaving
+    MultiEffect {
+        anchors.fill: scene
+        source: scene
+        visible: root.blurred
+        blurEnabled: true
+        blur: 0.8
+        blurMax: 48
+        autoPaddingEnabled: false
     }
     MouseArea {
         anchors.fill: parent
@@ -144,6 +161,12 @@ Rectangle {
         // Keeps the white words readable on any picture, and leaves its middle alone.
         Rectangle {
             anchors.fill: parent
+            visible: root.blurred
+            color: Qt.alpha(config.shade || "#000000", 0.34)
+        }
+        Rectangle {
+            anchors.fill: parent
+            visible: !root.blurred
             gradient: Gradient {
                 GradientStop {
                     position: 0
@@ -172,12 +195,13 @@ Rectangle {
             Words {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: config.clock === "h:mm" ? Qt.formatTime(clock.now, "h:mm AP").split(" ")[0] : Qt.formatTime(clock.now, config.clock || "HH:mm")
-                size: 124
+                size: ({ small: 78, medium: 100 })[config.size] ?? 124
                 font.letterSpacing: -Theme.px(4)
                 color: "#ffffff"
             }
             Words {
                 anchors.horizontalCenter: parent.horizontalCenter
+                visible: config.date !== "0"
                 text: clock.now.toLocaleDateString(Qt.locale("en_US"), "dddd d MMMM")
                 size: 21
                 color: "#ffffff"
