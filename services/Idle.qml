@@ -102,6 +102,8 @@ Singleton {
                     hold.running = Config.idle.lockOnSleep;
                 } else if (line.includes("login1.Session.Lock (") && line.includes(`/session/${root.path}:`)) {
                     Lock.lock();
+                } else if (line.includes("login1.Session.Unlock (") && line.includes(`/session/${root.path}:`)) {
+                    Lock.letIn();
                 }
             }
         }
